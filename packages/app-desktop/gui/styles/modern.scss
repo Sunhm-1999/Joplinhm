@@ -1,0 +1,94 @@
+.sidebar {
+	border-right: 1px solid var(--joplin-divider-color);
+}
+
+.sidebar .list-item-wrapper {
+	transition: background-color 120ms ease;
+}
+
+.sidebar .list-item-wrapper.-selected {
+	box-shadow: inset 3px 0 0 var(--joplin-color4);
+}
+
+.sidebar .list-item-wrapper.-selected .list-item {
+	opacity: 1;
+}
+
+.sidebar .sidebar-header-button:hover:not(:disabled) {
+	background-color: var(--joplin-background-color-hover2);
+	border-radius: 6px;
+}
+
+.sidebar .sidebar-sync-button {
+	background-color: var(--joplin-background-color);
+	border-color: var(--joplin-divider-color);
+	border-radius: 8px;
+}
+
+.sidebar .sidebar-sync-button:hover:not(:disabled) {
+	background-color: var(--joplin-background-color-hover3);
+	border-color: var(--joplin-border-color4);
+}
+
+.sidebar .sidebar-sync-button:hover:not(:disabled) .icon,
+.sidebar .sidebar-sync-button:hover:not(:disabled) .title {
+	color: var(--joplin-color2);
+}
+
+.note-list .note-list-item:before {
+	display: none;
+}
+
+.note-list .note-list-item > .content {
+	width: calc(100% - 12px);
+	margin: 2px 6px;
+	padding-left: 10px;
+	border-radius: 8px;
+	transition: background-color 120ms ease;
+}
+
+.note-list .note-list-item > .content > .title {
+	font-weight: 500;
+}
+
+.note-list > .emptylist {
+	margin: 14px;
+	padding: 18px 14px;
+	border: 1px dashed var(--joplin-divider-color);
+	border-radius: 10px;
+	background-color: var(--joplin-background-color);
+	color: var(--joplin-color-faded);
+	text-align: center;
+	line-height: 1.7;
+}
+
+.search-input > .field {
+	border-radius: 8px;
+	border-color: var(--joplin-divider-color);
+	background-color: var(--joplin-background-color);
+}
+
+.search-input > .field:focus {
+	border-color: var(--joplin-color4);
+	box-shadow: 0 0 0 2px var(--joplin-background-color4-dimmed);
+}
+
+.new-note-todo-buttons > button {
+	border-radius: 6px;
+}
+
+.search-and-sort .sort-order-field-button {
+	border-radius: 6px 0 0 6px;
+}
+
+.search-and-sort .sort-order-reverse-button {
+	border-radius: 0 6px 6px 0;
+}
+
+.editor-toolbar .toolbar-button {
+	border-radius: 6px;
+}
+
+::selection {
+	background-color: var(--joplin-text-selection-color);
+}

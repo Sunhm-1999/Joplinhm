@@ -1,0 +1,17 @@
+.joplin-focus-tooltip {
+	position: fixed;
+	inset: auto;
+	max-width: min(360px, calc(100vw - 24px));
+	margin: 0;
+	padding: 6px 10px;
+	border: 1px solid var(--joplin-divider-color);
+	border-radius: 6px;
+	background-color: var(--joplin-background-color);
+	color: var(--joplin-color);
+	box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18);
+	font-family: var(--joplin-font-family);
+	font-size: calc(var(--joplin-font-size) * 0.92);
+	line-height: 1.45;
+	white-space: pre-line;
+	pointer-events: none;
+}
