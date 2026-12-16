@@ -1,0 +1,9 @@
+#!/bin/sh
+
+# The PKG is configured to install for the current user into ~/Joplins.
+# Create the default local data folders at install time.
+if [ -n "$HOME" ] && [ -d "$HOME/Joplins" ]; then
+	mkdir -p "$HOME/Joplins/Vault" "$HOME/Joplins/Export"
+fi
+
+exit 0

@@ -87,7 +87,9 @@
     },
     "nsis": {
       "oneClick": false,
-      "allowToChangeInstallationDirectory": false
+      "allowToChangeInstallationDirectory": false,
+      "perMachine": false,
+      "include": "installer.nsh"
     },
     "portable": {
       "artifactName": "${productName}Portable.${ext}"
@@ -128,6 +130,12 @@
           }
         ]
       }
+    },
+    "pkg": {
+      "installLocation": "/Joplins",
+      "allowAnywhere": false,
+      "allowCurrentUserHome": true,
+      "allowRootDirectory": false
     },
     "linux": {
       "icon": "../../Assets/LinuxIcons",
