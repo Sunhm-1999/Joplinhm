@@ -141,13 +141,14 @@ const CloudDirectoryPage: React.FC<Props> = props => {
 			setDragOverKey(null);
 			setDraggedFileKey(null);
 			void shim.showToast(_('File moved'), { type: ToastType.Success });
+			props.dispatch({ type: 'CLOUD_DIRECTORY_VERSION_BUMP' });
 			await loadDirectory(prefix);
 		} catch (error) {
 			setError(_('Failed to move file: %s', error.message));
 		} finally {
 			setIsMoving(false);
 		}
-	}, [loadDirectory, prefix]);
+	}, [loadDirectory, prefix, props.dispatch]);
 
 	const onDragStart = useCallback((event: React.DragEvent, fileKey: string) => {
 		event.dataTransfer.effectAllowed = 'move';

@@ -6,8 +6,8 @@ import { _ } from '@joplin/lib/locale';
 import Logger from '@joplin/utils/Logger';
 import { AppState, MainView } from '../../app.reducer';
 import bridge from '../../services/bridge';
-import type { CloudFolderEntry } from '../../services/cloud/types';
-import { normalizeRelativePrefix } from '../../services/cloud/CloudPathUtils';
+import type { CloudDirectoryListing, CloudFileEntry, CloudFolderEntry } from '../../services/cloud/types';
+import { cloudParentPrefix, normalizeRelativePrefix } from '../../services/cloud/CloudPathUtils';
 
 const logger = Logger.create('SidebarTopNav');
 
@@ -29,7 +29,7 @@ const prefixesForPath = (prefix: string) => {
 };
 
 const SidebarTopNav: React.FC<Props> = props => {
-	const [listings, setListings] = useState<Record<string, CloudFolderEntry[]>>({});
+	const [listings, setListings] = useState<Record<string, CloudDirectoryListing>>({});
 	const [expanded, setExpanded] = useState<Record<string, boolean>>({ '': true });
 	const [loading, setLoading] = useState<Record<string, boolean>>({});
 	const [error, setError] = useState('');
@@ -48,7 +48,7 @@ const SidebarTopNav: React.FC<Props> = props => {
 		try {
 			const listing = await bridge().cloudList(prefix);
 			loadedPrefixes.current.add(prefix);
-			setListings(previous => ({ ...previous, [prefix]: listing.folders }));
+			setListings(previous => ({ ...previous, [prefix]: listing }));
 			setError('');
 		} catch (loadError) {
 			logger.warn('Could not load cloud folder tree:', loadError);
@@ -114,12 +114,27 @@ const SidebarTopNav: React.FC<Props> = props => {
 		if (nextExpanded) void loadFolder(prefix);
 	}, [loadFolder]);
 
+	const renderFile = (file: CloudFileEntry) => {
+		return <div key={file.key} className="sidebar-cloud-folder-row -file" role="treeitem" aria-selected={false}>
+			<span className="sidebar-cloud-toggle-placeholder"/>
+			<button
+				type="button"
+				className="sidebar-cloud-folder-label"
+				title={file.name}
+				onClick={() => openFolder(cloudParentPrefix(file.key))}
+			>
+				<i className="far fa-file-alt" aria-hidden="true"/>
+				<span>{file.name}</span>
+			</button>
+		</div>;
+	};
+
 	const renderFolder = (folder: CloudFolderEntry) => {
 		const isExpanded = !!expanded[folder.key];
-		const children = listings[folder.key];
-		const hasChildren = !children || children.length > 0;
+		const listing = listings[folder.key];
+		const hasChildren = !listing || listing.folders.length + listing.files.length > 0;
 		const isSelected = props.mainView === 'cloud' && normalizeRelativePrefix(props.cloudDirectoryPrefix) === folder.key;
-		const isLoading = !!loading[folder.key] && !children;
+		const isLoading = !!loading[folder.key] && !listing;
 
 		return <div key={folder.key} className="sidebar-cloud-folder">
 			<div className={`sidebar-cloud-folder-row ${isSelected ? '-selected' : ''}`} role="treeitem" aria-selected={isSelected}>
@@ -145,15 +160,16 @@ const SidebarTopNav: React.FC<Props> = props => {
 					{isLoading && <i className="fas fa-spinner fa-spin" aria-hidden="true"/>}
 				</button>
 			</div>
-			{isExpanded && children && children.length > 0 && (
+			{isExpanded && listing && (listing.folders.length > 0 || listing.files.length > 0) && (
 				<div className="sidebar-cloud-children" role="group">
-					{children.map(renderFolder)}
+					{listing.folders.map(renderFolder)}
+					{listing.files.map(renderFile)}
 				</div>
 			)}
 		</div>;
 	};
 
-	const rootFolders = listings[''] || [];
+	const rootListing = listings[''];
 	const rootExpanded = !!expanded[''];
 
 	return <div className="sidebar-top-nav">
@@ -189,7 +205,8 @@ const SidebarTopNav: React.FC<Props> = props => {
 			</div>
 			{rootExpanded && (
 				<div className="sidebar-cloud-tree" role="tree">
-					{rootFolders.map(renderFolder)}
+					{rootListing?.folders.map(renderFolder)}
+					{rootListing?.files.map(renderFile)}
 					{error && <div className="sidebar-cloud-error" title={error}>
 						<i className="fas fa-exclamation-triangle" aria-hidden="true"/>
 						<span>{_('Failed to load cloud drive')}</span>
