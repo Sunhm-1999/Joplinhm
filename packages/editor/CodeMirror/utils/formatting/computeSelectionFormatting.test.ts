@@ -12,7 +12,7 @@ describe('computeSelectionFormatting', () => {
 		// Start with the selection midway through the link
 		const editor = await createTestEditor('A [partial link]', EditorSelection.cursor(4), ['Link']);
 
-		const formatting = computeSelectionFormatting(editor.state, false);
+		const formatting = computeSelectionFormatting(editor.state);
 		expect(formatting.linkData).toMatchObject({
 			linkText: null,
 			linkURL: null,

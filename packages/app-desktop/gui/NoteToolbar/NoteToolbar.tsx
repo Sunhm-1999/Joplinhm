@@ -57,7 +57,6 @@ const mapStateToProps = (state: AppState, ownProps: ConnectProps) => {
 	const windowState = stateUtils.windowStateById(state, ownProps.windowId) as AppWindowState;
 
 	const commands = [
-		'showSpellCheckerMenu',
 		'editAlarm',
 		'toggleVisiblePanes',
 		'showNoteProperties',

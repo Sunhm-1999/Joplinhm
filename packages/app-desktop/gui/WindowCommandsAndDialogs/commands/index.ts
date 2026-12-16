@@ -45,7 +45,6 @@ import * as showPrompt from './showPrompt';
 import * as showPublishFolderDialog from './showPublishFolderDialog';
 import * as showShareFolderDialog from './showShareFolderDialog';
 import * as showShareNoteDialog from './showShareNoteDialog';
-import * as showSpellCheckerMenu from './showSpellCheckerMenu';
 import * as toggleAiChat from './toggleAiChat';
 import * as toggleEditors from './toggleEditors';
 import * as toggleLayoutMoveMode from './toggleLayoutMoveMode';
@@ -106,7 +105,6 @@ const index: any[] = [
 	showPublishFolderDialog,
 	showShareFolderDialog,
 	showShareNoteDialog,
-	showSpellCheckerMenu,
 	toggleAiChat,
 	toggleEditors,
 	toggleLayoutMoveMode,

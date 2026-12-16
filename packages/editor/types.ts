@@ -217,7 +217,6 @@ export interface EditorSettings {
 	markdownMarkEnabled: boolean;
 	markdownInsertEnabled: boolean;
 	katexEnabled: boolean;
-	spellcheckEnabled: boolean;
 	inlineRenderingEnabled: boolean;
 	tableEditingEnabled: boolean;
 	imageRenderingEnabled: boolean;

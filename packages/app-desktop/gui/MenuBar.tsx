@@ -15,7 +15,6 @@ import InteropServiceHelper from '../InteropServiceHelper';
 import { _ } from '@joplin/lib/locale';
 import isNoteLockEnabled from '@joplin/lib/services/noteLock/isNoteLockEnabled';
 import { isContextMenuItemLocation, MenuItem, MenuItemLocation } from '@joplin/lib/services/plugins/api/types';
-import SpellCheckerService from '@joplin/lib/services/spellChecker/SpellCheckerService';
 import menuCommandNames from './menuCommandNames';
 import stateToWhenClauseContext from '../services/commands/stateToWhenClauseContext';
 import bridge from '../services/bridge';
@@ -172,8 +171,6 @@ interface Props {
 	pluginMenuItems: any[];
 	// eslint-disable-next-line @typescript-eslint/no-explicit-any -- Electron MenuItemConstructorOptions has heterogeneous shapes (submenu/role/type/click vary by item kind); the menu structure is built dynamically
 	pluginMenus: any[];
-	['spellChecker.enabled']: boolean;
-	['spellChecker.languages']: string[];
 	markdownEditorVisible: boolean;
 	plugins: PluginStates;
 	customCss: string;
@@ -549,8 +546,6 @@ function useMenu(props: Props) {
 				toolsItems = toolsItems.concat(toolsItemsWindowsLinux);
 			}
 			toolsItems = toolsItems.concat(toolsItemsAll);
-
-			toolsItems.push(SpellCheckerService.instance().spellCheckerConfigMenuItem(props['spellChecker.languages'], props['spellChecker.enabled']));
 
 			function _checkForUpdates() {
 				if (Setting.value('featureFlag.autoUpdaterServiceEnabled')) {
@@ -1061,10 +1056,6 @@ function useMenu(props: Props) {
 		props.pluginMenus,
 		keymapLastChangeTime,
 		modulesLastChangeTime,
-		// eslint-disable-next-line @seiyab/react-hooks/exhaustive-deps -- Old code before rule was applied
-		props['spellChecker.languages'],
-		// eslint-disable-next-line @seiyab/react-hooks/exhaustive-deps -- Old code before rule was applied
-		props['spellChecker.enabled'],
 		noteListMenuItems,
 		props.pluginSettings,
 		props.customCss,
@@ -1151,8 +1142,6 @@ const mapStateToProps = (state: AppState): Partial<Props> => {
 		showCompletedTodos: state.settings.showCompletedTodos,
 		pluginMenuItems: stateUtils.selectArrayShallow({ array: pluginUtils.viewsByType(state.pluginService.plugins, 'menuItem') }, 'menuBar.pluginMenuItems'),
 		pluginMenus: stateUtils.selectArrayShallow({ array: pluginUtils.viewsByType(state.pluginService.plugins, 'menu') }, 'menuBar.pluginMenus'),
-		['spellChecker.languages']: state.settings['spellChecker.languages'],
-		['spellChecker.enabled']: state.settings['spellChecker.enabled'],
 		markdownEditorVisible: whenClauseContext.markdownEditorVisible,
 		plugins: state.pluginService.plugins,
 		customCss: state.customViewerCss,

@@ -18,34 +18,32 @@ const regionStopDecoration = Decoration.line({
 	attributes: { class: 'cm-regionLastLine' },
 });
 
-const noSpellCheckAttrs = { spellcheck: 'false', autocorrect: 'false' };
-
 const codeBlockDecoration = Decoration.line({
-	attributes: { class: 'cm-codeBlock', ...noSpellCheckAttrs },
+	attributes: { class: 'cm-codeBlock' },
 });
 
 const inlineCodeDecoration = Decoration.mark({
-	attributes: { class: 'cm-inlineCode', ...noSpellCheckAttrs },
+	attributes: { class: 'cm-inlineCode' },
 });
 
 const mathBlockDecoration = Decoration.line({
-	attributes: { class: 'cm-mathBlock', ...noSpellCheckAttrs },
+	attributes: { class: 'cm-mathBlock' },
 });
 
 const frontMatterDecoration = Decoration.line({
-	attributes: { class: 'cm-frontMatter', ...noSpellCheckAttrs },
+	attributes: { class: 'cm-frontMatter' },
 });
 
 const inlineMathDecoration = Decoration.mark({
-	attributes: { class: 'cm-inlineMath', ...noSpellCheckAttrs },
+	attributes: { class: 'cm-inlineMath' },
 });
 
 const urlDecoration = Decoration.mark({
-	attributes: { class: 'cm-url', ...noSpellCheckAttrs },
+	attributes: { class: 'cm-url' },
 });
 
 const htmlTagNameDecoration = Decoration.mark({
-	attributes: { class: 'cm-htmlTag', ...noSpellCheckAttrs },
+	attributes: { class: 'cm-htmlTag' },
 });
 
 const markDecoration = Decoration.mark({

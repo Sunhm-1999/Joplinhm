@@ -2,12 +2,11 @@ import SelectionFormatting, { MutableSelectionFormatting, defaultSelectionFormat
 import { syntaxTree } from '@codemirror/language';
 import { EditorState } from '@codemirror/state';
 
-const computeSelectionFormatting = (state: EditorState, globalSpellcheck: boolean): SelectionFormatting => {
+const computeSelectionFormatting = (state: EditorState): SelectionFormatting => {
 	const range = state.selection.main;
 	const formatting: MutableSelectionFormatting = {
 		...defaultSelectionFormatting,
 		selectedText: state.doc.sliceString(range.from, range.to),
-		spellChecking: globalSpellcheck,
 	};
 
 	const parseLinkData = (nodeText: string) => {
@@ -65,12 +64,10 @@ const computeSelectionFormatting = (state: EditorState, globalSpellcheck: boolea
 			case 'InlineCode':
 			case 'FencedCode':
 				formatting.inCode = true;
-				formatting.unspellCheckableRegion = true;
 				break;
 			case 'InlineMath':
 			case 'BlockMath':
 				formatting.inMath = true;
-				formatting.unspellCheckableRegion = true;
 				break;
 			case 'ATXHeading1':
 				formatting.headerLevel = 1;
@@ -93,7 +90,6 @@ const computeSelectionFormatting = (state: EditorState, globalSpellcheck: boolea
 					...formatting.linkData,
 					linkURL: nodeText(),
 				};
-				formatting.unspellCheckableRegion = true;
 				break;
 			case 'Link':
 				formatting.inLink = true;
@@ -114,10 +110,6 @@ const computeSelectionFormatting = (state: EditorState, globalSpellcheck: boolea
 		} else {
 			formatting.inUnorderedList = false;
 		}
-	}
-
-	if (formatting.unspellCheckableRegion) {
-		formatting.spellChecking = false;
 	}
 
 	return formatting;

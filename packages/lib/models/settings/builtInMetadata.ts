@@ -1337,18 +1337,6 @@ const builtInMetadata = (Setting: typeof SettingType) => {
 			isGlobal: true,
 		},
 
-		// Enables/disables spellcheck in the mobile markdown beta editor.
-		'editor.mobile.spellcheckEnabled': {
-			value: true,
-			type: SettingItemType.Bool,
-			section: 'editor',
-			public: true,
-			appTypes: [AppType.Mobile],
-			label: () => _('Enable spellcheck in the text editor'),
-			storage: SettingStorage.File,
-			isGlobal: true,
-		},
-
 		'editor.mobile.toolbarEnabled': {
 			value: true,
 			type: SettingItemType.Bool,
@@ -1961,17 +1949,6 @@ const builtInMetadata = (Setting: typeof SettingType) => {
 			isGlobal: true,
 		},
 
-		'editor.spellcheckBeta': {
-			value: false,
-			type: SettingItemType.Bool,
-			public: true,
-			section: 'editor',
-			appTypes: [AppType.Desktop],
-			label: () => _('Enable spell checking in Markdown editor'),
-			storage: SettingStorage.File,
-			isGlobal: true,
-		},
-
 		'editor.inlineRendering': {
 			value: true,
 			type: SettingItemType.Bool,
@@ -2207,10 +2184,6 @@ const builtInMetadata = (Setting: typeof SettingType) => {
 
 		'camera.type': { value: CameraDirection.Back, type: SettingItemType.Int, public: false, appTypes: [AppType.Mobile] },
 		'camera.ratio': { value: '4:3', type: SettingItemType.String, public: false, appTypes: [AppType.Mobile] },
-
-		'spellChecker.enabled': { value: true, type: SettingItemType.Bool, section: 'editor', isGlobal: true, storage: SettingStorage.File, public: false },
-		'spellChecker.language': { value: '', type: SettingItemType.String, section: 'editor', isGlobal: true, storage: SettingStorage.File, public: false }, // Depreciated in favour of spellChecker.languages.
-		'spellChecker.languages': { value: [] as string[], type: SettingItemType.Array, section: 'editor', isGlobal: true, storage: SettingStorage.File, public: false },
 
 		windowContentZoomFactor: {
 			value: 100,

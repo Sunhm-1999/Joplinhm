@@ -14,7 +14,7 @@ import { nodeSpecs as detailsNodes } from './plugins/detailsPlugin';
 const domOutputSpecs = {
 	paragraph: ['p', 0],
 	strong: ['strong', 0],
-	code: ['code', { class: 'inline-code', spellcheck: false }, 0],
+	code: ['code', { class: 'inline-code' }, 0],
 	emphasis: ['em', 0],
 	pre: ['pre', { class: 'code-block' }, ['code', 0]],
 	br: ['br'],

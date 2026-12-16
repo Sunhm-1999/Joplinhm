@@ -122,10 +122,6 @@ const createEditor = (
 	};
 
 
-	const globalSpellcheckEnabled = () => {
-		return editor.contentDOM.spellcheck;
-	};
-
 	const notifySelectionChange = (viewUpdate: ViewUpdate) => {
 		if (!viewUpdate.state.selection.eq(viewUpdate.startState.selection)) {
 			const mainRange = viewUpdate.state.selection.main;
@@ -142,11 +138,9 @@ const createEditor = (
 	};
 
 	const notifySelectionFormattingChange = (viewUpdate?: ViewUpdate) => {
-		const spellcheck = globalSpellcheckEnabled();
-
 		// If we can't determine the previous formatting, post the update regardless
 		if (!viewUpdate) {
-			const formatting = computeSelectionFormatting(editor.state, spellcheck);
+			const formatting = computeSelectionFormatting(editor.state);
 			props.onEvent({
 				kind: EditorEventType.SelectionFormattingChange,
 				formatting,
@@ -154,8 +148,8 @@ const createEditor = (
 		} else if (viewUpdate.docChanged || !viewUpdate.state.selection.eq(viewUpdate.startState.selection)) {
 
 			// Only post the update if something changed
-			const oldFormatting = computeSelectionFormatting(viewUpdate.startState, spellcheck);
-			const newFormatting = computeSelectionFormatting(viewUpdate.state, spellcheck);
+			const oldFormatting = computeSelectionFormatting(viewUpdate.startState);
+			const newFormatting = computeSelectionFormatting(viewUpdate.state);
 
 			if (!selectionFormattingEqual(oldFormatting, newFormatting)) {
 				props.onEvent({
@@ -388,5 +382,4 @@ const createEditor = (
 };
 
 export default createEditor;
-
 

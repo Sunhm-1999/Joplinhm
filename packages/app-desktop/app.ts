@@ -15,8 +15,6 @@ import actionApi from '@joplin/lib/services/rest/actionApi.desktop';
 import BaseApplication, { StartOptions } from '@joplin/lib/BaseApplication';
 import DebugService from '@joplin/lib/debug/DebugService';
 import { _, setLocale } from '@joplin/lib/locale';
-import SpellCheckerService from '@joplin/lib/services/spellChecker/SpellCheckerService';
-import SpellCheckerServiceDriverNative from './services/spellChecker/SpellCheckerServiceDriverNative';
 import bridge from './services/bridge';
 import menuCommandNames from './gui/menuCommandNames';
 import ResourceService from '@joplin/lib/services/ResourceService';
@@ -231,22 +229,6 @@ class Application extends BaseApplication {
 	}
 
 	public setupContextMenu() {
-		// bridge().setupContextMenu((misspelledWord: string, dictionarySuggestions: string[]) => {
-		// 	let output = SpellCheckerService.instance().contextMenuItems(misspelledWord, dictionarySuggestions);
-		// 	console.info(misspelledWord, dictionarySuggestions);
-		// 	console.info(output);
-		// 	output = output.map(o => {
-		// 		delete o.click;
-		// 		return o;
-		// 	});
-		// 	return output;
-		// });
-
-
-		const MenuItem = bridge().MenuItem;
-
-		// The context menu must be setup in renderer process because that's where
-		// the spell checker service lives.
 		electronContextMenu({
 			shouldShowMenu: (_event: unknown, params: { isEditable: boolean; inputFieldType: string }) => {
 				// params.inputFieldType === 'none' when right-clicking the text editor. This is a bit of a hack to detect it because in this
@@ -255,18 +237,12 @@ class Application extends BaseApplication {
 			},
 
 			// eslint-disable-next-line @typescript-eslint/no-explicit-any -- electron-context-menu's actions/props don't have public types in this version
-			menu: (actions: any, props: any) => {
-				// eslint-disable-next-line @typescript-eslint/no-explicit-any -- contextMenuItems returns a heterogeneous menu shape that doesn't satisfy Electron's MenuItemConstructorOptions structurally
-				const spellCheckerMenuItems = SpellCheckerService.instance().contextMenuItems(props.misspelledWord, props.dictionarySuggestions).map((item: any) => new MenuItem(item));
-
-				const output = [
+			menu: (actions: any) => {
+				return [
 					actions.cut(),
 					actions.copy(),
 					actions.paste(),
-					...spellCheckerMenuItems,
 				];
-
-				return output;
 			},
 		});
 	}
@@ -756,10 +732,6 @@ class Application extends BaseApplication {
 
 		addTask('app/setupContextMenu', () => {
 			this.setupContextMenu();
-		});
-
-		addTask('app/set up SpellCheckerService', async () => {
-			await SpellCheckerService.instance().initialize(new SpellCheckerServiceDriverNative());
 		});
 
 		addTask('app/listen for resource events', () => {

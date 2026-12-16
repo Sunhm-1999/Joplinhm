@@ -27,7 +27,6 @@ const useEditorSettings = (props: EditorSettingsProps) => {
 		monospaceFont: state.settings['style.editor.monospaceFontFamily'],
 		automatchBraces: state.settings['editor.autoMatchingBraces'],
 		autocompleteMarkup: state.settings['editor.autocompleteMarkup'],
-		spellcheckEnabled: state.settings['editor.spellcheckBeta'],
 	});
 	type SelectedSettings = ReturnType<typeof stateToSettings>;
 	const settings = useSelector<AppState, SelectedSettings>(stateToSettings, isDeepStrictEqual);
@@ -63,7 +62,6 @@ const useEditorSettings = (props: EditorSettingsProps) => {
 			autocompleteMarkup: settings.autocompleteMarkup,
 			useExternalSearch: false,
 			ignoreModifiers: true,
-			spellcheckEnabled: settings.spellcheckEnabled,
 			keymap: keyboardMode,
 			preferMacShortcuts: shim.isMac(),
 			indentWithTabs: true,

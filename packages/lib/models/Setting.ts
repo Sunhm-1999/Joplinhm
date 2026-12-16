@@ -180,12 +180,6 @@ interface SubValuesOptions {
 
 const userSettingMigration: UserSettingMigration[] = [
 	{
-		oldName: 'spellChecker.language',
-		newName: 'spellChecker.languages',
-		transformValue: (value) => { return [value]; },
-		isPluginSetting: false,
-	},
-	{
 		oldName: 'plugin-org.joplinapp.plugins.AbcSheetMusic.options',
 		newName: 'markdown.plugin.abc.options',
 		transformValue: (value) => { return value; },
@@ -1406,7 +1400,7 @@ class Setting extends BaseModel {
 			'sync': _('Sync, encryption, proxy'),
 			'noteLock': _('Note lock password, auto lock'),
 			'joplinCloud': _('Email To Note, login information'),
-			'editor': _('Typography, spellcheck, layout'),
+			'editor': _('Typography, layout'),
 			'markdownPlugins': _('Media player, math, diagrams, table of contents'),
 			'note': _('Geolocation, image resize'),
 			'revisionService': _('Toggle note history, keep notes for'),

@@ -205,34 +205,6 @@ export default class ElectronAppWrapper {
 	private createJoplinSession_() {
 		const sessionPath = path.join(this.profilePath_, 'internal');
 		const joplinSession = electronSession.fromPath(sessionPath, { cache: false });
-
-		// One-time migration: copy existing dictionary words from the old Electron userData location into the new session.
-		const migrationFlagPath = path.join(this.profilePath_, 'spell-checker-migration-done');
-		if (!fs.existsSync(migrationFlagPath)) {
-			try {
-				const wordsToMigrate = new Set<string>();
-
-				const oldElectronDictPath = path.join(this.electronApp_.getPath('userData'), 'Custom Dictionary.txt');
-				if (fs.existsSync(oldElectronDictPath)) {
-					const content = fs.readFileSync(oldElectronDictPath, 'utf8');
-					const words = content.split('\n')
-						.map((w: string) => w.trim())
-						.filter((w: string) => w.length > 0 && !/^checksum_v1\s*=/.test(w));
-
-					for (const word of words) {
-						wordsToMigrate.add(word);
-					}
-				}
-
-				for (const word of wordsToMigrate) {
-					joplinSession.addWordToSpellCheckerDictionary(word);
-				}
-
-				fs.writeFileSync(migrationFlagPath, '', 'utf8');
-			} catch (error) {
-				console.warn('Failed to migrate spell-check dictionary:', error);
-			}
-		}
 		return joplinSession;
 	}
 
@@ -268,7 +240,7 @@ export default class ElectronAppWrapper {
 				session: this.joplinSession_,
 				nodeIntegration: true,
 				contextIsolation: false,
-				spellcheck: true,
+				spellcheck: false,
 				// enableRemoteModule was removed from Electron's published types but @electron/remote still relies on it at runtime
 				enableRemoteModule: true,
 			} as import('electron').WebPreferences,

@@ -87,8 +87,8 @@ const configFromSettings = (settings: EditorSettings, context: RenderedContentCo
 		createTheme(settings.themeData),
 		EditorView.contentAttributes.of({
 			autocapitalize: 'sentence',
-			autocorrect: settings.spellcheckEnabled ? 'true' : 'false',
-			spellcheck: settings.spellcheckEnabled ? 'true' : 'false',
+			autocorrect: 'false',
+			spellcheck: 'false',
 			'aria-label': settings.editorLabel,
 		}),
 		EditorState.readOnly.of(settings.readOnly),

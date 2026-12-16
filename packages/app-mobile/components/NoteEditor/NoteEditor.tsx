@@ -286,7 +286,6 @@ const useEditorSettings = (props: Props) => {
 		markdownMarkEnabled: Setting.value('markdown.plugin.mark'),
 		markdownInsertEnabled: Setting.value('markdown.plugin.insert'),
 		katexEnabled: Setting.value('markdown.plugin.katex'),
-		spellcheckEnabled: Setting.value('editor.mobile.spellcheckEnabled'),
 		inlineRenderingEnabled,
 		tableEditingEnabled: props.editorTableEditing,
 		imageRenderingEnabled: props.editorImageRendering,

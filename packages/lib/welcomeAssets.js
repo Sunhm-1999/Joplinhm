@@ -112,5 +112,59 @@ module.exports = {
             }
         ],
         "timestamp": 1529668800000
+    },
+    "zh_CN": {
+        "notes": [
+            {
+                "id": "46924459046729c2fff0a3971c058439",
+                "platform": "web",
+                "title": "0. 关于网页版应用",
+                "body": "# 关于网页版应用\n\n网页版应用让你可以通过网页浏览器访问 Joplin。\n\n与桌面端和移动端应用一样，网页版应用优先在本地存储数据：\n- 笔记和附件存储在你的电脑本地。即使离线，更改也会保存。\n- 需要启用并配置[同步](https://joplinapp.org/help/apps/sync/)才能将数据同步到云端。\n- 在配置同步之前，每个不同的浏览器配置（profile）都会有各自独立的笔记集合。\n",
+                "resources": {},
+                "parent_id": "3d99626936d23a40de909c64326becfd"
+            },
+            {
+                "id": "625da0da6f2b093c52ac6e311971d9ba",
+                "title": "1. 欢迎使用 Joplin！",
+                "body": "# 欢迎使用 Joplin！\n\nJoplin 是一款免费、开源的笔记和待办事项应用，可帮助你记录和整理笔记，并在不同设备之间同步。笔记可以搜索、复制、添加标签和修改，既可以直接在应用内完成，也可以使用自己的文本编辑器。笔记采用 [Markdown 格式](https://joplinapp.org/help/apps/markdown)。Joplin 提供 **桌面端**、**移动端** 和 **终端** 应用。\n\n本笔记本中的笔记将介绍 Joplin 的功能及使用方法。总体而言，这三个应用的功能大致相同；如果有任何差异，会明确说明。\n\n![](./AllClients.png)\n\n## Joplin 分为三个部分\n\nJoplin 有三个主要区域：\n\n- **边栏** 包含你的笔记本和标签列表，以及同步状态。\n\n- **笔记列表** 包含当前笔记列表——当前选中笔记本中的笔记、当前选中标签中的笔记，或搜索结果。\n\n- **笔记编辑器** 是你撰写笔记的地方。这里有 **富文本编辑器** 和 **Markdown 编辑器**——点击右上角的 **切换编辑器** 按钮即可在两者之间切换！你也可以使用[外部编辑器](https://joplinapp.org/help/apps/external_text_editor)编辑笔记。例如，你可以将 Typora 作为外部编辑器，它会显示笔记以及其中嵌入的图片。\n\n## 使用 Markdown 撰写笔记\n\nMarkdown 是一种轻量级标记语言，采用纯文本格式语法。Joplin 支持 [GitHub 风格的 Markdown 语法](https://joplinapp.org/help/apps/markdown)，并有一些差异和扩展。\n\n一般来说，Markdown 虽然是一种标记语言，但即使不渲染也应当便于阅读。下面是一个简单的例子（你可以看看它在查看器面板中的显示效果）：\n\n* * *\n\n# 标题\n\n## 副标题\n\n段落之间用空行分隔。支持 _斜体_、**粗体** 和 `等宽字体` 文本属性。你可以创建无序列表：\n\n* 苹果\n* 橙子\n* 梨\n\n或者有序列表：\n\n1. 清洗\n2. 冲洗\n3. 重复\n\n这是一个[链接](https://joplinapp.org)，最后是一条水平分隔线：\n\n* * *\n\n还可以做更多事情，比如添加代码示例、数学公式或复选框列表——更多信息请参阅 [Markdown 文档](https://joplinapp.org/help/apps/markdown)。\n\n## 整理笔记\n\n### 使用笔记本\n\nJoplin 笔记以笔记本和子笔记本的树状结构组织。\n\n- 在 **桌面端**，点击“新建笔记本”即可创建笔记本，然后可以通过拖放将它们移入其他笔记本，或右键单击并选择“移动到笔记本”来整理。你也可以将子笔记本拖到“笔记本”标题上，将其移到根目录。\n- 在 **移动端**，点击“☰”图标并选择“新建笔记本”。\n- 在 **终端**，按 `:mn`。\n\n![](./SubNotebooks.png)\n\n### 使用标签\n\n整理笔记的另一种方式是使用标签：\n\n- 在 **桌面端**，右键单击笔记列表中的任意笔记，然后选择“标签”。随后可以添加标签，并用逗号分隔。\n- 在 **移动端**，打开笔记并点击“⋮”按钮，然后选择“标签”。\n- 在 **终端**，输入 `:help tag` 查看可用的命令。\n",
+                "resources": {},
+                "parent_id": "3d99626936d23a40de909c64326becfd"
+            },
+            {
+                "id": "e81049d9f4f85a2c38b467a1b7679a33",
+                "title": "2. 导入和导出笔记",
+                "body": "# 导入和导出笔记\n\n## 从 Evernote 导入\n\nJoplin 可以通过 ENEX 文件导入完整的 Evernote 笔记本，以及笔记、标签、图片、附件和笔记元数据（如作者、地理位置等）。\n\n要导入 Evernote 数据，首先按[此处](https://help.evernote.com/hc/en-us/articles/209005557-How-to-back-up-export-and-restore-import-notes-and-notebooks)所述将 Evernote 笔记本导出为 ENEX 文件。然后在 **桌面端** 执行以下操作：打开“文件 > 导入 > ENEX”并选择你的文件。笔记将被导入到一个新的独立笔记本中。如有需要，之后可以将它们移到其他笔记本，或重命名该笔记本等。阅读[更多关于 Evernote 导入的内容](https://joplinapp.org/help/apps/import_export#importing-from-evernote)。\n\n# 从其他应用导入\n\nJoplin 还可以从[许多其他应用](https://joplinapp.org/help/apps/import_export#importing-from-other-applications)导入笔记，也可以从 [Markdown 或文本文件](https://joplinapp.org/help/apps/import_export#importing-from-markdown-files)导入。\n\n# 导出笔记\n\nJoplin 可以导出为 JEX 格式（Joplin 导出文件），这是一个可以包含多条笔记、多个笔记本等的归档文件。这种格式主要用于备份。你也可以导出为其他格式，如纯 Markdown 文件、JSON 或 PDF。请在官方网站查看[更多关于导出笔记的内容](https://joplinapp.org/help/apps/import_export#exporting)。\n",
+                "resources": {},
+                "parent_id": "3d99626936d23a40de909c64326becfd"
+            },
+            {
+                "id": "4e3e5b1bbc4a09bf590c61e588495b89",
+                "title": "3. 同步笔记",
+                "body": "# 同步笔记\n\nJoplin 允许你使用各种文件托管服务同步数据。支持以下云服务：\n\n## 设置 Joplin 云同步\n\n[Joplin 云](https://joplinapp.org/plans/) 是专为 Joplin 设计的网络服务。除了同步数据，它还允许你将笔记发布到互联网，或与朋友、家人或同事共享笔记本。与其他服务相比，Joplin 云还提供了一些性能改进，使同步速度更快。\n\n要使用它，请进入配置界面，然后打开“同步”部分。在同步目标列表中选择“Joplin 云”。输入你的电子邮件和密码，即可开始使用 Joplin 云。\n\n## 设置 Dropbox 同步\n\n在配置界面中选择“Dropbox”作为同步目标。然后，要开始同步过程，请点击边栏中的“同步”按钮并按照说明操作。\n\n## 设置 Nextcloud 同步\n\nNextcloud 是一种自托管的私有云解决方案。要设置它，请进入配置界面并选择 Nextcloud 作为同步目标。然后输入 WebDAV URL（要获取该 URL，请打开你的 Nextcloud 页面，点击左下角的“设置”，然后复制 URL）。请注意它必须是**完整 URL**；例如，如果你希望笔记放在 `/Joplin` 下，URL 应类似 `https://example.com/remote.php/webdav/Joplin`（注意其中的“/Joplin”部分）。同时**请确保在 Nextcloud 中创建“/Joplin”目录**。最后设置用户名和密码。如果无法正常工作，请[查看这条说明](https://github.com/laurent22/joplin/issues/61#issuecomment-373282608)了解更多细节。\n\n## 设置 OneDrive 或 WebDAV 同步\n\nOneDrive 和 WebDAV 也支持作为同步服务。更多信息请参阅[同步文档](https://joplinapp.org/help/apps/sync/)。\n\n## 使用端到端加密\n\nJoplin 在所有应用上都支持端到端加密（E2EE）。E2EE 是一种只有数据所有者才能读取数据的机制。它可以防止潜在的窃听者——包括电信运营商、互联网服务提供商，甚至 Joplin 的开发者——访问数据。请参阅[端到端加密教程](https://joplinapp.org/help/apps/sync/e2ee)，了解有关此功能以及如何启用它的更多信息。\n",
+                "resources": {},
+                "parent_id": "3d99626936d23a40de909c64326becfd"
+            },
+            {
+                "id": "439cdd5c4c37a21f984972000c342093",
+                "title": "4. 提示",
+                "body": "# 提示\n\n前几篇笔记应该已经让你大致了解了 Joplin 的主要功能，但它还能做更多事情。下面介绍其中一些功能，以及如何获取更多帮助：\n\n## 网页剪藏器\n\n![](./WebClipper.png)\n\n网页剪藏器是一个浏览器扩展，让你可以从浏览器保存网页和截图。要开始使用它，请打开 Joplin 桌面应用，进入网页剪藏器选项，然后按照说明操作。\n\n官方网站上的更多信息：https://joplinapp.org/help/apps/clipper\n\n## 插件\n\nJoplin 支持许多插件，让你可以为应用添加新功能，例如标签页、笔记的目录、管理收藏笔记的方式，以及许多其他功能。要添加插件，请进入配置界面的“插件”部分。在那里你可以搜索并安装插件，也可以搜索或更新插件。\n\n## 附件\n\n任何类型的文件都可以附加到笔记中。在 Markdown 中，指向这些文件的链接以 ID 表示。在笔记查看器中，如果这些文件是图片，就会显示出来；如果是其他文件（PDF、文本文件等），则显示为链接。点击链接会在默认应用程序中打开该文件。\n\n可以通过点击“附加文件”来附加图片，也可以直接在编辑器中粘贴图片（使用 `Ctrl+V` 或 `Cmd+V`），或者通过拖放图片来附加。\n\n有关附件的更多信息：https://joplinapp.org/help/apps/attachments\n\n## 搜索\n\nJoplin 支持高级搜索查询，完整文档位于官方网站：https://joplinapp.org/help/apps/search\n\n## 提醒\n\n可以为任何待办事项设置提醒。到指定时间时，它会通过显示通知来触发。要使用此功能，请参阅文档：https://joplinapp.org/help/apps/notifications\n\n## Markdown 高级技巧\n\nJoplin 使用并渲染 [GitHub 风格的 Markdown](https://joplinapp.org/help/apps/markdown)，并有一些差异和扩展。\n\n例如，支持表格：\n\n| 表格 | 很不错 | 酷 |\n| ------------- |:-------------:| -----:|\n| 第 3 列 | 右对齐 | $1600 |\n| 第 2 列 | 居中 | $12 |\n| 斑马纹 | 很整洁 | $1 |\n\n你也可以创建复选框列表。可以直接在查看器中勾选这些复选框，也可以在方括号内添加“x”来勾选：\n\n- [ ] 牛奶\n- [ ] 鸡蛋\n- [x] 啤酒\n\n可以使用 [KaTeX 语法](https://khan.github.io/KaTeX/)添加数学表达式：\n\n$$\nf(x) = \\int_{-\\infty}^\\infty\n    \\hat f(\\xi)\\,e^{2 \\pi i \\xi x}\n    \\,d\\xi\n$$\n\n还可以使用其他各种技巧，例如使用 HTML 或自定义 CSS。更多信息请参阅 Markdown 文档：https://joplinapp.org/help/apps/markdown\n\n## 社区与更多帮助\n\n- 关于 Joplin 的一般讨论、用户支持、软件开发问题以及新功能讨论，请前往 [Joplin 论坛](https://discourse.joplinapp.org/)。你可以使用 GitHub 账户登录。\n- 最新消息发布在 [Patreon 页面](https://www.patreon.com/joplin)上。\n- 如需报告错误或提交功能请求，请前往 [GitHub Issue Tracker](https://github.com/laurent22/joplin/issues)。\n\n## 捐赠\n\n向 Joplin 捐赠可以支持项目的发展。开发高质量的应用程序主要需要时间，但也有一些费用，例如用于签名应用程序的数字证书、应用商店费用、托管费用等。最重要的是，你的捐赠将使项目能够保持当前的开发水平。\n\n请参阅[捐赠页面](https://joplinapp.org/donate/)，了解如何支持 Joplin 的开发。\n",
+                "resources": {},
+                "parent_id": "3d99626936d23a40de909c64326becfd"
+            },
+            {
+                "id": "efc224603ef23adeee2786fe8c34ee93",
+                "title": "5. Joplin 隐私政策",
+                "body": "# Joplin 隐私政策\n\n包括 Android、iOS、Windows、macOS 和 Linux 应用在内的 Joplin 应用程序，未经你的授权不会向任何服务发送任何数据。Joplin 保存的任何数据（如笔记或图片）都保存在你自己的设备上，你可以随时删除这些数据。\n\n为了提供某些功能，Joplin 可能需要连接第三方服务。你可以在应用设置中禁用其中大部分功能：\n\n| 功能  | 说明   | 默认  | 可禁用 |\n| -------- | ------------- | -------- | --- |\n| 自动更新 | Joplin 会定期连接 `objects.joplinusercontent.com` 检查新版本。 | 启用 | 是 |\n| 地理位置 | 创建笔记时，Joplin 会将地理位置信息保存到笔记属性中。为此，它会连接 `ipwho.is` 或 `geoplugin.net` | 启用 | 是 |\n| 同步 | Joplin 支持在多台设备间同步笔记。如果你选择与第三方（如 OneDrive）同步，笔记会被发送到你的 OneDrive 账户，此时适用该第三方的隐私政策。 | 禁用 | 是 |\n| Wifi 连接检查 | 在移动端，Joplin 会检查 Wifi 连接情况，以便提供仅在启用 Wifi 时同步数据的选项。 | 启用 | 否 <sup>(1)</sup> |\n| 拼写检查器词典 | 在 Linux 和 Windows 上，桌面应用会从 `redirector.gvt1.com` 下载拼写检查器词典。 | 启用 | 是 <sup>(2)</sup> |\n| 插件仓库 | 桌面应用会从[官方 GitHub 仓库](https://github.com/joplin/plugins)下载可用插件列表。如果无法访问该仓库（例如在中国），应用会尝试从[多个镜像](https://github.com/laurent22/joplin/blob/8ac6017c02017b6efd59f5fcab7e0b07f8d44164/packages/lib/services/plugins/RepositoryApi.ts#L22)获取插件列表，此时插件页面[的工作方式会略有不同](https://github.com/laurent22/joplin/issues/5161#issuecomment-925226975)。 | 启用 | 否 |\n| 语音输入 | 如果你在 Android 上使用语音输入功能，应用会从 https://github.com/joplin/voice-typing-models/ 或 https://alphacephei.com/vosk/models 下载语言文件。 | 禁用 | 是 |\n| OCR | 如果桌面端启用了光学字符识别，应用会从 https://cdn.jsdelivr.net/npm/@tesseract.js-data/ 下载语言文件。 | 启用 | 是 |\n| 崩溃报告 | 如果你启用了崩溃报告自动上传，应用会在发生崩溃时将报告上传到 Sentry。Sentry 初始化时还会连接 `sentry.io`。 | 禁用 | 是 |\n| 手写识别 | 如果启用了“手写识别”设置，用户可以将图片发送到 Joplin Server/Cloud 进行转写。只有通过“识别手写图片”选择的图片会受到影响。 | 禁用 | 是 |\n| Beta 反馈 | （**仅限网页版应用**）如果使用了反馈对话框，Joplin 会联系 `objects.joplinusercontent.com` 提交回复。 | 启用 | 是 |\n\n<sup>(1) https://github.com/laurent22/joplin/issues/5705</sup><br/>\n<sup>(2) 如果禁用了拼写检查器，[就不会下载词典](https://discourse.joplinapp.org/t/new-version-of-joplin-contacting-google-servers-on-startup/23000/40?u=laurent)。</sup>\n\n如有任何关于 Joplin 隐私政策的问题，请[在论坛留言](https://discourse.joplinapp.org/)。\n",
+                "resources": {},
+                "parent_id": "3d99626936d23a40de909c64326becfd"
+            }
+        ],
+        "folders": [
+            {
+                "id": "3d99626936d23a40de909c64326becfd",
+                "title": ""
+            }
+        ],
+        "timestamp": 1529668800000
     }
 }

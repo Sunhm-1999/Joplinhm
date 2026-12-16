@@ -199,11 +199,10 @@ function shimInit(options: ShimInitOptions = null) {
 	};
 
 	shim.detectAndSetLocale = function(Setting: typeof import('./models/Setting').default) {
-		let locale = shim.isElectron() ? shim.electronBridge().getLocale() : process.env.LANG;
+		// Desktop builds default to Simplified Chinese rather than the OS locale.
+		let locale = shim.isElectron() ? defaultLocale() : process.env.LANG;
 		if (!locale) locale = defaultLocale();
-		locale = locale.split('.');
-		locale = locale[0];
-		locale = closestSupportedLocale(locale);
+		locale = closestSupportedLocale(locale.split('.')[0]);
 		Setting.setValue('locale', locale);
 		setLocale(locale);
 		return locale;

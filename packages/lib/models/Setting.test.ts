@@ -314,21 +314,6 @@ describe('models/Setting', () => {
 		expect(Setting.value('style.editor.contentMaxWidth')).toBe(600); // Changed
 	}));
 
-	it('should migrate to new setting', (async () => {
-		await Setting.reset();
-
-		Setting.setValue('spellChecker.language', 'fr-FR');
-		await Setting.applyMigrations();
-		expect(Setting.value('spellChecker.languages')).toStrictEqual(['fr-FR']);
-
-		// Also double-check that if the setting is changed and the migration applied again, the new
-		// value will not be reverted back to the previous one.
-
-		Setting.setValue('spellChecker.languages', ['en-GB']);
-		await Setting.applyMigrations();
-		expect(Setting.value('spellChecker.languages')).toStrictEqual(['en-GB']);
-	}));
-
 	it('should migrate to new setting - plugins', (async () => {
 		await Setting.reset();
 
@@ -351,23 +336,6 @@ describe('models/Setting', () => {
 		Setting.setValue('markdown.plugin.abc.options', '{ scale: 3 }');
 		await Setting.applyMigrations();
 		expect(Setting.value('markdown.plugin.abc.options')).toBe('{ scale: 3 }');
-	}));
-
-	it('should not override new setting, if it already set', (async () => {
-		await Setting.reset();
-
-		Setting.setValue('spellChecker.languages', ['fr-FR', 'en-US']);
-		Setting.setValue('spellChecker.language', 'fr-FR');
-		await Setting.applyMigrations();
-		expect(Setting.value('spellChecker.languages')).toStrictEqual(['fr-FR', 'en-US']);
-	}));
-
-	it('should not set new setting, if old setting is not set', (async () => {
-		await Setting.reset();
-
-		expect(Setting.isSet('spellChecker.language')).toBe(false);
-		await Setting.applyMigrations();
-		expect(Setting.isSet('spellChecker.languages')).toBe(false);
 	}));
 
 	it('should migrate global to local settings', (async () => {

@@ -41,4 +41,14 @@ describe('WelcomeUtils', () => {
 			expect(noteTitles).not.toContain(webAppNoteTitle);
 		}
 	});
+
+	it('should create Chinese welcome notes when the locale is zh_CN', async () => {
+		const result = await WelcomeUtils.createWelcomeItems('zh_CN', WelcomeAssetPlatform.Desktop);
+		const notes = await Note.previews(result.defaultFolderId);
+		expect(notes.map(note => note.title)).toContain('1. 欢迎使用 Joplin！');
+
+		const welcomeNote = (await Note.all()).find(note => note.title === '1. 欢迎使用 Joplin！');
+		expect(welcomeNote.body).toContain(':/');
+		expect(welcomeNote.body).not.toContain('./AllClients.png');
+	});
 });

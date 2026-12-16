@@ -28,8 +28,6 @@ import 'codemirror/keymap/sublime'; // Used for swapLineUp and swapLineDown
 
 import 'codemirror/mode/meta';
 
-import Setting from '@joplin/lib/models/Setting';
-
 // import eventManager from '@joplin/lib/eventManager';
 
 import { focus } from '@joplin/lib/utils/focusHandler';
@@ -194,12 +192,11 @@ function Editor(props: EditorProps, ref: any) {
 			mode: props.mode,
 			readOnly: props.readOnly,
 			autoCloseBrackets: props.autoMatchBraces,
-			inputStyle: Setting.value('editor.spellcheckBeta') ? 'contenteditable' : 'textarea',
+			inputStyle: 'textarea',
 			lineWrapping: true,
 			lineNumbers: false,
 			indentWithTabs: true,
 			indentUnit: 4,
-			spellcheck: true,
 			allowDropFileTypes: [''], // disable codemirror drop handling
 			keyMap: props.keyMap ? props.keyMap : 'default',
 		};

@@ -769,7 +769,6 @@ const TinyMCE = (props: NoteBodyEditorProps, ref: Ref<NoteBodyEditorRef>) => {
 					'style-src \'self\' \'unsafe-inline\' * data:',
 				].join(' ; ') : undefined,
 				contextmenu: false,
-				browser_spellcheck: true,
 
 				formats: {
 					joplinHighlight: { inline: 'mark', remove: 'all' },
@@ -777,7 +776,7 @@ const TinyMCE = (props: NoteBodyEditorProps, ref: Ref<NoteBodyEditorRef>) => {
 					joplinInsert: { inline: 'ins', remove: 'all' },
 					joplinSub: { inline: 'sub', remove: 'all' },
 					joplinSup: { inline: 'sup', remove: 'all' },
-					code: { inline: 'code', remove: 'all', attributes: { spellcheck: 'false' } },
+					code: { inline: 'code', remove: 'all' },
 					// Foreground color: The remove_similar: true is necessary here for the "remove formatting"
 					// button to work. See https://github.com/tinymce/tinymce/issues/5026.
 					forecolor: { inline: 'span', styles: { color: '%value' }, remove_similar: true },
@@ -933,18 +932,6 @@ const TinyMCE = (props: NoteBodyEditorProps, ref: Ref<NoteBodyEditorRef>) => {
 
 					editor.on('init', () => {
 						setEditorReady(true);
-					});
-
-					const preprocessContent = () => {
-						// Disable spellcheck for all inline code blocks.
-						const codeElements = editor.dom.doc.querySelectorAll('code.inline-code');
-						for (const code of codeElements) {
-							code.setAttribute('spellcheck', 'false');
-						}
-					};
-
-					editor.on('SetContent', () => {
-						preprocessContent();
 					});
 				},
 			});
