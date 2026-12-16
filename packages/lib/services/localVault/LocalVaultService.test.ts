@@ -10,6 +10,7 @@ import Resource from '../../models/Resource';
 import { parse } from '../../utils/frontMatter';
 import { join } from 'path';
 import { homedir } from 'os';
+import { _ } from '../../locale';
 
 describe('LocalVaultService', () => {
 	let vaultPath: string;
@@ -35,6 +36,20 @@ describe('LocalVaultService', () => {
 	it('should use the Joplins folders as default storage locations', () => {
 		expect(Setting.metadata()['localVault.path'].value).toBe(join(homedir(), 'Joplins', 'Vault'));
 		expect(Setting.metadata()['localVault.exportPath'].value).toBe(join(homedir(), 'Joplins', 'Export'));
+	});
+
+	it('should create a notes root folder and move top-level folders under it', async () => {
+		const folder = await Folder.save({ title: 'Top-level folder' });
+
+		service = new LocalVaultService();
+		await service.initialize({ watch: false });
+
+		const rootFolderId = await service.prepareNotesRoot();
+		const rootFolder = await Folder.load(rootFolderId);
+		const movedFolder = await Folder.load(folder.id);
+
+		expect(rootFolder.title).toBe(_('Notes'));
+		expect(movedFolder.parent_id).toBe(rootFolderId);
 	});
 
 	it('should export notebooks, notes, tags and resources to the vault', async () => {

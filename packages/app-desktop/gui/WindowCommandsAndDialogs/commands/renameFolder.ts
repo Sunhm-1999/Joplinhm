@@ -3,23 +3,26 @@ import { _ } from '@joplin/lib/locale';
 import Folder from '@joplin/lib/models/Folder';
 import bridge from '../../../services/bridge';
 import { WindowControl } from '../utils/useWindowControl';
+import LocalVaultService from '@joplin/lib/services/localVault/LocalVaultService';
 
 export const declaration: CommandDeclaration = {
 	name: 'renameFolder',
-	label: () => _('Rename'),
+	label: () => _('Rename directory'),
 };
 
 export const runtime = (comp: WindowControl): CommandRuntime => {
 	return {
 		execute: async (context: CommandContext, folderId: string = null) => {
 			folderId = folderId || context.state.selectedFolderId;
+			const rootFolderId = await LocalVaultService.instance().getRootFolderId();
+			if (folderId === rootFolderId) return;
 
 			const folder = await Folder.load(folderId);
 
 			if (folder) {
 				comp.setState({
 					promptOptions: {
-						label: _('Rename notebook:'),
+						label: _('Rename directory:'),
 						value: folder.title,
 						onClose: async (answer: unknown) => {
 							if (answer !== null) {

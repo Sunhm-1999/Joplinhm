@@ -1,15 +1,3 @@
-.dialog-modal-layer > .content.cloud-directory-dialog {
-	width: min(960px, 92vw);
-	height: min(760px, 88vh);
-	max-width: none;
-	max-height: none;
-	min-height: 0;
-	padding: 0;
-	overflow: hidden;
-	margin-top: auto;
-	margin-bottom: auto;
-}
-
 .cloud-directory {
 	display: flex;
 	flex-direction: column;
@@ -19,6 +7,10 @@
 	color: var(--joplin-color);
 	font-family: var(--joplin-font-family);
 	font-size: var(--joplin-font-size);
+}
+
+.cloud-directory-page {
+	overflow: hidden;
 }
 
 .cloud-directory-toolbar {

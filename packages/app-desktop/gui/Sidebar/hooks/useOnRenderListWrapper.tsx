@@ -27,7 +27,7 @@ const CollapseExpandAllButton = (props: CollapseExpandAllButtonProps) => {
 	// To allow it to be accessed by accessibility tools, the toggle button
 	// is not included in the portion of the list with role='tree'.
 	const icon = props.allFoldersCollapsed ? 'far fa-caret-square-right' : 'far fa-caret-square-down';
-	const label = props.allFoldersCollapsed ? _('Expand all notebooks') : _('Collapse all notebooks');
+	const label = props.allFoldersCollapsed ? _('Expand all directories') : _('Collapse all directories');
 
 	return <button
 		type="button"
@@ -48,7 +48,7 @@ const CollapseExpandAllButton = (props: CollapseExpandAllButtonProps) => {
 const NewFolderButton = () => {
 	// To allow it to be accessed by accessibility tools, the new folder button
 	// is not included in the portion of the list with role='tree'.
-	const label = _('New notebook');
+	const label = _('New directory');
 
 	return <button type="button" onClick={onAddFolderButtonClick} className='sidebar-header-button -newfolder' title={label} aria-label={label}>
 		<i

@@ -3,7 +3,7 @@ import { _ } from '@joplin/lib/locale';
 
 export const declaration: CommandDeclaration = {
 	name: 'newSubFolder',
-	label: () => _('New sub-notebook'),
+	label: () => _('New subdirectory'),
 	iconName: 'fa-book',
 };
 

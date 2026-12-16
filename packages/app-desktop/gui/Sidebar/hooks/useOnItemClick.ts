@@ -26,6 +26,7 @@ const listItemToId = (item: ListItem) => {
 const useOnItemClick = ({ dispatch, selectedIndexesRef, itemsRef }: Props) => {
 	return useCallback(({ id, type, event }: ItemClickEvent) => {
 		const action = type === ModelType.Folder ? 'FOLDER_SELECT' : 'TAG_SELECT';
+		dispatch({ type: 'MAIN_VIEW_SET', view: 'notes' });
 		const selectedIndexes = selectedIndexesRef.current;
 		const findItemIndex = () => itemsRef.current.findIndex(item => listItemToId(item) === id);
 

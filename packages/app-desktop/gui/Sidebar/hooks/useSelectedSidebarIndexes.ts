@@ -3,6 +3,7 @@ import { ListItem, ListItemType } from '../types';
 import { isFolderSelected, isTagSelected } from '@joplin/lib/components/shared/side-menu-shared';
 import { Dispatch } from 'redux';
 import { ALL_NOTES_FILTER_ID } from '@joplin/lib/reserved-ids';
+import { MainView } from '../../../app.reducer';
 
 type UpdateSelectedIndexOptions = { extend: boolean };
 
@@ -16,6 +17,7 @@ interface Props {
 	selectedFolderId: string;
 	selectedFolderIds: string[];
 	selectedSmartFilterId: string;
+	mainView: MainView;
 }
 
 const useSelectedSidebarIndexes = (props: Props) => {
@@ -24,38 +26,38 @@ const useSelectedSidebarIndexes = (props: Props) => {
 
 		let selected = false;
 		if (listItem.kind === ListItemType.AllNotes) {
-			selected = props.selectedSmartFilterId === ALL_NOTES_FILTER_ID && props.notesParentType === 'SmartFilter';
+			selected = props.mainView === 'notes' && props.selectedSmartFilterId === ALL_NOTES_FILTER_ID && props.notesParentType === 'SmartFilter';
 		} else if (listItem.kind === ListItemType.Header || listItem.kind === ListItemType.Spacer) {
 			selected = false;
 		} else if (listItem.kind === ListItemType.Folder) {
-			selected = isFolderSelected(listItem.folder, {
+			selected = props.mainView === 'notes' && isFolderSelected(listItem.folder, {
 				selectedFolderIds: props.selectedFolderIds,
 				notesParentType: props.notesParentType,
 			});
 		} else if (listItem.kind === ListItemType.Tag) {
-			selected = isTagSelected(listItem.tag, { selectedTagIds: props.selectedTagIds, notesParentType: props.notesParentType });
+			selected = props.mainView === 'notes' && isTagSelected(listItem.tag, { selectedTagIds: props.selectedTagIds, notesParentType: props.notesParentType });
 		} else {
 			const exhaustivenessCheck: never = listItem;
 			return exhaustivenessCheck;
 		}
 
 		return selected;
-	}, [props.listItems, props.selectedFolderIds, props.selectedTagIds, props.selectedSmartFilterId, props.notesParentType]);
+	}, [props.listItems, props.selectedFolderIds, props.selectedTagIds, props.selectedSmartFilterId, props.notesParentType, props.mainView]);
 
 	const isIndexPrimarySelected = useCallback((index: number) => {
 		const listItem = props.listItems[index];
 
 		if (listItem.kind === ListItemType.Folder) {
-			return isFolderSelected(listItem.folder, {
+			return props.mainView === 'notes' && isFolderSelected(listItem.folder, {
 				selectedFolderIds: [props.selectedFolderId],
 				notesParentType: props.notesParentType,
 			});
 		} else if (listItem.kind === ListItemType.Tag) {
-			return isTagSelected(listItem.tag, { selectedTagIds: [props.selectedTagId], notesParentType: props.notesParentType });
+			return props.mainView === 'notes' && isTagSelected(listItem.tag, { selectedTagIds: [props.selectedTagId], notesParentType: props.notesParentType });
 		} else {
 			return isIndexInSelection(index);
 		}
-	}, [props.listItems, isIndexInSelection, props.selectedFolderId, props.selectedTagId, props.notesParentType]);
+	}, [props.listItems, isIndexInSelection, props.selectedFolderId, props.selectedTagId, props.notesParentType, props.mainView]);
 
 	const appStateSelectedIndexes = useMemo(() => {
 		const selectedIndexes = [];
@@ -100,16 +102,19 @@ const useSelectedSidebarIndexes = (props: Props) => {
 				type: 'SMART_FILTER_SELECT',
 				id: ALL_NOTES_FILTER_ID,
 			});
+			props.dispatch({ type: 'MAIN_VIEW_SET', view: 'notes' });
 		} else if (newItem.kind === ListItemType.Folder) {
 			props.dispatch({
 				type: options.extend ? 'FOLDER_SELECT_ADD' : 'FOLDER_SELECT',
 				id: newItem.folder.id,
 			});
+			props.dispatch({ type: 'MAIN_VIEW_SET', view: 'notes' });
 		} else if (newItem.kind === ListItemType.Tag) {
 			props.dispatch({
 				type: options.extend ? 'TAG_SELECT_ADD' : 'TAG_SELECT',
 				id: newItem.tag.id,
 			});
+			props.dispatch({ type: 'MAIN_VIEW_SET', view: 'notes' });
 		} else {
 			newOverrideIndex = newIndex;
 		}

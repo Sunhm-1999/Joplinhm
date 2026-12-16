@@ -68,6 +68,7 @@ import getResourceBaseUrl from './utils/getResourceBaseUrl';
 import useInitialCursorLocation from './utils/useInitialCursorLocation';
 import NotePositionService, { EditorCursorLocations } from '@joplin/lib/services/NotePositionService';
 import { blur } from '@joplin/lib/utils/focusHandler';
+import RecentNotesService from '../../services/recentNotes/RecentNotesService';
 
 const debounce = require('debounce');
 
@@ -169,6 +170,11 @@ function NoteEditorContent(props: NoteEditorProps) {
 	});
 	setFormNoteRef.current = setFormNote;
 	formNoteRef.current = { ...formNote };
+
+	useEffect(() => {
+		if (!formNote.id || formNote.id !== effectiveNoteId) return;
+		RecentNotesService.record(formNote.id);
+	}, [formNote.id, effectiveNoteId]);
 
 	useEffect(() => {
 		if (!isNoteLockEnabled()) return () => {};

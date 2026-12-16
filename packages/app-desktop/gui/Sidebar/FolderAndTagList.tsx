@@ -19,6 +19,7 @@ import { ListItem } from './types';
 import useSidebarCommandHandler from './hooks/useSidebarCommandHandler';
 import { stateUtils } from '@joplin/lib/reducer';
 import useOnRenderListWrapper from './hooks/useOnRenderListWrapper';
+import { MainView } from '../../app.reducer';
 
 interface Props {
 	dispatch: Dispatch;
@@ -35,8 +36,9 @@ interface Props {
 	selectedFolderId: string;
 	selectedSmartFilterId: string;
 	collapsedFolderIds: string[];
-	folderHeaderIsExpanded: boolean;
 	tagHeaderIsExpanded: boolean;
+	rootFolderId: string;
+	mainView: MainView;
 }
 
 
@@ -45,6 +47,7 @@ const FolderAndTagList: React.FC<Props> = props => {
 	const { selectedIndex, selectedIndexes, updateSelectedIndex } = useSelectedSidebarIndexes({
 		...props,
 		listItems: listItems,
+		mainView: props.mainView,
 	});
 
 	const allFoldersCollapsed = useMemo(() => {
@@ -128,7 +131,8 @@ const mapStateToProps = (state: AppState) => {
 		plugins: state.pluginService.plugins,
 		shares: state.shareService.shares,
 		tagHeaderIsExpanded: state.settings.tagHeaderIsExpanded,
-		folderHeaderIsExpanded: state.settings.folderHeaderIsExpanded,
+		rootFolderId: state.rootFolderId,
+		mainView: state.mainView,
 	};
 };
 

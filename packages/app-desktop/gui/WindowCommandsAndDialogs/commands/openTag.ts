@@ -11,6 +11,10 @@ export const runtime = (): CommandRuntime => {
 				type: 'TAG_SELECT',
 				id: tagId,
 			});
+			context.dispatch({
+				type: 'MAIN_VIEW_SET',
+				view: 'notes',
+			});
 		},
 	};
 };

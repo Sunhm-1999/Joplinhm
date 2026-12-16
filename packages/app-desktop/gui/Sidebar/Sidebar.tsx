@@ -1,6 +1,6 @@
 import * as React from 'react';
 import { StyledSyncReportText, StyledSyncReport, StyledSynchronizeButton, StyledRoot } from './styles';
-import Button, { ButtonLevel } from '../Button/Button';
+import { ButtonLevel } from '../Button/Button';
 import CommandService from '@joplin/lib/services/CommandService';
 import Synchronizer, { type ProgressReport } from '@joplin/lib/Synchronizer';
 import Setting from '@joplin/lib/models/Setting';
@@ -11,6 +11,7 @@ import { connect } from 'react-redux';
 import { themeStyle } from '@joplin/lib/theme';
 import { Dispatch } from 'redux';
 import FolderAndTagList from './FolderAndTagList';
+import SidebarTopNav from './SidebarTopNav';
 
 
 interface Props {
@@ -98,23 +99,11 @@ const SidebarComponent = (props: Props) => {
 		</button>
 	);
 
-	const cloudDirectoryButton = (
-		<Button
-			className="sidebar-cloud-button"
-			level={ButtonLevel.SidebarSecondary}
-			iconName="fas fa-cloud"
-			title={_('Cloud directory')}
-			onClick={() => {
-				void CommandService.instance().execute('showCloudDirectory');
-			}}
-		/>
-	);
-
 	return (
 		<StyledRoot className='sidebar _scrollbar2' role='navigation' aria-label={_('Sidebar')}>
+			<SidebarTopNav/>
 			<div style={{ flex: 1 }}><FolderAndTagList/></div>
 			<div style={{ flex: 0, padding: theme.mainPadding }}>
-				{cloudDirectoryButton}
 				{syncReportToggle}
 				{syncReportComp}
 				{syncButton}

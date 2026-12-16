@@ -4,10 +4,11 @@ import bridge from '../../../services/bridge';
 import Folder from '@joplin/lib/models/Folder';
 import { getTrashFolderId } from '@joplin/lib/services/trash';
 import { substrWithEllipsis } from '@joplin/lib/string-utils';
+import LocalVaultService from '@joplin/lib/services/localVault/LocalVaultService';
 
 export const declaration: CommandDeclaration = {
 	name: 'deleteFolder',
-	label: () => _('Delete notebook'),
+	label: () => _('Delete directory'),
 };
 
 export const runtime = (): CommandRuntime => {
@@ -20,7 +21,8 @@ export const runtime = (): CommandRuntime => {
 				folderIds = [folderIds];
 			}
 
-			folderIds = folderIds.filter(id => id !== getTrashFolderId());
+			const rootFolderId = await LocalVaultService.instance().getRootFolderId();
+			folderIds = folderIds.filter(id => id !== getTrashFolderId() && id !== rootFolderId);
 			if (folderIds.length === 0) {
 				throw new Error('Nothing to do: At least one valid folder must be specified.');
 			}
@@ -29,9 +31,9 @@ export const runtime = (): CommandRuntime => {
 
 			const deleteMessage = [];
 			if (folders.length === 1) {
-				deleteMessage.push(_('Move notebook "%s" to the trash?\n\nAll notes and sub-notebooks within this notebook will also be moved to the trash.', substrWithEllipsis(folders[0].title, 0, 32)));
+				deleteMessage.push(_('Move directory "%s" to the trash?\n\nAll notes and subdirectories within this directory will also be moved to the trash.', substrWithEllipsis(folders[0].title, 0, 32)));
 			} else {
-				deleteMessage.push(_('Move %d notebooks to the trash?\n\nAll notes and sub-notebooks within these notebooks will also be moved to the trash.', folders.length));
+				deleteMessage.push(_('Move %d directories to the trash?\n\nAll notes and subdirectories within these directories will also be moved to the trash.', folders.length));
 			}
 
 			if (folders.some(folder => folder.id === context.state.settings['sync.10.inboxId'])) {

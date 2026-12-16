@@ -126,7 +126,7 @@ const builtInMetadata = (Setting: typeof SettingType) => {
 				return value ? rtrimSlashes(value as string) : '';
 			},
 			label: () => _('Local document storage folder'),
-			description: () => _('Notebooks and notes are stored as plain Markdown files in this folder. An empty value disables file-based storage.'),
+			description: () => _('Directories and notes are stored as plain Markdown files in this folder. An empty value disables file-based storage.'),
 		},
 
 		'localVault.exportPath': {
@@ -142,6 +142,26 @@ const builtInMetadata = (Setting: typeof SettingType) => {
 			},
 			label: () => _('Default export folder'),
 			description: () => _('Folder initially selected when exporting notes.'),
+		},
+
+		'localVault.rootFolderId': {
+			value: '',
+			type: SettingItemType.String,
+			public: false,
+			appTypes: [AppType.Desktop],
+			storage: SettingStorage.File,
+			show: () => false,
+			label: () => _('Notes root folder'),
+		},
+
+		'notes.recentNoteIds': {
+			value: '[]',
+			type: SettingItemType.String,
+			public: false,
+			appTypes: [AppType.Desktop],
+			storage: SettingStorage.File,
+			show: () => false,
+			label: () => _('Recently accessed notes'),
 		},
 
 		'editor.codeView': {

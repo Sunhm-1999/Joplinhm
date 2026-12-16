@@ -319,7 +319,7 @@ export default class LocalVaultService {
 	private async saveIndex_() {
 		if (!this.vaultPath_) return;
 		const indexPath = this.indexPath_();
-		const tempPath = `${indexPath}.tmp`;
+		const tempPath = `${indexPath}.${BaseModel.generateUuid()}.tmp`;
 		await shim.fsDriver().writeFile(tempPath, JSON.stringify(this.index_, null, '\t'), 'utf8');
 		await shim.fsDriver().move(tempPath, indexPath);
 	}
@@ -568,13 +568,52 @@ export default class LocalVaultService {
 		for (const [id, entry] of Object.entries(this.index_.folders)) {
 			if (entry.path !== '') continue;
 			const existing = await Folder.load(id);
-			if (existing && existing.deleted_time === 0) return id;
+			if (existing && existing.deleted_time === 0) {
+				if (Setting.value('localVault.rootFolderId') !== id) Setting.setValue('localVault.rootFolderId', id);
+				return id;
+			}
 			await Folder.save({ id, title: entry.title, parent_id: '' }, { isNew: true });
+			Setting.setValue('localVault.rootFolderId', id);
 			return id;
 		}
-		const folder = await Folder.save({ title: _('Inbox'), parent_id: '' });
+		const savedRootFolderId = Setting.value('localVault.rootFolderId');
+		if (savedRootFolderId) {
+			const savedRootFolder = await Folder.load(savedRootFolderId);
+			if (savedRootFolder && savedRootFolder.deleted_time === 0) {
+				this.index_.folders[savedRootFolderId] = { path: '', title: savedRootFolder.title };
+				return savedRootFolderId;
+			}
+		}
+		const folder = await Folder.save({ title: _('Notes'), parent_id: '' });
 		this.index_.folders[folder.id] = { path: '', title: folder.title };
+		Setting.setValue('localVault.rootFolderId', folder.id);
 		return folder.id;
+	}
+
+	public async getRootFolderId(): Promise<string> {
+		return this.ensureRootFolder_();
+	}
+
+	public async prepareNotesRoot(): Promise<string> {
+		const rootFolderId = await this.ensureRootFolder_();
+		if (!rootFolderId) return '';
+
+		const rootFolder = await Folder.load(rootFolderId);
+		if (rootFolder.title !== _('Notes')) {
+			await Folder.save({ id: rootFolderId, title: _('Notes') }, { isNew: false });
+		}
+
+		const folders = await Folder.all({ includeDeleted: false });
+		for (const folder of folders) {
+			if (folder.id === rootFolderId || folder.parent_id) continue;
+			if (folder.id === getTrashFolderId() || folder.id === Folder.conflictFolderId()) continue;
+			await Folder.save({ id: folder.id, parent_id: rootFolderId }, { isNew: false });
+		}
+
+		await this.mutex_.runExclusive(async () => {
+			await this.saveIndex_();
+		});
+		return rootFolderId;
 	}
 
 	private async ensureFolderForRelDir_(relDir: string): Promise<string> {

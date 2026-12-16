@@ -24,9 +24,6 @@ export interface DialogState {
 		visible: boolean;
 		folderId?: string;
 	};
-	cloudDirectoryDialogOptions: {
-		visible: boolean;
-	};
 	promptOptions: {
 		inputType?: string;
 		buttons?: unknown[];

@@ -531,6 +531,16 @@ class Application extends BaseApplication {
 			await LocalVaultService.instance().initialize();
 		});
 
+		addTask('app/prepare notes root', async () => {
+			const rootFolderId = await LocalVaultService.instance().prepareNotesRoot();
+			if (rootFolderId) {
+				this.dispatch({
+					type: 'ROOT_FOLDER_SET',
+					id: rootFolderId,
+				});
+			}
+		});
+
 		addTask('app/update folders and tags', async () => {
 			await refreshFolders((action) => this.dispatch(action), '');
 
@@ -560,6 +570,18 @@ class Application extends BaseApplication {
 						type: 'Folder',
 						selectedItemId: Setting.value('activeFolderId'),
 					};
+				}
+				if (notesParent.type === 'Folder') {
+					const selectedFolder = notesParent.selectedItemId ? await Folder.load(notesParent.selectedItemId) : null;
+					if (!selectedFolder || selectedFolder.deleted_time) {
+						const rootFolderId = await LocalVaultService.instance().getRootFolderId();
+						if (rootFolderId) {
+							notesParent = {
+								type: 'Folder',
+								selectedItemId: rootFolderId,
+							};
+						}
+					}
 				}
 				return notesParent;
 			};

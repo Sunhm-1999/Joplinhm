@@ -4,7 +4,7 @@ import { WindowControl } from '../utils/useWindowControl';
 
 export const declaration: CommandDeclaration = {
 	name: 'showShareFolderDialog',
-	label: () => _('Share notebook...'),
+	label: () => _('Share directory...'),
 };
 
 export const runtime = (comp: WindowControl): CommandRuntime => {

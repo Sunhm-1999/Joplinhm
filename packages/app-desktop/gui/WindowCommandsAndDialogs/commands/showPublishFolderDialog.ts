@@ -3,7 +3,7 @@ import { _ } from '@joplin/lib/locale';
 
 export const declaration: CommandDeclaration = {
 	name: 'showPublishFolderDialog',
-	label: () => _('Publish notebook...'),
+	label: () => _('Publish directory...'),
 };
 
 interface Component {

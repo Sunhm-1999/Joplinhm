@@ -54,7 +54,7 @@
 		"%s (%s) 无法上传：%s"
 	],
 	"%s (%s) would like to share a notebook with you.": [
-		"%s (%s) 想要共享笔记本给您。"
+		"%s (%s) 想要共享目录给您。"
 	],
 	"%s (%s): %s": [
 		"%s (%s): %s"
@@ -240,7 +240,7 @@
 		"已接受邀请"
 	],
 	"Accepted: Notebook %s from %s": [
-		"已接受邀请：笔记本 %s (来自%s)"
+		"已接受邀请：目录 %s (来自%s)"
 	],
 	"Accepting share...": [
 		"接受共享……"
@@ -360,7 +360,7 @@
 		"全部"
 	],
 	"All data, including notes, notebooks and tags will be permanently deleted.": [
-		"包含笔记、笔记本和标签在内的所有数据将会被永久删除。"
+		"包含笔记、目录和标签在内的所有数据将会被永久删除。"
 	],
 	"All item sync failures have been marked as \"ignored\".": [
 		"所有同步失败的条目都被标记为“ignored”（已忽略）。"
@@ -420,10 +420,10 @@
 		"始终缩放"
 	],
 	"Ambiguous notebook \"%s\". Please use notebook id instead - press \"ti\" to see the short notebook id or use $b for current selected notebook": [
-		"不明确的笔记本“%s”。请改用短笔记本 id - 按“ti”查看短笔记本 id，或使用 $b 选择当前笔记本"
+		"不明确的目录“%s”。请改用短目录 id - 按“ti”查看短目录 id，或使用 $b 选择当前目录"
 	],
 	"Ambiguous notebook \"%s\". Please use short notebook id instead - press \"ti\" to see the short notebook id": [
-		"不明确的笔记本“%s”。请改用短笔记本 id - 按“ti”查看短笔记本 id"
+		"不明确的目录“%s”。请改用短目录 id - 按“ti”查看短目录 id"
 	],
 	"An autosaved drawing was found. Attach a copy of it to the note?": [
 		"发现一张自动保存的绘图。是否将其添加到笔记中？"
@@ -441,7 +441,7 @@
 		""
 	],
 	"Any email sent to this address will be converted into a note and added to your collection. The note will be saved into the Inbox notebook": [
-		"任何发送到此地址的电子邮件都将被转换为笔记并添加到您的收藏中。该笔记将保存到收件箱笔记本中"
+		"任何发送到此地址的电子邮件都将被转换为笔记并添加到您的收藏中。该笔记将保存到收件箱目录中"
 	],
 	"API key": [
 		""
@@ -648,7 +648,7 @@
 		"无法转换只读条目：“%s”"
 	],
 	"Cannot copy note to \"%s\" notebook": [
-		"无法复制笔记到笔记本 “%s”"
+		"无法复制笔记到目录 “%s”"
 	],
 	"Cannot create a new note: %s": [
 		"无法创建新笔记：%s"
@@ -669,10 +669,10 @@
 		"无法为格式 “%2$s” 和目标 “%3$s” 加载 “%1$s” 模块"
 	],
 	"Cannot move note to \"%s\" notebook": [
-		"无法移动笔记到笔记本 “%s”"
+		"无法移动笔记到目录 “%s”"
 	],
 	"Cannot move notebook to this location": [
-		"无法移动笔记本到该位置"
+		"无法移动目录到该位置"
 	],
 	"Cannot refresh token: authentication data is missing. Starting the synchronisation again may fix the problem.": [
 		"无法刷新令牌：缺少认证数据。重新同步可能会修正此错误。"
@@ -684,7 +684,7 @@
 		"无法保存 %s “%s”，因为超过了此帐户允许的总上限 (%s)"
 	],
 	"Cannot share encrypted notebook with recipient %s because they have not enabled end-to-end encryption. They may do so from the screen Configuration > Encryption.": [
-		"无法与受邀人 %s 共享加密的笔记本，因为他们没有启用端到端加密。他们可以通过 配置 > 加密 界面来启用。"
+		"无法与受邀人 %s 共享加密的目录，因为他们没有启用端到端加密。他们可以通过 配置 > 加密 界面来启用。"
 	],
 	"Case sensitive": [
 		"大小写敏感"
@@ -759,7 +759,7 @@
 		""
 	],
 	"Click \"%s\" to restore the note. It will be copied in the notebook named \"%s\". The current version of the note will not be replaced or modified.": [
-		"单击 “%s” 以恢复笔记。它将会被复制到名为 “%s” 的笔记本中。笔记的当前版本不会被替换或修改。"
+		"单击 “%s” 以恢复笔记。它将会被复制到名为 “%s” 的目录中。笔记的当前版本不会被替换或修改。"
 	],
 	"Click \"start\" to attach a new voice memo to the note.": [
 		"单击“开始”以附加一条新的语音记忆到笔记中。"
@@ -816,10 +816,10 @@
 		"与他人共同协作笔记"
 	],
 	"Collaborate on notebooks with others": [
-		"与他人共同协作笔记本"
+		"与他人共同协作目录"
 	],
 	"Collapse all notebooks": [
-		"折叠所有笔记本"
+		"折叠所有目录"
 	],
 	"Collapse title": [
 		"折叠标题"
@@ -996,7 +996,7 @@
 		"无法安装插件：%s"
 	],
 	"Could not respond to the invitation. Please try again, or check with the notebook owner if they are still sharing it.\n\nThe error was: \"%s\"": [
-		"无法对邀请作出回应。请再试一次，或向笔记本所有者核实他们是否仍在共享它。\n\n错误是：“%s”"
+		"无法对邀请作出回应。请再试一次，或向目录所有者核实他们是否仍在共享它。\n\n错误是：“%s”"
 	],
 	"Could not switch profile: %s": [
 		"无法切换到配置档案：%s"
@@ -1014,16 +1014,16 @@
 		"创建"
 	],
 	"Create a new notebook under a parent notebook.": [
-		"在该笔记本下创建新笔记本。"
+		"在该目录下创建新目录。"
 	],
 	"Create a notebook": [
-		"新建一个笔记本"
+		"新建一个目录"
 	],
 	"Create accessible document": [
 		""
 	],
 	"Create new notebook": [
-		"新建一个笔记本"
+		"新建一个目录"
 	],
 	"Create new profile...": [
 		"创建新的配置档案……"
@@ -1032,7 +1032,7 @@
 		"新建笔记"
 	],
 	"Create notebook": [
-		"新建笔记本"
+		"新建目录"
 	],
 	"Create user": [
 		"创建用户"
@@ -1062,13 +1062,13 @@
 		"已创建：%s"
 	],
 	"Creates a new note with an attachment of type %s": [
-		"以类型 %s 的附件创建一个新笔记本"
+		"以类型 %s 的附件创建一个新目录"
 	],
 	"Creates a new note.": [
 		"新建一条笔记。"
 	],
 	"Creates a new notebook.": [
-		"新建一个笔记本。"
+		"新建一个目录。"
 	],
 	"Creates a new to-do.": [
 		"新建一条待办。"
@@ -1191,7 +1191,7 @@
 		"删除笔记"
 	],
 	"Delete notebook": [
-		"删除笔记本"
+		"删除目录"
 	],
 	"Delete plugin \"%s\"?": [
 		"是否删除插件 “%s”？"
@@ -1200,7 +1200,7 @@
 		"删除配置档案 “%s”"
 	],
 	"Delete profile \"%s\"?\n\nAll data, including notes, notebooks and tags will be permanently deleted.": [
-		"是否删除配置档案“%s”？\n\n包含笔记、笔记本和标签在内的所有数据将会被永久删除。"
+		"是否删除配置档案“%s”？\n\n包含笔记、目录和标签在内的所有数据将会被永久删除。"
 	],
 	"Delete row": [
 		"删除行"
@@ -1209,10 +1209,10 @@
 		"删除选中的笔记"
 	],
 	"Delete the Inbox notebook?\n\nIf you delete the inbox notebook, any email that's recently been sent to it may be lost.": [
-		"是否删除收件箱笔记本？\n\n如果删除收件箱笔记本，最近发送到其中的任何电子邮件都可能会丢失。"
+		"是否删除收件箱目录？\n\n如果删除收件箱目录，最近发送到其中的任何电子邮件都可能会丢失。"
 	],
 	"Delete this invitation? The recipient will no longer have access to this shared notebook.": [
-		"是否删除该邀请？受邀人将无法再次访问此共享笔记本。"
+		"是否删除该邀请？受邀人将无法再次访问此共享目录。"
 	],
 	"Delete this profile?": [
 		"是否删除此配置档案？"
@@ -1230,10 +1230,10 @@
 		"永久删除笔记并跳过回收站。"
 	],
 	"Deletes the given notebook.": [
-		"删除选定的笔记本。"
+		"删除选定的目录。"
 	],
 	"Deletes the notebook without asking for confirmation.": [
-		"删除笔记本（不要求确认）。"
+		"删除目录（不要求确认）。"
 	],
 	"Deletes the notes matching <note-pattern>.": [
 		"删除符合 <note-pattern> 的笔记。"
@@ -1308,7 +1308,7 @@
 		"仅显示指定类型的条目。可以把 `n` 用于笔记，`t` 用于待办，或者 `nt` 用于笔记和待办（示例：`-tt` 只会显示待办，当使用 `-tnt` 时将会显示笔记和待办事项。）"
 	],
 	"Displays summary about the notes and notebooks.": [
-		"显示关于笔记与笔记本的概况。"
+		"显示关于笔记与目录的概况。"
 	],
 	"Displays the complete information about note.": [
 		"显示关于笔记的完整信息。"
@@ -1320,7 +1320,7 @@
 		"显示选定笔记。"
 	],
 	"Displays the notes in the current notebook. Use `ls /` to display the list of notebooks.": [
-		"在当前笔记本中显示笔记。使用 `ls /` 显示笔记本列表。"
+		"在当前目录中显示笔记。使用 `ls /` 显示目录列表。"
 	],
 	"Displays usage information.": [
 		"显示用法提示。"
@@ -1344,7 +1344,7 @@
 		"文档扫描器：标题模板"
 	],
 	"Don't allow the share recipient to write to the shared notebook. Valid only for the `add` subcommand.": [
-		"不允许共享接收方向共享笔记本写入。仅适用于 `add` 子命令。"
+		"不允许共享接收方向共享目录写入。仅适用于 `add` 子命令。"
 	],
 	"Don't have an account yet?": [
 		""
@@ -1431,7 +1431,7 @@
 		"创建选中笔记的副本"
 	],
 	"Duplicates the notes matching <note> to [notebook]. If no notebook is specified the note is duplicated in the current notebook.": [
-		"复制匹配 <note> 的笔记至 [notebook]。若无指定的笔记本，该笔记将被复制至当前笔记本。"
+		"复制匹配 <note> 的笔记至 [notebook]。若无指定的目录，该笔记将被复制至当前目录。"
 	],
 	"Duration: %s": [
 		"已用时：%s"
@@ -1452,7 +1452,7 @@
 		"编辑笔记。"
 	],
 	"Edit notebook": [
-		"编辑笔记本"
+		"编辑目录"
 	],
 	"Edit profile": [
 		"编辑配置档案"
@@ -1674,7 +1674,7 @@
 		"输入主密码："
 	],
 	"Enter notebook title": [
-		"输入笔记本标题"
+		"输入目录标题"
 	],
 	"Enter password": [
 		"输入密码"
@@ -1734,7 +1734,7 @@
 		"展开 %s"
 	],
 	"Expand all notebooks": [
-		"展开所有笔记本"
+		"展开所有目录"
 	],
 	"Expand title": [
 		"展开标题"
@@ -1776,13 +1776,13 @@
 		"正在导出……"
 	],
 	"Exports Joplin data to the given path. By default, it will export the complete database including notebooks, notes, tags and resources.": [
-		"导出 Joplin 数据到给定路径。默认将导出包含笔记本、笔记、标签与资源等的完整数据库。"
+		"导出 Joplin 数据到给定路径。默认将导出包含目录、笔记、标签与资源等的完整数据库。"
 	],
 	"Exports only the given note.": [
 		"仅导出给定笔记。"
 	],
 	"Exports only the given notebook.": [
-		"仅导出给定笔记本。"
+		"仅导出给定目录。"
 	],
 	"Exposes Joplin notes to external AI applications (Claude Desktop, Cursor, etc.) via the Model Context Protocol. Requires the Web Clipper service to be running. Connected AI tools can read your note content; any text they retrieve may be sent to the external LLM provider those tools use.": [
 		""
@@ -2082,7 +2082,7 @@
 		"“手动” 模式下，仅在单击附件时才会下载。“自动” 模式下，打开笔记，其中的附件就会被全部下载。“总是” 模式下，无论是否打开笔记，所有的附件均会被下载。"
 	],
 	"In any command, a note or notebook can be referred to by title or ID, or using the shortcuts `$n` or `$b` for, respectively, the currently selected note or notebook. `$c` can be used to refer to the currently selected item.": [
-		"在任何命令中，某个笔记或笔记本可通过它的名称或 ID 引用，也可使用代表当前所选笔记和笔记本的快捷变量 `$n` 和 `$b`。`$c` 可用于引用当前所选的条目。"
+		"在任何命令中，某个笔记或目录可通过它的名称或 ID 引用，也可使用代表当前所选笔记和目录的快捷变量 `$n` 和 `$b`。`$c` 可用于引用当前所选的条目。"
 	],
 	"In order to do so, your entire data set will have to be encrypted and synchronised, so it is best to run it overnight.\n\nTo start, please follow these instructions:\n\n1. Synchronise all your devices.\n2. Click \"%s\".\n3. Let it run to completion. While it runs, avoid changing any note on your other devices, to avoid conflicts.\n4. Once sync is done on this device, sync all your other devices and let it run to completion.\n\nImportant: you only need to run this ONCE on one device.": [
 		"为此，必须对整个数据集进行加密和同步，因此最好在夜间休息时分运行。\n\n首先，请按照以下说明进行操作：\n\n1. 同步您的所有设备。\n2. 单击 “%s”。\n3. 让其完成运行。在运行时，请不要在其他设备上更改任何笔记，以免发生冲突。\n4. 在此设备上完成同步后，同步其他所有设备，并运行至同步完成。\n\n重要提醒：在一台设备上只需要运行一次。"
@@ -2295,7 +2295,7 @@
 		"Joplin 网站"
 	],
 	"Joplin's own sync service. Also gives access to Joplin-specific features such as publishing notes or collaborating on notebooks with others.": [
-		"Joplin 自己的同步服务。还可以访问 Joplin 的特定功能，比如发布笔记或者与他人协作笔记本。"
+		"Joplin 自己的同步服务。还可以访问 Joplin 的特定功能，比如发布笔记或者与他人协作目录。"
 	],
 	"Keep note history for": [
 		"保留笔记历史"
@@ -2358,10 +2358,10 @@
 		"留空可从默认网站下载语言文件"
 	],
 	"Leave notebook": [
-		"离开笔记本"
+		"离开目录"
 	],
 	"Leave notebook...": [
-		"离开笔记本……"
+		"离开目录……"
 	],
 	"Legal": [
 		"法律专用纸 (Legal)"
@@ -2460,7 +2460,7 @@
 		"管理配置档案"
 	],
 	"Manage shared notebooks": [
-		"管理共享笔记本"
+		"管理共享目录"
 	],
 	"Manage this server's license from the [admin dashboard](%s).": [
 		""
@@ -2583,10 +2583,10 @@
 		"大多数插件的源代码可在插件网站上查阅。"
 	],
 	"Move %d note to notebook \"%s\"?": [
-		"是否移动 %d 条笔记到笔记本 “%s”？"
+		"是否移动 %d 条笔记到目录 “%s”？"
 	],
 	"Move %d notebooks to the trash?\n\nAll notes and sub-notebooks within these notebooks will also be moved to the trash.": [
-		"是否将 %d 个笔记本移到回收站？\n\n这些笔记本内的所有笔记和子笔记本也将被移到回收站。"
+		"是否将 %d 个目录移到回收站？\n\n这些目录内的所有笔记和子目录也将被移到回收站。"
 	],
 	"Move down": [
 		"向下移动"
@@ -2595,19 +2595,19 @@
 		"向左移动"
 	],
 	"Move notebook \"%s\" to the trash?\n\nAll notes and sub-notebooks within this notebook will also be moved to the trash.": [
-		"是否将笔记本“%s”移到回收站？\n\n所有该笔记本内的笔记和子笔记本也将同时被移到回收站。"
+		"是否将目录“%s”移到回收站？\n\n所有该目录内的笔记和子目录也将同时被移到回收站。"
 	],
 	"Move right": [
 		"向右移动"
 	],
 	"Move to notebook": [
-		"移动到笔记本"
+		"移动到目录"
 	],
 	"Move to notebook...": [
-		"移动到笔记本……"
+		"移动到目录……"
 	],
 	"Move to notebook:": [
-		"移动到笔记本："
+		"移动到目录："
 	],
 	"Move up": [
 		"向上移动"
@@ -2640,16 +2640,16 @@
 		"新建笔记"
 	],
 	"New notebook": [
-		"新建笔记本"
+		"新建目录"
 	],
 	"New Notebook": [
-		"新建笔记本"
+		"新建目录"
 	],
 	"New notebook \"%s\" will be created and file \"%s\" will be imported into it": [
-		"将新建笔记本 “%s”，并将文件 “%s” 导入其中"
+		"将新建目录 “%s”，并将文件 “%s” 导入其中"
 	],
 	"New notebook title": [
-		"新建笔记本标题"
+		"新建目录标题"
 	],
 	"New photo": [
 		"新照片"
@@ -2658,7 +2658,7 @@
 		"新建配置档案"
 	],
 	"New sub-notebook": [
-		"新建子笔记本"
+		"新建子目录"
 	],
 	"New text card": [
 		""
@@ -2697,7 +2697,7 @@
 		"否"
 	],
 	"No active notebook.": [
-		"无活动的笔记本。"
+		"无活动的目录。"
 	],
 	"No AI usage recorded yet.": [
 		""
@@ -2715,10 +2715,10 @@
 		"没有新的邀请"
 	],
 	"No notebook has been specified.": [
-		"未指定笔记本。"
+		"未指定目录。"
 	],
 	"No notebook selected.": [
-		"未选择笔记本。"
+		"未选择目录。"
 	],
 	"No notes in here. Create one by clicking on \"New note\".": [
 		"此处没有笔记。点击 “新建笔记” 创建一个。"
@@ -2853,7 +2853,7 @@
 		"笔记查看器"
 	],
 	"Note&book": [
-		"笔记本 (&B)"
+		"目录 (&B)"
 	],
 	"Note: Does not work in all desktop environments.": [
 		"注意：在部分桌面环境下无法工作。"
@@ -2862,22 +2862,22 @@
 		"注意：笔记共享后，便不再在服务器上加密。"
 	],
 	"Notebook": [
-		"笔记本"
+		"目录"
 	],
 	"Notebook list growth factor": [
-		"笔记本列表增长系数"
+		"目录列表增长系数"
 	],
 	"Notebook: %s": [
-		"笔记本：%s"
+		"目录：%s"
 	],
 	"Notebook: %s (%s)": [
-		"笔记本：%s (%s)"
+		"目录：%s (%s)"
 	],
 	"Notebooks": [
-		"笔记本"
+		"目录"
 	],
 	"Notebooks cannot be named \"%s\", which is a reserved title.": [
-		"笔记本无法被命名为 “%s”，该标题已被留作他用。"
+		"目录无法被命名为 “%s”，该标题已被留作他用。"
 	],
 	"Notes": [
 		"笔记"
@@ -2886,7 +2886,7 @@
 		"笔记与配置信息存储于：%s"
 	],
 	"Notes can only be created within a notebook.": [
-		"笔记只能在笔记本内创建。"
+		"笔记只能在目录内创建。"
 	],
 	"Notifications": [
 		"通知"
@@ -3009,7 +3009,7 @@
 		"打开笔记"
 	],
 	"Opens notebook": [
-		"打开笔记本"
+		"打开目录"
 	],
 	"Operation cancelled": [
 		"操作已取消"
@@ -3078,13 +3078,13 @@
 		"是否永久删除笔记 “%s”？"
 	],
 	"Permanently delete notebook \"%s\"?\n\nAll notes and sub-notebooks within this notebook will be permanently deleted.": [
-		"是否永久删除笔记本 \"%s\"？\n\n所有在该笔记本内的笔记和子笔记本也将同时被删除。"
+		"是否永久删除目录 \"%s\"？\n\n所有在该目录内的笔记和子目录也将同时被删除。"
 	],
 	"Permanently delete this note?": [
 		"是否永久删除这 %d 条笔记？"
 	],
 	"Permanently deletes the notebook, skipping the trash.": [
-		"永久删除笔记本并跳过回收站。"
+		"永久删除目录并跳过回收站。"
 	],
 	"Photo %d": [
 		"照片 %d"
@@ -3105,7 +3105,7 @@
 		""
 	],
 	"Please note that if it is a large notebook, it may take a few minutes for all the notes to show up on the recipient's device.": [
-		"请注意，如果是大型笔记本，可能需要几分钟时间才能在受邀人的设备上显示出所有的笔记。"
+		"请注意，如果是大型目录，可能需要几分钟时间才能在受邀人的设备上显示出所有的笔记。"
 	],
 	"Please open the following URL in your browser to authenticate the application. The application will create a directory in \"Apps/Joplin\" and will only read and write files in this directory. It will have no access to any files outside this directory nor to any other personal data. No data will be shared with any third party.": [
 		"请在浏览器中打开以下 URL 以验证本应用程序。本应用会创建“Apps/Joplin”目录，并只会读写该目录中的文件。本应用没有任何权限访问此目录以外的任何文件或个人信息，也不会与第三方分享任何数据。"
@@ -3117,10 +3117,10 @@
 		"请录下您的声音……"
 	],
 	"Please select a notebook first.": [
-		"请先选择一个笔记本。"
+		"请先选择一个目录。"
 	],
 	"Please select the note or notebook to be deleted first.": [
-		"请先选择要删除的笔记或笔记本。"
+		"请先选择要删除的笔记或目录。"
 	],
 	"Please select where the sync status should be exported to": [
 		"请选择同步状态的导出位置"
@@ -3129,7 +3129,7 @@
 		"请指定 %s 的导入格式"
 	],
 	"Please specify the notebook where the notes should be imported to.": [
-		"请指定导入笔记的目标笔记本。"
+		"请指定导入笔记的目标目录。"
 	],
 	"Please update the license key from the [admin dashboard](%s).": [
 		""
@@ -3423,13 +3423,13 @@
 		"重命名"
 	],
 	"Rename notebook:": [
-		"重命名笔记本："
+		"重命名目录："
 	],
 	"Rename tag:": [
 		"重命名标签："
 	],
 	"Renames the given <item> (note or notebook) to <name>.": [
-		"重命名选定的 <item> （笔记或笔记本）到 <name>。"
+		"重命名选定的 <item> （笔记或目录）到 <name>。"
 	],
 	"Renders markup on all lines that don't include the cursor.": [
 		"对所有不包含光标的行进行标记渲染。"
@@ -3516,7 +3516,7 @@
 		"恢复笔记"
 	],
 	"Restore notebook": [
-		"恢复笔记本"
+		"恢复目录"
 	],
 	"Restore the items matching <pattern> from the trash.": [
 		"从回收站恢复匹配 <pattern> 的笔记。"
@@ -3609,7 +3609,7 @@
 		"保存地理位置信息？"
 	],
 	"Scan notebook": [
-		"扫描笔记本"
+		"扫描目录"
 	],
 	"Scanned code": [
 		"已扫码"
@@ -3675,13 +3675,13 @@
 		"选择文件……"
 	],
 	"Select notebook": [
-		"选择笔记本"
+		"选择目录"
 	],
 	"Select one of the other supported sync targets.": [
 		"选择另外一种支持的同步目标。"
 	],
 	"Select parent notebook": [
-		"选择所属笔记本"
+		"选择所属目录"
 	],
 	"Select the type of file to be imported:": [
 		"选择导入文件的类型："
@@ -3693,7 +3693,7 @@
 		"已删除的选择"
 	],
 	"Selects a notebook": [
-		"选择笔记本"
+		"选择目录"
 	],
 	"Self-hosted": [
 		"自托管"
@@ -3741,16 +3741,16 @@
 		"以 Joplin 可在计算机上导入的文件格式共享所有笔记的副本。"
 	],
 	"Share a notebook with others": [
-		"与他人共同协作笔记本"
+		"与他人共同协作目录"
 	],
 	"Share from %s (%s)": [
 		"从 %s (%s) 共享"
 	],
 	"Share Notebook": [
-		"共享笔记本"
+		"共享目录"
 	],
 	"Share notebook...": [
-		"共享笔记本……"
+		"共享目录……"
 	],
 	"Share permissions": [
 		"共享权限"
@@ -3765,7 +3765,7 @@
 		"将指定的 [notebook] 与 [user] 共享或取消共享。需要 Joplin Cloud 或 Joplin Server。"
 	],
 	"Sharing notebook...": [
-		"正在共享笔记本……"
+		"正在共享目录……"
 	],
 	"Shortcuts are not available in CLI mode.": [
 		"快捷键在 CLI 模式下不可用。"
@@ -3801,7 +3801,7 @@
 		"显示笔记数"
 	],
 	"Show notebook options": [
-		"显示笔记本选项"
+		"显示目录选项"
 	],
 	"Show password": [
 		"显示密码"
@@ -3888,7 +3888,7 @@
 		"将“%s”按降序排序"
 	],
 	"Sort notebooks by": [
-		"笔记本排序方式"
+		"目录排序方式"
 	],
 	"Sort notes by": [
 		"笔记排序方式"
@@ -4047,7 +4047,7 @@
 		"切换为待办类型"
 	],
 	"Switches to [notebook] - all further operations will happen within this notebook.": [
-		"切换到 [notebook] - 所有进一步操作将在该笔记本中进行。"
+		"切换到 [notebook] - 所有进一步操作将在该目录中进行。"
 	],
 	"Sync as many devices as you want": [
 		"尽可能多地同步您想要的设备"
@@ -4248,7 +4248,7 @@
 		""
 	],
 	"The note \"%s\" has been successfully restored to the notebook \"%s\".": [
-		"笔记“%s”已成功恢复到笔记本“%s”中。"
+		"笔记“%s”已成功恢复到目录“%s”中。"
 	],
 	"The note changed while the request was running; edits were not applied. Try again.": [
 		""
@@ -4260,10 +4260,10 @@
 		"已成功将笔记移到回收站中。"
 	],
 	"The notebook and its content was successfully moved to the trash.": [
-		"已成功将笔记本及其内容移到回收站中。"
+		"已成功将目录及其内容移到回收站中。"
 	],
 	"The notebook could not be saved: %s": [
-		"无法保存笔记本：%s"
+		"无法保存目录：%s"
 	],
 	"The notes have been imported: %s": [
 		"以下笔记已被导入：%s"
@@ -4302,7 +4302,7 @@
 		"所要同步的目标。每个同步目标都可能有名为 `sync.NUM.NAME` 的附加参数（见下文）。"
 	],
 	"The web client does not support accepting encrypted shared notebooks. Please switch to the desktop or mobile app before accepting the share.\n\nError: \"%s\"": [
-		"Web 客户端不支持接受加密的共享笔记本。请切换到桌面端或移动端应用后再接受共享。\n\n错误：\"%s\""
+		"Web 客户端不支持接受加密的共享目录。请切换到桌面端或移动端应用后再接受共享。\n\n错误：\"%s\""
 	],
 	"The Web Clipper needs your authorisation to access your data.": [
 		"网页剪藏器需要您的授权才能访问您的数据。"
@@ -4350,7 +4350,7 @@
 		"这些插件为 Markdown 渲染器提供额外特性。请注意，尽管这些额外特性可能有用，但它们并非标准 Markdown 语法，因此许多功能只能在 Joplin 内运行。此外，其中的一些功能与所见即所得 (WYSIWYG) 编辑器 *不兼容*。如果您在上述 (WYSIWYG) 编辑器中打开使用了这些插件的笔记，就会丢失插件的格式。下已注明插件与所见即所得 (WYSIWYG) 编辑器兼容与否。"
 	],
 	"This allows another user to share a notebook with you, and you can then both collaborate on it. It does not however allow you to share a notebook with someone else, unless you have the feature \"%s\".": [
-		"这允许其他用户向您共享笔记本，然后你们可以在笔记本上进行协作。但它不允许您向他人共享笔记本，除非您拥有“%s”功能。"
+		"这允许其他用户向您共享目录，然后你们可以在目录上进行协作。但它不允许您向他人共享目录，除非您拥有“%s”功能。"
 	],
 	"This attachment does not have OCR data (Status: %s)": [
 		"此附件没有 OCR 数据 (状态：%s)"
@@ -4446,7 +4446,7 @@
 		"这将永久删除回收站中的所有条目。是否继续？"
 	],
 	"This will remove the notebook from your collection and you will no longer have access to its content. Do you wish to continue?": [
-		"这将从您的收藏中删除该笔记本，您将不再有机会访问其内容。您希望继续吗？"
+		"这将从您的收藏中删除该目录，您将不再有机会访问其内容。您希望继续吗？"
 	],
 	"Time format": [
 		"时间格式"
@@ -4512,7 +4512,7 @@
 		"待办：%s"
 	],
 	"Toggle all notebooks": [
-		"切换折叠所有笔记本"
+		"切换折叠所有目录"
 	],
 	"Toggle comment": [
 		"添加/删除注释"
@@ -4596,7 +4596,7 @@
 		"键入 `joplin help` 获取用法信息。"
 	],
 	"Type a note title or part of its content to jump to it. Or type # followed by a tag name, or @ followed by a notebook name. Or type : to search for commands.": [
-		"键入笔记标题或部分内容以转跳到它。或者键入 # 跟着一个标签名，或者键入 @ 跟着一个笔记本名字，或者键入 : 以搜索命令。"
+		"键入笔记标题或部分内容以转跳到它。或者键入 # 跟着一个标签名，或者键入 @ 跟着一个目录名字，或者键入 : 以搜索命令。"
 	],
 	"Type a note title to search for it.": [
 		"键入一个笔记标题以搜索它。"
@@ -4668,10 +4668,10 @@
 		"取消共享"
 	],
 	"Unshare notebook \"%s\"? This may cause other users to lose access to the notebook.": [
-		"取消共享笔记本“%s”？这可能会导致其他用户无法访问该笔记本。"
+		"取消共享目录“%s”？这可能会导致其他用户无法访问该目录。"
 	],
 	"Unshare this notebook? The recipients will no longer have access to its content.": [
-		"取消共享这个笔记本？受邀人将无法再访问到它的内容。"
+		"取消共享这个目录？受邀人将无法再访问到它的内容。"
 	],
 	"Unsupported image type: %s": [
 		"不支持的图片类型：%s"
@@ -4758,7 +4758,7 @@
 		"使用生物识别技术确保对应用程序的访问安全"
 	],
 	"Use long list format. Format is ID, NOTE_COUNT (for notebook), DATE, TODO_CHECKED (for to-dos), TITLE": [
-		"使用长列表格式。格式为：ID, NOTE_COUNT（仅笔记本）, DATE, TODO_CHECKED（仅待办事项）, TITLE"
+		"使用长列表格式。格式为：ID, NOTE_COUNT（仅目录）, DATE, TODO_CHECKED（仅待办事项）, TITLE"
 	],
 	"Use spell checker": [
 		"使用拼写检查器"
@@ -4845,7 +4845,7 @@
 		"正在等待授权……"
 	],
 	"Waiting: Notebook %s from %s": [
-		"正在等待：笔记本“%s”，来自 %s"
+		"正在等待：目录“%s”，来自 %s"
 	],
 	"Warning": [
 		"警告"
@@ -4884,7 +4884,7 @@
 		"WebView 版本：%s"
 	],
 	"Welcome to Joplin!\n\nType `:help shortcuts` for the list of keyboard shortcuts, or just `:help` for usage information.\n\nFor example, to create a notebook press `mb`; to create a note press `mn`.": [
-		"欢迎使用 Joplin！\n\n键入 `:help shortcuts` 获取键盘快捷键列表，或键入 `:help` 获取用法信息。\n\n例：按下 `mb` 新建笔记本；按下 `mn` 新建笔记。"
+		"欢迎使用 Joplin！\n\n键入 `:help shortcuts` 获取键盘快捷键列表，或键入 `:help` 获取用法信息。\n\n例：按下 `mb` 新建目录；按下 `mn` 新建笔记。"
 	],
 	"Welcome!": [
 		"欢迎！"
@@ -4944,7 +4944,7 @@
 		"您正在苹果芯片处理器上运行 Intel 版本的 Joplin。下载苹果芯片的版本以取得更佳性能。"
 	],
 	"You currently have no notebooks.": [
-		"您当前没有笔记本。"
+		"您当前没有目录。"
 	],
 	"You do not have any installed plugin.": [
 		"您尚未安装任何插件。"
@@ -5082,10 +5082,10 @@
 		"切换升序/降序"
 	],
 	"Collapse notebook": [
-		"折叠笔记本"
+		"折叠目录"
 	],
 	"Expand notebook": [
-		"展开笔记本"
+		"展开目录"
 	],
 	"Last modified": [
 		"最后修改时间"
@@ -5130,7 +5130,7 @@
 		"锁定加密笔记"
 	],
 	"Publish notebook...": [
-		"发布笔记本……"
+		"发布目录……"
 	],
 	"Restore a note from history": [
 		"从历史记录恢复笔记"
@@ -5208,21 +5208,135 @@
 		"默认导出路径不能位于本地文档存储路径内。"
 	],
 	"Notebooks and notes are stored as plain Markdown files in the local document storage folder. The local database is only used as a cache, and changes made to the files are synchronised back into Joplin.": [
-		"笔记本和笔记会以纯 Markdown 文件的形式保存在本地文档存储路径中。本地数据库仅作为缓存使用，对文件的修改会同步回 Joplin。"
+		"目录和笔记会以纯 Markdown 文件的形式保存在本地文档存储路径中。本地数据库仅作为缓存使用，对文件的修改会同步回 Joplin。"
 	],
 	"Notebooks map to sub-folders and notes to .md files. Leave empty to disable file-based storage. Changing this path does not move existing files.": [
-		"笔记本映射为子文件夹，笔记映射为 .md 文件。留空可禁用文件存储。修改此路径不会移动现有文件。"
+		"目录映射为子文件夹，笔记映射为 .md 文件。留空可禁用文件存储。修改此路径不会移动现有文件。"
 	],
 	"Folder initially selected when exporting notes and notebooks.": [
-		"导出笔记和笔记本时默认选中的文件夹。"
+		"导出笔记和目录时默认选中的文件夹。"
 	],
 	"Notebooks and notes are stored as plain Markdown files in this folder. An empty value disables file-based storage.": [
-		"笔记本和笔记会以纯 Markdown 文件的形式保存在此文件夹中。留空可禁用文件存储。"
+		"目录和笔记会以纯 Markdown 文件的形式保存在此文件夹中。留空可禁用文件存储。"
 	],
 	"Folder initially selected when exporting notes.": [
 		"导出笔记时默认选中的文件夹。"
 	],
 	"Inbox": [
 		"收件箱"
+	],
+	"Cloud drive": [
+		"云盘"
+	],
+	"New directory": [
+		"新建目录"
+	],
+	"New subdirectory": [
+		"新建子目录"
+	],
+	"Delete directory": [
+		"删除目录"
+	],
+	"Rename directory": [
+		"重命名目录"
+	],
+	"Rename directory:": [
+		"重命名目录："
+	],
+	"Move to directory": [
+		"移动到目录"
+	],
+	"Move to directory:": [
+		"移动到目录："
+	],
+	"Create directory": [
+		"新建目录"
+	],
+	"Edit directory": [
+		"编辑目录"
+	],
+	"Expand directory": [
+		"展开目录"
+	],
+	"Collapse directory": [
+		"折叠目录"
+	],
+	"Expand all directories": [
+		"展开所有目录"
+	],
+	"Collapse all directories": [
+		"折叠所有目录"
+	],
+	"Import markdown file": [
+		"导入 Markdown 文件"
+	],
+	"Import folder": [
+		"导入文件夹"
+	],
+	"Create a note in the notes root directory": [
+		"在笔记根目录创建笔记"
+	],
+	"Import markdown files or a folder": [
+		"导入 Markdown 文件或文件夹"
+	],
+	"Could not find the notes root folder.": [
+		"找不到笔记根目录。"
+	],
+	"Could not create the note.": [
+		"无法创建笔记。"
+	],
+	"Recently accessed": [
+		"最近访问"
+	],
+	"No recently accessed notes": [
+		"暂无最近访问的笔记"
+	],
+	"Failed to load cloud drive": [
+		"加载云盘失败"
+	],
+	"Recently accessed notes": [
+		"最近访问的笔记"
+	],
+	"Expand": [
+		"展开"
+	],
+	"Collapse": [
+		"折叠"
+	],
+	"Move directory \"%s\" to the trash?\n\nAll notes and subdirectories within this directory will also be moved to the trash.": [
+		"将目录“%s”移到回收站？\n\n该目录内的所有笔记和子目录也将被移到回收站。"
+	],
+	"Move %d directories to the trash?\n\nAll notes and subdirectories within these directories will also be moved to the trash.": [
+		"将 %d 个目录移到回收站？\n\n这些目录内的所有笔记和子目录也将被移到回收站。"
+	],
+	"Notes root folder": [
+		"笔记根目录"
+	],
+	"Directories and notes are stored as plain Markdown files in the local document storage folder. The local database is only used as a cache, and changes made to the files are synchronised back into Joplin.": [
+		"目录和笔记以纯 Markdown 文件的形式保存在本地文档存储路径中。本地数据库仅作为缓存使用，对文件的修改会同步回 Joplin。"
+	],
+	"Directories map to sub-folders and notes to .md files. Leave empty to disable file-based storage. Changing this path does not move existing files.": [
+		"目录映射为子文件夹，笔记映射为 .md 文件。留空可禁用文件存储。修改此路径不会移动现有文件。"
+	],
+	"Folder initially selected when exporting notes and directories.": [
+		"导出笔记和目录时默认选中的文件夹。"
+	],
+	"The directory and its content was successfully moved to the trash.": [
+		"目录及其内容已成功移到回收站。"
+	],
+	"Directory: %s": [
+		"目录：%s"
+	],
+	"Restore directory": [
+		"恢复目录"
+	],
+	"Share directory...": [
+		"共享目录……"
+	],
+	"Publish directory...": [
+		"发布目录……"
+	],
+	"Directories and notes are stored as plain Markdown files in this folder. An empty value disables file-based storage.": [
+		"目录和笔记以纯 Markdown 文件的形式保存在此文件夹中。留空可禁用文件存储。"
 	]
 }

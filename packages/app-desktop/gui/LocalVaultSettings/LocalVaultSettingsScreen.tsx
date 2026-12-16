@@ -64,6 +64,10 @@ const LocalVaultSettingsScreenComponent: React.FC<Props> = props => {
 			Setting.setValue('localVault.exportPath', newExportPath);
 
 			await LocalVaultService.instance().reload();
+			const rootFolderId = await LocalVaultService.instance().prepareNotesRoot();
+			if (rootFolderId) {
+				props.dispatch({ type: 'ROOT_FOLDER_SET', id: rootFolderId });
+			}
 			props.dispatch({ type: 'NAV_BACK' });
 		} catch (error) {
 			bridge().showErrorMessageBox(error.message);
@@ -77,7 +81,7 @@ const LocalVaultSettingsScreenComponent: React.FC<Props> = props => {
 			<div className="local-vault-settings-content">
 				<h2>{_('Local storage settings')}</h2>
 				<p className="description">
-					{_('Notebooks and notes are stored as plain Markdown files in the local document storage folder. The local database is only used as a cache, and changes made to the files are synchronised back into Joplin.')}
+					{_('Directories and notes are stored as plain Markdown files in the local document storage folder. The local database is only used as a cache, and changes made to the files are synchronised back into Joplin.')}
 				</p>
 
 				<div className="settingRow">
@@ -93,7 +97,7 @@ const LocalVaultSettingsScreenComponent: React.FC<Props> = props => {
 						<Button title={_('Browse...')} onClick={() => onBrowse(vaultPath, setVaultPath)} />
 					</div>
 					<p className="hint">
-						{_('Notebooks map to sub-folders and notes to .md files. Leave empty to disable file-based storage. Changing this path does not move existing files.')}
+						{_('Directories map to sub-folders and notes to .md files. Leave empty to disable file-based storage. Changing this path does not move existing files.')}
 					</p>
 				</div>
 
@@ -110,7 +114,7 @@ const LocalVaultSettingsScreenComponent: React.FC<Props> = props => {
 						<Button title={_('Browse...')} onClick={() => onBrowse(exportPath, setExportPath)} />
 					</div>
 					<p className="hint">
-						{_('Folder initially selected when exporting notes and notebooks.')}
+						{_('Folder initially selected when exporting notes and directories.')}
 					</p>
 				</div>
 			</div>

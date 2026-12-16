@@ -11,8 +11,8 @@ interface Props {
 	tags: TagsWithNoteCountEntity[];
 	folders: FolderEntity[];
 	collapsedFolderIds: string[];
-	folderHeaderIsExpanded: boolean;
 	tagHeaderIsExpanded: boolean;
+	rootFolderId: string;
 }
 
 const useSidebarListData = (props: Props): ListItem[] => {
@@ -30,8 +30,16 @@ const useSidebarListData = (props: Props): ListItem[] => {
 	}, [props.tags]);
 
 	const folderTree = useMemo(() => {
-		return buildFolderTree(props.folders);
-	}, [props.folders]);
+		if (!props.rootFolderId) return buildFolderTree(props.folders);
+
+		const folders = props.folders.map(folder => {
+			if (folder.id !== props.rootFolderId && !folder.parent_id) {
+				return { ...folder, parent_id: props.rootFolderId };
+			}
+			return folder;
+		});
+		return buildFolderTree(folders);
+	}, [props.folders, props.rootFolderId]);
 
 	const folderItems = useMemo(() => {
 		const renderProps = {
@@ -41,7 +49,7 @@ const useSidebarListData = (props: Props): ListItem[] => {
 		return renderFolders<ListItem>(renderProps, (folder, hasChildren, depth): FolderListItem => {
 			return {
 				kind: ListItemType.Folder,
-				label: Folder.displayTitle(folder),
+				label: folder.id === props.rootFolderId ? _('Notes') : Folder.displayTitle(folder),
 				folder,
 				hasChildren,
 				// The toplevel headers have depth 1, so the toplevel notebook needs
@@ -50,30 +58,9 @@ const useSidebarListData = (props: Props): ListItem[] => {
 				key: folder.id,
 			};
 		});
-	}, [folderTree, props.collapsedFolderIds]);
+	}, [folderTree, props.collapsedFolderIds, props.rootFolderId]);
 
 	return useMemo(() => {
-		const foldersHeader: HeaderListItem = {
-			kind: ListItemType.Header,
-			label: _('Notebooks'),
-			iconName: 'icon-notebooks',
-			expanded: props.folderHeaderIsExpanded,
-			id: HeaderId.FolderHeader,
-			key: HeaderId.FolderHeader,
-			onClick: toggleHeader,
-			extraProps: {
-				['data-folder-id']: '',
-			},
-			supportsFolderDrop: true,
-			depth: 1,
-			hasChildren: folderItems.items.length > 0,
-		};
-		const foldersSectionContent: ListItem[] = props.folderHeaderIsExpanded ? [
-			{ kind: ListItemType.AllNotes, label: _('All notes'), key: 'all-notes', depth: 2, hasChildren: false },
-			...folderItems.items,
-			{ kind: ListItemType.Spacer, label: '', key: 'after-folders-spacer', depth: 1, hasChildren: false },
-		] : [];
-
 		const tagsHeader: HeaderListItem = {
 			kind: ListItemType.Header,
 			label: _('Tags'),
@@ -90,13 +77,13 @@ const useSidebarListData = (props: Props): ListItem[] => {
 		const tagsSectionContent: ListItem[] = props.tagHeaderIsExpanded ? tagItems.items : [];
 
 		const items: ListItem[] = [
-			foldersHeader,
-			...foldersSectionContent,
+			...folderItems.items,
+			{ kind: ListItemType.Spacer, label: '', key: 'after-folders-spacer', depth: 1, hasChildren: false },
 			tagsHeader,
 			...tagsSectionContent,
 		];
 		return items;
-	}, [tagItems, folderItems, props.folderHeaderIsExpanded, props.tagHeaderIsExpanded]);
+	}, [tagItems, folderItems, props.tagHeaderIsExpanded]);
 };
 
 export default useSidebarListData;

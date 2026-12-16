@@ -42,6 +42,8 @@ import PluginNotification from './PluginNotification/PluginNotification';
 import { Toast } from '@joplin/lib/services/plugins/api/types';
 import Logger from '@joplin/utils/Logger';
 import checkForUpdates, { isReleaseVersion } from '../checkForUpdates';
+import { MainView } from '../app.reducer';
+import setLayoutItemProps from './ResizableLayout/utils/setLayoutItemProps';
 
 const logger = Logger.create('MainScreen');
 
@@ -82,6 +84,7 @@ interface Props {
 	showReEnableEncryptionBanner: boolean;
 	toast: Toast;
 	shouldSwitchToAppleSiliconVersion: boolean;
+	mainView: MainView;
 }
 
 interface ShareFolderDialogOptions {
@@ -745,7 +748,21 @@ class MainScreenComponent extends React.Component<Props, State> {
 	}
 
 	private resizableLayout_resize(event: { layout: LayoutItem }) {
-		this.updateMainLayout(event.layout);
+		let layout = event.layout;
+		if (this.props.mainView !== 'notes' && this.props.mainLayout) {
+			const noteList = findItemByKey(this.props.mainLayout, 'noteList');
+			if (noteList) {
+				layout = setLayoutItemProps(layout, 'noteList', { visible: noteList.visible !== false });
+			}
+		}
+		this.updateMainLayout(layout);
+	}
+
+	private displayLayout(layout: LayoutItem) {
+		if (!layout || this.props.mainView === 'notes') return layout;
+		const noteList = findItemByKey(layout, 'noteList');
+		if (!noteList) return layout;
+		return setLayoutItemProps(layout, 'noteList', { visible: false });
 	}
 
 	private resizableLayout_moveButtonClick(event: MoveButtonClickEvent) {
@@ -809,16 +826,17 @@ class MainScreenComponent extends React.Component<Props, State> {
 		const styles = this.styles(this.props.themeId, style.width, style.height, this.messageBoxVisible());
 
 		const messageComp = this.renderNotification(theme, styles);
+		const displayLayout = this.displayLayout(this.props.mainLayout);
 
 		const layoutComp = this.props.mainLayout ? (
 			<ResizableLayout
 				height={styles.rowHeight}
-				layout={this.props.mainLayout}
+				layout={displayLayout}
 				onResize={this.resizableLayout_resize}
 				onMoveButtonClick={this.resizableLayout_moveButtonClick}
 				renderItem={this.resizableLayout_renderItem}
 				layoutKeyToLabel={this.layoutKeyToLabel}
-				moveMode={this.props.layoutMoveMode}
+				moveMode={this.props.layoutMoveMode && this.props.mainView === 'notes'}
 				moveModeMessage={_('Use the arrows to move the layout items. Press "Escape" to exit.')}
 			/>
 		) : null;
@@ -877,6 +895,7 @@ const mapStateToProps = (state: AppState) => {
 		showReEnableEncryptionBanner: syncInfo.e2ee && state.mustResolveE2eeEnabledConflict,
 		toast: state.toast,
 		shouldSwitchToAppleSiliconVersion: shim.isAppleSilicon() && shim.isMac() && process.arch !== 'arm64',
+		mainView: state.mainView,
 	};
 };
 

@@ -50,6 +50,7 @@ interface Props {
 	selectedIndex: number;
 	selectedIndexes: number[];
 	listItems: ListItem[];
+	rootFolderId: string;
 }
 
 type ItemContextMenuListener = MouseEventHandler<HTMLElement>;
@@ -185,11 +186,17 @@ const useOnRenderItem = (props: Props) => {
 		}
 
 		const isDeleted = item ? !!item.deleted_time : false;
+		const isRootFolder = itemType === BaseModel.TYPE_FOLDER && itemId === props.rootFolderId;
 
 		if (!isDeleted) {
 			const isDecryptedFolder = itemType === BaseModel.TYPE_FOLDER && !item.encryption_applied;
 			if (isDecryptedFolder && itemIds.length === 1) {
 				menu.append(folderCommandToMenuItem('newFolder', itemId));
+			}
+
+			if (isRootFolder) {
+				menu.popup({ window: bridge().activeWindow() });
+				return;
 			}
 
 			if (itemType === BaseModel.TYPE_FOLDER) {
@@ -320,7 +327,7 @@ const useOnRenderItem = (props: Props) => {
 		}
 
 		menu.popup({ window: bridge().activeWindow() });
-	}, [props.dispatch, pluginsRef, getSelectedIds]);
+	}, [props.dispatch, props.rootFolderId, pluginsRef, getSelectedIds]);
 
 
 
@@ -471,6 +478,7 @@ const useOnRenderItem = (props: Props) => {
 				isPublished={publishedFolderIds.has(folder.id)}
 				parentId={folder.parent_id}
 				showFolderIcon={showFolderIcons}
+				isRootFolder={folder.id === props.rootFolderId}
 				index={index}
 				itemCount={itemCount}
 			/>;
@@ -527,6 +535,7 @@ const useOnRenderItem = (props: Props) => {
 		props.selectedIndex,
 		props.selectedIndexes,
 		props.containerRef,
+		props.rootFolderId,
 		itemCount,
 	]);
 };

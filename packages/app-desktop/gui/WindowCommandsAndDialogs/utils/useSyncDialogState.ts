@@ -43,12 +43,6 @@ const useSyncDialogState = (dialogState: DialogState, dispatch: Dispatch) => {
 			});
 		}
 
-		if (state.cloudDirectoryDialogOptions !== prevState.cloudDirectoryDialogOptions) {
-			dispatch({
-				type: state.cloudDirectoryDialogOptions && state.cloudDirectoryDialogOptions.visible ? 'VISIBLE_DIALOGS_ADD' : 'VISIBLE_DIALOGS_REMOVE',
-				name: 'cloudDirectory',
-			});
-		}
 		lastDialogStateRef.current = dialogState;
 	}, [dialogState, dispatch]);
 };

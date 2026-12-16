@@ -13,7 +13,7 @@ interface ExpandLinkProps {
 }
 
 const ExpandLink: React.FC<ExpandLinkProps> = props => {
-	const label = props.isExpanded ? _('Collapse notebook') : _('Expand notebook');
+	const label = props.isExpanded ? _('Collapse directory') : _('Expand directory');
 
 	return props.hasChildren ? (
 		<a

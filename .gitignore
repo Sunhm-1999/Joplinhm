@@ -203,7 +203,7 @@ packages/app-desktop/gui/ChatPanel/ChatMessageItem.js
 packages/app-desktop/gui/ChatPanel/ChatPanel.test.js
 packages/app-desktop/gui/ChatPanel/ChatPanel.js
 packages/app-desktop/gui/ClipperConfigScreen.js
-packages/app-desktop/gui/CloudDirectoryDialog/CloudDirectoryDialog.js
+packages/app-desktop/gui/CloudDirectoryPage/CloudDirectoryPage.js
 packages/app-desktop/gui/ConfigScreen/ButtonBar.js
 packages/app-desktop/gui/ConfigScreen/ConfigScreen.js
 packages/app-desktop/gui/ConfigScreen/Sidebar.js
@@ -244,6 +244,7 @@ packages/app-desktop/gui/ExtensionBadge.js
 packages/app-desktop/gui/FocusTooltip/FocusTooltip.js
 packages/app-desktop/gui/FolderIconBox.js
 packages/app-desktop/gui/HelpButton.js
+packages/app-desktop/gui/HomePage/HomePage.js
 packages/app-desktop/gui/IconButton.js
 packages/app-desktop/gui/ImportScreen.js
 packages/app-desktop/gui/InlineCombobox.js
@@ -486,6 +487,7 @@ packages/app-desktop/gui/ShareFolderDialog/ShareFolderDialog.js
 packages/app-desktop/gui/ShareNoteDialog.js
 packages/app-desktop/gui/Sidebar/FolderAndTagList.js
 packages/app-desktop/gui/Sidebar/Sidebar.js
+packages/app-desktop/gui/Sidebar/SidebarTopNav.js
 packages/app-desktop/gui/Sidebar/commands/focusElementSideBar.js
 packages/app-desktop/gui/Sidebar/commands/index.js
 packages/app-desktop/gui/Sidebar/hooks/useFocusHandler.js
@@ -690,6 +692,8 @@ packages/app-desktop/services/plugins/hooks/useThemeCss.js
 packages/app-desktop/services/plugins/hooks/useViewIsReady.js
 packages/app-desktop/services/plugins/hooks/useWebviewToPluginMessages.js
 packages/app-desktop/services/plugins/types.js
+packages/app-desktop/services/recentNotes/RecentNotesService.test.js
+packages/app-desktop/services/recentNotes/RecentNotesService.js
 packages/app-desktop/services/restart.js
 packages/app-desktop/tools/bundleJs.js
 packages/app-desktop/tools/cleanOnnxRuntime.js

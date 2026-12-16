@@ -105,7 +105,13 @@ export interface AppState extends State, AppWindowState {
 	mainLayout: LayoutItem;
 	isResettingLayout: boolean;
 	aiStatus: AiStatus;
+	mainView: MainView;
+	cloudDirectoryPrefix: string;
+	cloudDirectoryVersion: number;
+	rootFolderId: string;
 }
+
+export type MainView = 'home'|'cloud'|'notes';
 
 export const createAppDefaultWindowState = (): AppWindowState => {
 	return {
@@ -144,6 +150,10 @@ export function createAppDefaultState(resourceEditWatcherDefaultState: Partial<A
 		isResettingLayout: false,
 		modalOverlayMessage: null,
 		aiStatus: defaultAiStatus(),
+		mainView: 'home',
+		cloudDirectoryPrefix: '',
+		cloudDirectoryVersion: 0,
+		rootFolderId: '',
 		...resourceEditWatcherDefaultState,
 	};
 }
@@ -199,6 +209,26 @@ export default function(state: AppState, action: any) {
 
 	try {
 		switch (action.type) {
+
+		case 'MAIN_VIEW_SET':
+			newState = { ...state, mainView: action.view };
+			break;
+
+		case 'CLOUD_DIRECTORY_OPEN':
+			newState = {
+				...state,
+				mainView: 'cloud',
+				cloudDirectoryPrefix: action.prefix || '',
+			};
+			break;
+
+		case 'CLOUD_DIRECTORY_VERSION_BUMP':
+			newState = { ...state, cloudDirectoryVersion: state.cloudDirectoryVersion + 1 };
+			break;
+
+		case 'ROOT_FOLDER_SET':
+			newState = { ...state, rootFolderId: action.id };
+			break;
 
 		case 'NAV_BACK':
 		case 'NAV_GO':

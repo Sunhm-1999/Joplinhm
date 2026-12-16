@@ -32,6 +32,7 @@ interface FolderItemProps {
 	anchorRef: ListItemRef;
 	hasChildren: boolean;
 	showFolderIcon: boolean;
+	isRootFolder: boolean;
 	isExpanded: boolean;
 	parentId: string;
 	depth: number;
@@ -54,13 +55,13 @@ interface FolderItemProps {
 }
 
 function FolderItem(props: FolderItemProps) {
-	const { hasChildren, showFolderIcon, isExpanded, parentId, depth, selectionState, folderId, folderTitle, folderIcon, noteCount, onFolderDragStart_, onFolderDragOver_, onFolderDrop_, itemContextMenu, folderItem_click, onFolderToggleClick_, shareId, isPublished } = props;
+	const { hasChildren, showFolderIcon, isRootFolder, isExpanded, parentId, depth, selectionState, folderId, folderTitle, folderIcon, noteCount, onFolderDragStart_, onFolderDragOver_, onFolderDrop_, itemContextMenu, folderItem_click, onFolderToggleClick_, shareId, isPublished } = props;
 
 	const shareTitle = _('Shared');
 	const shareIcon = shareId && !parentId ? <StyledShareIcon aria-label={shareTitle} title={shareTitle} className="fas fa-share-alt"/> : null;
 	const publishedTitle = _('Published');
 	const publishedIcon = isPublished ? <StyledShareIcon aria-label={publishedTitle} title={publishedTitle} className="fas fa-globe"/> : null;
-	const draggable = ![getTrashFolderId(), Folder.conflictFolderId()].includes(folderId);
+	const draggable = !isRootFolder && ![getTrashFolderId(), Folder.conflictFolderId()].includes(folderId);
 
 	const doRenderFolderIcon = () => {
 		if (folderId === getTrashFolderId()) {

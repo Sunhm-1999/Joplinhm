@@ -549,6 +549,10 @@ class DialogComponent extends React.PureComponent<Props, State> {
 			logger.info('gotoItem: note', item);
 
 			this.props.dispatch({
+				type: 'MAIN_VIEW_SET',
+				view: 'notes',
+			});
+			this.props.dispatch({
 				type: 'FOLDER_AND_NOTE_SELECT',
 				folderId: item.parent_id,
 				noteId: item.id,
@@ -559,12 +563,20 @@ class DialogComponent extends React.PureComponent<Props, State> {
 			logger.info('gotoItem: tag', item);
 
 			this.props.dispatch({
+				type: 'MAIN_VIEW_SET',
+				view: 'notes',
+			});
+			this.props.dispatch({
 				type: 'TAG_SELECT',
 				id: item.id,
 			});
 		} else if (this.state.listType === BaseModel.TYPE_FOLDER) {
 			logger.info('gotoItem: folder', item);
 
+			this.props.dispatch({
+				type: 'MAIN_VIEW_SET',
+				view: 'notes',
+			});
 			this.props.dispatch({
 				type: 'FOLDER_SELECT',
 				id: item.id,

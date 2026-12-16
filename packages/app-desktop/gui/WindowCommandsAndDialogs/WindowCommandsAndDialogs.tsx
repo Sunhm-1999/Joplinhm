@@ -20,7 +20,6 @@ import PluginDialogs from './PluginDialogs';
 import useSyncDialogState from './utils/useSyncDialogState';
 import AppDialogs from './AppDialogs';
 import PopupNotificationList from '../PopupNotification/PopupNotificationList';
-import CloudDirectoryDialog from '../CloudDirectoryDialog/CloudDirectoryDialog';
 import FocusTooltip from '../FocusTooltip/FocusTooltip';
 
 import PluginManager from '@joplin/lib/services/PluginManager';
@@ -53,9 +52,6 @@ const defaultDialogState: DialogState = {
 		visible: false,
 	},
 	publishFolderDialogOptions: {
-		visible: false,
-	},
-	cloudDirectoryDialogOptions: {
 		visible: false,
 	},
 	promptOptions: null,
@@ -125,7 +121,7 @@ const WindowCommandsAndDialogs: React.FC<Props> = props => {
 	const pluginDialog = !dialogInfo || !Dialog ? null : <Dialog {...dialogInfo.props} />;
 
 	const {
-		noteContentPropertiesDialogOptions, notePropertiesDialogOptions, shareNoteDialogOptions, shareFolderDialogOptions, publishFolderDialogOptions, cloudDirectoryDialogOptions, promptOptions,
+		noteContentPropertiesDialogOptions, notePropertiesDialogOptions, shareNoteDialogOptions, shareFolderDialogOptions, publishFolderDialogOptions, promptOptions,
 	} = dialogState;
 
 
@@ -182,12 +178,6 @@ const WindowCommandsAndDialogs: React.FC<Props> = props => {
 				onClose={onDialogHideCallbacks.publishFolderDialogOptions}
 			/>
 		)}
-		{cloudDirectoryDialogOptions.visible && (
-			<CloudDirectoryDialog
-				onClose={onDialogHideCallbacks.cloudDirectoryDialogOptions}
-			/>
-		)}
-
 		<PromptDialog
 			autocomplete={promptOptions && 'autocomplete' in promptOptions ? promptOptions.autocomplete : null}
 			defaultValue={promptOptions && promptOptions.value ? promptOptions.value : ''}

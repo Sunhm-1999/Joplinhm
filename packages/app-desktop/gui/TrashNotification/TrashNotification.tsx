@@ -40,7 +40,7 @@ export default (props: Props) => {
 
 		let msg = '';
 		if (props.lastDeletion.folderIds.length) {
-			msg = _('The notebook and its content was successfully moved to the trash.');
+			msg = _('The directory and its content was successfully moved to the trash.');
 		} else if (props.lastDeletion.noteIds.length) {
 			msg = _n('The note was successfully moved to the trash.', 'The notes were successfully moved to the trash.', props.lastDeletion.noteIds.length);
 		} else {

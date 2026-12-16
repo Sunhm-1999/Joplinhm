@@ -1,6 +1,5 @@
 import * as React from 'react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import Dialog from '@joplin/lib/components/Dialog';
 import { _ } from '@joplin/lib/locale';
 import shim, { ToastType } from '@joplin/lib/shim';
 import time from '@joplin/lib/time';
@@ -8,9 +7,13 @@ import { focus } from '@joplin/lib/utils/focusHandler';
 import bridge from '../../services/bridge';
 import type { CloudDirectoryListing } from '../../services/cloud/types';
 import { cloudDragDataType, cloudParentFolderPrefix, cloudParentPrefix, isValidCloudFolderName } from '../../services/cloud/CloudPathUtils';
+import { AppState } from '../../app.reducer';
+import { Dispatch } from 'redux';
+import { connect } from 'react-redux';
 
 interface Props {
-	onClose: ()=> void;
+	dispatch: Dispatch;
+	cloudDirectoryPrefix: string;
 }
 
 const formatFileSize = (size: number) => {
@@ -19,8 +22,8 @@ const formatFileSize = (size: number) => {
 	return `${(size / 1024 / 1024).toFixed(1)} MB`;
 };
 
-const CloudDirectoryDialog: React.FC<Props> = props => {
-	const [prefix, setPrefix] = useState('');
+const CloudDirectoryPage: React.FC<Props> = props => {
+	const prefix = props.cloudDirectoryPrefix || '';
 	const [listing, setListing] = useState<CloudDirectoryListing>(null);
 	const [rootPrefix, setRootPrefix] = useState('');
 	const [isLoading, setIsLoading] = useState(true);
@@ -65,11 +68,14 @@ const CloudDirectoryDialog: React.FC<Props> = props => {
 		setShowNewFolder(false);
 		setNewFolderName('');
 		setDragOverKey(null);
-		setPrefix(nextPrefix);
-	}, []);
+		props.dispatch({
+			type: 'CLOUD_DIRECTORY_OPEN',
+			prefix: nextPrefix,
+		});
+	}, [props.dispatch]);
 
 	const breadcrumbs = useMemo(() => {
-		const output = [{ label: _('Cloud directory'), prefix: '' }];
+		const output = [{ label: _('Cloud drive'), prefix: '' }];
 		let currentPrefix = '';
 		for (const segment of prefix.split('/').filter(segment => !!segment)) {
 			currentPrefix += `${segment}/`;
@@ -108,13 +114,14 @@ const CloudDirectoryDialog: React.FC<Props> = props => {
 			setShowNewFolder(false);
 			setNewFolderName('');
 			void shim.showToast(_('Folder created'), { type: ToastType.Success });
+			props.dispatch({ type: 'CLOUD_DIRECTORY_VERSION_BUMP' });
 			await loadDirectory(prefix);
 		} catch (error) {
 			setError(_('Failed to create folder: %s', error.message));
 		} finally {
 			setIsCreatingFolder(false);
 		}
-	}, [loadDirectory, newFolderName, prefix]);
+	}, [loadDirectory, newFolderName, prefix, props.dispatch]);
 
 	const moveFile = useCallback(async (sourceKey: string, destinationFolderPrefix: string) => {
 		if (!sourceKey || cloudParentPrefix(sourceKey) === destinationFolderPrefix) return;
@@ -236,13 +243,13 @@ const CloudDirectoryDialog: React.FC<Props> = props => {
 		</div>;
 	};
 
-	return <Dialog contentClassName="cloud-directory-dialog" onCancel={props.onClose}>
-		<div className="cloud-directory">
+	return (
+		<div className="cloud-directory cloud-directory-page">
 			<div className="cloud-directory-toolbar">
 				<div className="cloud-directory-heading">
 					<i className="fas fa-cloud" aria-hidden="true"/>
 					<div>
-						<h1 className="cloud-directory-title">{_('Cloud directory')}</h1>
+						<h1 className="cloud-directory-title">{_('Cloud drive')}</h1>
 						<div className="cloud-directory-root">{rootPrefix}</div>
 					</div>
 				</div>
@@ -279,7 +286,7 @@ const CloudDirectoryDialog: React.FC<Props> = props => {
 				>
 					<i className="fas fa-arrow-up" aria-hidden="true"/>
 				</button>
-				<nav className="cloud-directory-breadcrumbs" aria-label={_('Cloud directory')}>
+				<nav className="cloud-directory-breadcrumbs" aria-label={_('Cloud drive')}>
 					{breadcrumbs.map((crumb, index) => renderBreadcrumbButton(crumb, index === breadcrumbs.length - 1))}
 				</nav>
 			</div>
@@ -323,7 +330,7 @@ const CloudDirectoryDialog: React.FC<Props> = props => {
 
 			{error && <div className="cloud-directory-error" role="alert">{error}</div>}
 
-			<div className="cloud-directory-list" aria-label={_('Cloud directory')}>
+			<div className="cloud-directory-list" aria-label={_('Cloud drive')}>
 				<div className="cloud-directory-list-header">
 					<span>{_('Name')}</span>
 					<span>{_('Size')}</span>
@@ -343,12 +350,15 @@ const CloudDirectoryDialog: React.FC<Props> = props => {
 
 			<div className="cloud-directory-footer">
 				<span className="cloud-directory-hint">{_('Drag files into a folder to move them')}</span>
-				<button type="button" className="cloud-directory-button" onClick={props.onClose}>
-					{_('Close')}
-				</button>
 			</div>
 		</div>
-	</Dialog>;
+	);
 };
 
-export default CloudDirectoryDialog;
+const mapStateToProps = (state: AppState) => {
+	return {
+		cloudDirectoryPrefix: state.cloudDirectoryPrefix,
+	};
+};
+
+export default connect(mapStateToProps)(CloudDirectoryPage);

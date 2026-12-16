@@ -8,40 +8,36 @@ import Logger from '@joplin/utils/Logger';
 import shim from '@joplin/lib/shim';
 import showFolderPicker from '../utils/showFolderPicker';
 import { WindowControl } from '../utils/useWindowControl';
+import LocalVaultService from '@joplin/lib/services/localVault/LocalVaultService';
 
 const logger = Logger.create('commands/moveToFolder');
 
 export const declaration: CommandDeclaration = {
 	name: 'moveToFolder',
-	label: () => _('Move to notebook'),
+	label: () => _('Move to directory'),
 };
 
 export const runtime = (comp: WindowControl): CommandRuntime => {
 	return {
 		execute: async (context: CommandContext, itemIds: string[] = null) => {
 			itemIds = itemIds || context.state.selectedNoteIds;
+			const rootFolderId = await LocalVaultService.instance().getRootFolderId();
+			itemIds = itemIds.filter(id => id !== rootFolderId);
+			if (!itemIds.length) return;
 
-			let allAreFolders = true;
 			const itemIdToType = new Map<string, ModelType>();
 			for (const id of itemIds) {
 				const item = await BaseItem.loadItemById(id);
 				itemIdToType.set(id, item.type_);
-
-				if (item.type_ !== ModelType.Folder) {
-					allAreFolders = false;
-				}
 			}
 
 			const targetFolderId = await showFolderPicker(comp, {
-				label: _('Move to notebook:'),
-				// It's okay for folders (but not notes) to have no parent folder:
-				allowSelectNone: allAreFolders,
+				label: _('Move to directory:'),
+				allowSelectNone: false,
 				// Don't allow setting a folder as its own parent
 				showFolder: (folder) => !itemIdToType.has(folder.id),
 			});
 
-			// It's important to allow the case where targetFolderId is the empty string,
-			// since that corresponds to the toplevel notebook.
 			if (targetFolderId !== null) {
 				try {
 					for (const id of itemIds) {

@@ -11,6 +11,10 @@ export const runtime = (): CommandRuntime => {
 				type: 'FOLDER_SELECT',
 				id: folderId,
 			});
+			context.dispatch({
+				type: 'MAIN_VIEW_SET',
+				view: 'notes',
+			});
 		},
 	};
 };
