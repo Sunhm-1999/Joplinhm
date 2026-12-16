@@ -5188,5 +5188,41 @@
 	],
 	"(Cancelled)": [
 		"（已取消）"
+	],
+	"Settings...": [
+		"设置..."
+	],
+	"Local storage settings": [
+		"本地存储设置"
+	],
+	"Local document storage folder": [
+		"本地文档存储路径"
+	],
+	"Local document storage folder (import path)": [
+		"本地文档存储路径（导入）"
+	],
+	"Default export folder": [
+		"默认导出路径"
+	],
+	"The default export folder cannot be inside the local document storage folder.": [
+		"默认导出路径不能位于本地文档存储路径内。"
+	],
+	"Notebooks and notes are stored as plain Markdown files in the local document storage folder. The local database is only used as a cache, and changes made to the files are synchronised back into Joplin.": [
+		"笔记本和笔记会以纯 Markdown 文件的形式保存在本地文档存储路径中。本地数据库仅作为缓存使用，对文件的修改会同步回 Joplin。"
+	],
+	"Notebooks map to sub-folders and notes to .md files. Leave empty to disable file-based storage. Changing this path does not move existing files.": [
+		"笔记本映射为子文件夹，笔记映射为 .md 文件。留空可禁用文件存储。修改此路径不会移动现有文件。"
+	],
+	"Folder initially selected when exporting notes and notebooks.": [
+		"导出笔记和笔记本时默认选中的文件夹。"
+	],
+	"Notebooks and notes are stored as plain Markdown files in this folder. An empty value disables file-based storage.": [
+		"笔记本和笔记会以纯 Markdown 文件的形式保存在此文件夹中。留空可禁用文件存储。"
+	],
+	"Folder initially selected when exporting notes.": [
+		"导出笔记时默认选中的文件夹。"
+	],
+	"Inbox": [
+		"收件箱"
 	]
 }

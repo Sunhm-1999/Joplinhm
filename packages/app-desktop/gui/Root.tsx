@@ -22,6 +22,7 @@ import StyleSheetContainer from './StyleSheets/StyleSheetContainer';
 import ImportScreen from './ImportScreen';
 import ResourceScreen from './ResourceScreen';
 import ProfileEditor from './ProfileEditor';
+import LocalVaultSettingsScreen from './LocalVaultSettings/LocalVaultSettingsScreen';
 import Navigator from './Navigator';
 import WelcomeUtils from '@joplin/lib/WelcomeUtils';
 import JoplinCloudLoginScreen from './JoplinCloudLoginScreen';
@@ -168,6 +169,7 @@ class RootComponent extends React.Component<Props, any> {
 			Config: { screen: ConfigScreen, title: () => _('Options') },
 			Resources: { screen: ResourceScreen, title: () => _('Note attachments') },
 			ProfileEditor: { screen: ProfileEditor, title: () => _('Manage profiles') },
+			LocalVaultSettings: { screen: LocalVaultSettingsScreen, title: () => _('Local storage settings') },
 			Status: { screen: StatusScreen, title: () => _('Synchronisation Status') },
 		};
 

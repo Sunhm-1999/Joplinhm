@@ -87,6 +87,7 @@ export interface ImportExportResult {
 // These are the fields that will be included in an exported Md+Front Matter note
 export interface MdFrontMatterExport {
 	'title'?: string;
+	'id'?: string;
 	'source'?: string;
 	'author'?: string;
 	'latitude'?: number;

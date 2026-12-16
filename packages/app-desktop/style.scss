@@ -19,6 +19,7 @@
 @use 'gui/ChatPanel/style.scss' as chat-panel-styles;
 @use 'gui/KeymapConfig/style.scss' as keymap-styles;
 @use 'gui/ProfileEditor.scss' as profile-editor;
+@use 'gui/LocalVaultSettings/style.scss' as local-vault-settings;
 @use 'services/plugins/styles/index.scss' as plugins-styles;
 @use 'gui/styles/index.scss' as gui-styles;
 @use 'main.scss' as main;

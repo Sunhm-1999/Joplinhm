@@ -182,7 +182,7 @@ export default class InteropService_Importer_Md extends InteropService_Importer_
 		return updated;
 	}
 
-	public async importFile(filePath: string, parentFolderId: string) {
+	public async importFile(filePath: string, parentFolderId: string, extraProps: Partial<NoteEntity> = null) {
 		const resolvedPath = shim.fsDriver().resolve(filePath);
 		if (this.importedNotes[resolvedPath]) return this.importedNotes[resolvedPath];
 
@@ -195,6 +195,7 @@ export default class InteropService_Importer_Md extends InteropService_Importer_
 		const fixedBody = this.applyImportFixes(body);
 
 		const note = {
+			...extraProps,
 			parent_id: parentFolderId,
 			title: title,
 			body: fixedBody,
@@ -204,7 +205,16 @@ export default class InteropService_Importer_Md extends InteropService_Importer_
 			user_created_time: stat.birthtime.getTime(),
 			markup_language: ext === 'html' ? MarkupToHtml.MARKUP_LANGUAGE_HTML : MarkupToHtml.MARKUP_LANGUAGE_MARKDOWN,
 		};
-		this.importedNotes[resolvedPath] = await Note.save(note, { autoTimestamp: false });
+		if (extraProps) {
+			Object.assign(note, extraProps);
+			if ('title' in extraProps && extraProps.title) note.title = extraProps.title;
+			if ('body' in extraProps) note.body = extraProps.body;
+			if (!note.title) note.title = title;
+		}
+		this.importedNotes[resolvedPath] = await Note.save(note, {
+			autoTimestamp: false,
+			...(extraProps?.id ? { isNew: true } : {}),
+		});
 
 		return this.importedNotes[resolvedPath];
 	}

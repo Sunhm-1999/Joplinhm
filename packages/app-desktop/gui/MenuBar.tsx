@@ -617,6 +617,12 @@ function useMenu(props: Props) {
 					visible: !shim.isMac(),
 					submenu: exportItems,
 				}, {
+					label: _('Settings...'),
+					visible: !shim.isMac(),
+					click: () => {
+						navigateTo('LocalVaultSettings');
+					},
+				}, {
 					type: 'separator',
 				},
 
@@ -683,6 +689,11 @@ function useMenu(props: Props) {
 					}, {
 						label: _('Export all'),
 						submenu: exportItems,
+					}, {
+						label: _('Settings...'),
+						click: () => {
+							navigateTo('LocalVaultSettings');
+						},
 					}, {
 						type: 'separator',
 					},

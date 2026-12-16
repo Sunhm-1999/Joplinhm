@@ -23,6 +23,7 @@ export enum EventName {
 	WindowClose = 'windowClose',
 	NoteLockSessionChange = 'noteLockSessionChange',
 	NoteLockNoteStateChange = 'noteLockNoteStateChange',
+	LocalVaultItemChange = 'localVaultItemChange',
 }
 
 export interface ItemChangeEvent {
@@ -77,6 +78,12 @@ export interface NoteLockNoteStateChangeEvent {
 	isLocked: boolean;
 }
 
+export interface LocalVaultItemChangeEvent {
+	itemType: ModelType;
+	itemId: string;
+	eventType: 'save' | 'delete';
+}
+
 type EventArgs = {
 	[EventName.ResourceCreate]: [];
 	[EventName.ResourceChange]: [ResourceChangeEvent];
@@ -96,6 +103,7 @@ type EventArgs = {
 	[EventName.WindowClose]: [WindowCloseEvent];
 	[EventName.NoteLockSessionChange]: [NoteLockSessionChangeEvent];
 	[EventName.NoteLockNoteStateChange]: [NoteLockNoteStateChangeEvent];
+	[EventName.LocalVaultItemChange]: [LocalVaultItemChangeEvent];
 };
 
 type EventListenerCallbacks = {

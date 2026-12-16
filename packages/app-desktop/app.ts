@@ -48,6 +48,7 @@ import { AppState } from './app.reducer';
 import syncDebugLog from '@joplin/lib/services/synchronizer/syncDebugLog';
 import { completePendingAuthentication } from '@joplin/lib/services/joplinCloudUtils';
 import eventManager, { EventName } from '@joplin/lib/eventManager';
+import LocalVaultService from '@joplin/lib/services/localVault/LocalVaultService';
 import path = require('path');
 import { afterDefaultPluginsLoaded, loadAndRunDefaultPlugins } from '@joplin/lib/services/plugins/defaultPlugins/defaultPluginsUtils';
 import userFetcher, { initializeUserFetcher } from '@joplin/lib/utils/userFetcher';
@@ -512,6 +513,10 @@ class Application extends BaseApplication {
 			// which mean state.settings will not be initialised. So we
 			// manually call dispatchUpdateAll() to force an update.
 			Setting.dispatchUpdateAll();
+		});
+
+		addTask('app/initialize local vault', async () => {
+			await LocalVaultService.instance().initialize();
 		});
 
 		addTask('app/update folders and tags', async () => {

@@ -7,6 +7,7 @@ import { parse } from '../../utils/frontMatter';
 import { FolderIcon, FolderIconType } from '../database/types';
 import * as yaml from 'js-yaml';
 import Logger from '@joplin/utils/Logger';
+import { stripBom } from '../../string-utils';
 
 
 const logger = Logger.create('InteropService_Importer_Md_frontmatter');
@@ -86,16 +87,11 @@ export default class InteropService_Importer_Md_frontmatter extends InteropServi
 
 	public async importFile(filePath: string, parentFolderId: string) {
 		try {
-			const note = await super.importFile(filePath, parentFolderId);
-			const { metadata, tags } = parse(note.body);
+			const content = stripBom(await shim.fsDriver().readFile(filePath));
+			const { metadata, tags } = parse(content);
+			if (metadata.id && await Note.load(metadata.id)) delete metadata.id;
 
-			const updatedNote = {
-				...note,
-				...metadata,
-				title: metadata.title ? metadata.title : note.title,
-			};
-
-			const noteItem = await Note.save(updatedNote, { isNew: false, autoTimestamp: false });
+			const noteItem = await super.importFile(filePath, parentFolderId, metadata);
 
 			const resolvedPath = shim.fsDriver().resolve(filePath);
 			this.importedNotes[resolvedPath] = noteItem;

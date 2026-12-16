@@ -2,6 +2,7 @@ import { rtrimSlashes } from '@joplin/utils/path';
 import SyncTargetRegistry from '../../SyncTargetRegistry';
 import { _, _n, defaultLocale, supportedLocalesToLanguages } from '../../locale';
 import shim from '../../shim';
+import { homedir } from 'os';
 import time from '../../time';
 import type SettingType from '../Setting';
 import { AppType, SettingItemSubType, SettingItemType, SettingStorage, SyncStartupOperation, SettingItem } from './types';
@@ -110,6 +111,36 @@ const builtInMetadata = (Setting: typeof SettingType) => {
 			appTypes: [AppType.Desktop],
 			storage: SettingStorage.File,
 			isGlobal: true,
+		},
+
+		'localVault.path': {
+			value: `${homedir()}/JoplinVault`,
+			type: SettingItemType.String,
+			public: true,
+			section: 'general',
+			appTypes: [AppType.Desktop],
+			storage: SettingStorage.File,
+			show: () => false,
+			filter: value => {
+				return value ? rtrimSlashes(value as string) : '';
+			},
+			label: () => _('Local document storage folder'),
+			description: () => _('Notebooks and notes are stored as plain Markdown files in this folder. An empty value disables file-based storage.'),
+		},
+
+		'localVault.exportPath': {
+			value: `${homedir()}/JoplinExport`,
+			type: SettingItemType.String,
+			public: true,
+			section: 'general',
+			appTypes: [AppType.Desktop],
+			storage: SettingStorage.File,
+			show: () => false,
+			filter: value => {
+				return value ? rtrimSlashes(value as string) : '';
+			},
+			label: () => _('Default export folder'),
+			description: () => _('Folder initially selected when exporting notes.'),
 		},
 
 		'editor.codeView': {
