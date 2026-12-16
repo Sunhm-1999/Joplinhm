@@ -3,6 +3,7 @@ import SyncTargetRegistry from '../../SyncTargetRegistry';
 import { _, _n, defaultLocale, supportedLocalesToLanguages } from '../../locale';
 import shim from '../../shim';
 import { homedir } from 'os';
+import { join } from 'path';
 import time from '../../time';
 import type SettingType from '../Setting';
 import { AppType, SettingItemSubType, SettingItemType, SettingStorage, SyncStartupOperation, SettingItem } from './types';
@@ -114,7 +115,7 @@ const builtInMetadata = (Setting: typeof SettingType) => {
 		},
 
 		'localVault.path': {
-			value: `${homedir()}/JoplinVault`,
+			value: join(homedir(), 'Joplins', 'Vault'),
 			type: SettingItemType.String,
 			public: true,
 			section: 'general',
@@ -129,7 +130,7 @@ const builtInMetadata = (Setting: typeof SettingType) => {
 		},
 
 		'localVault.exportPath': {
-			value: `${homedir()}/JoplinExport`,
+			value: join(homedir(), 'Joplins', 'Export'),
 			type: SettingItemType.String,
 			public: true,
 			section: 'general',

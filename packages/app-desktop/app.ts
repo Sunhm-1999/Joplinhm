@@ -515,6 +515,18 @@ class Application extends BaseApplication {
 			Setting.dispatchUpdateAll();
 		});
 
+		addTask('app/create local folders', async () => {
+			const folders = [Setting.value('localVault.path'), Setting.value('localVault.exportPath')];
+			for (const folder of folders) {
+				if (!folder) continue;
+				try {
+					await shim.fsDriver().mkdir(folder);
+				} catch (error) {
+					this.logger().warn(`Could not create local folder "${folder}":`, error);
+				}
+			}
+		});
+
 		addTask('app/initialize local vault', async () => {
 			await LocalVaultService.instance().initialize();
 		});

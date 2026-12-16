@@ -8,6 +8,8 @@ import Tag from '../../models/Tag';
 import shim from '../../shim';
 import Resource from '../../models/Resource';
 import { parse } from '../../utils/frontMatter';
+import { join } from 'path';
+import { homedir } from 'os';
 
 describe('LocalVaultService', () => {
 	let vaultPath: string;
@@ -28,6 +30,11 @@ describe('LocalVaultService', () => {
 		}
 		await fs.remove(vaultPath);
 		Setting.setValue('localVault.path', originalVaultPath);
+	});
+
+	it('should use the Joplins folders as default storage locations', () => {
+		expect(Setting.metadata()['localVault.path'].value).toBe(join(homedir(), 'Joplins', 'Vault'));
+		expect(Setting.metadata()['localVault.exportPath'].value).toBe(join(homedir(), 'Joplins', 'Export'));
 	});
 
 	it('should export notebooks, notes, tags and resources to the vault', async () => {
