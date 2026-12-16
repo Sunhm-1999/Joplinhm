@@ -386,6 +386,10 @@ export class Bridge {
 		await this.getCloudService_().uploadText(key, text, contentType);
 	}
 
+	public async cloudReadText(key: string): Promise<string> {
+		return this.getCloudService_().downloadText(key);
+	}
+
 	public async cloudCreateFolder(prefix: string): Promise<void> {
 		await this.getCloudService_().createFolder(prefix);
 	}

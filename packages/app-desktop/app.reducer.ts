@@ -90,6 +90,12 @@ interface BackgroundWindowStates {
 	[windowId: string]: AppWindowState;
 }
 
+export interface CloudFilePreview {
+	windowId: string;
+	fileKey: string;
+	fileName: string;
+}
+
 export interface AppState extends State, AppWindowState {
 	backgroundWindows: BackgroundWindowStates;
 
@@ -109,6 +115,7 @@ export interface AppState extends State, AppWindowState {
 	cloudDirectoryPrefix: string;
 	cloudDirectoryVersion: number;
 	rootFolderId: string;
+	cloudFilePreviews: CloudFilePreview[];
 }
 
 export type MainView = 'home'|'cloud'|'notes';
@@ -118,7 +125,7 @@ export const createAppDefaultWindowState = (): AppWindowState => {
 		...defaultWindowState,
 		visibleDialogs: {},
 		dialogs: [],
-		noteVisiblePanes: ['editor', 'viewer'],
+		noteVisiblePanes: ['viewer'],
 		editorCodeView: true,
 		devToolsVisible: false,
 		watchedResources: {},
@@ -154,6 +161,7 @@ export function createAppDefaultState(resourceEditWatcherDefaultState: Partial<A
 		cloudDirectoryPrefix: '',
 		cloudDirectoryVersion: 0,
 		rootFolderId: '',
+		cloudFilePreviews: [],
 		...resourceEditWatcherDefaultState,
 	};
 }
@@ -228,6 +236,27 @@ export default function(state: AppState, action: any) {
 
 		case 'ROOT_FOLDER_SET':
 			newState = { ...state, rootFolderId: action.id };
+			break;
+
+		case 'CLOUD_FILE_PREVIEW_OPEN':
+			newState = {
+				...state,
+				cloudFilePreviews: [
+					...state.cloudFilePreviews,
+					{
+						windowId: action.windowId,
+						fileKey: action.fileKey,
+						fileName: action.fileName,
+					},
+				],
+			};
+			break;
+
+		case 'CLOUD_FILE_PREVIEW_CLOSE':
+			newState = {
+				...state,
+				cloudFilePreviews: state.cloudFilePreviews.filter(preview => preview.windowId !== action.windowId),
+			};
 			break;
 
 		case 'NAV_BACK':

@@ -752,8 +752,9 @@ class Application extends BaseApplication {
 			});
 
 			ipcRenderer.on('window-focused', (_event, newWindowId) => {
-				const currentWindowId = this.store().getState().windowId;
-				if (newWindowId !== currentWindowId) {
+				const state = this.store().getState() as AppState;
+				const currentWindowId = state.windowId;
+				if (newWindowId !== currentWindowId && newWindowId in state.backgroundWindows) {
 					this.dispatch({
 						type: 'WINDOW_FOCUS',
 						windowId: newWindowId,
@@ -763,7 +764,12 @@ class Application extends BaseApplication {
 			});
 
 			ipcRenderer.on('secondary-window-closing', (_event, windowId: string) => {
-				this.dispatch({ type: 'WINDOW_CLOSE', windowId });
+				const state = this.store().getState() as AppState;
+				if (state.cloudFilePreviews.some(preview => preview.windowId === windowId)) {
+					this.dispatch({ type: 'CLOUD_FILE_PREVIEW_CLOSE', windowId });
+				} else {
+					this.dispatch({ type: 'WINDOW_CLOSE', windowId });
+				}
 			});
 		});
 

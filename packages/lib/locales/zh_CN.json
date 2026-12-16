@@ -1361,6 +1361,9 @@
 	"Double tap to open this attachment. Long press to expand or collapse details.": [
 		""
 	],
+	"Double-click to preview": [
+		"双击预览"
+	],
 	"Download": [
 		"下载"
 	],
@@ -3191,6 +3194,9 @@
 	"Preferences...": [
 		"偏好设置……"
 	],
+	"Preview": [
+		"预览"
+	],
 	"Preferred dark theme": [
 		"首选暗色主题"
 	],
@@ -3346,6 +3352,9 @@
 	],
 	"Read time: %s min": [
 		"阅读时间：%s 分钟"
+	],
+	"Read-only preview": [
+		"只读预览"
 	],
 	"Reading commands from standard input is only available in CLI mode.": [
 		"仅在 CLI 模式下支持从标准输入读取命令。"
@@ -5293,6 +5302,9 @@
 	],
 	"Failed to load cloud drive": [
 		"加载云盘失败"
+	],
+	"Failed to load file: %s": [
+		"加载文件失败：%s"
 	],
 	"Recently accessed notes": [
 		"最近访问的笔记"

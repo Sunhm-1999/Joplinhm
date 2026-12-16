@@ -65,6 +65,26 @@ describe('app.reducer', () => {
 		]);
 	});
 
+	it('should track cloud file preview windows', () => {
+		let state = createAppDefaultState({});
+
+		state = appReducer(state, {
+			type: 'CLOUD_FILE_PREVIEW_OPEN',
+			windowId: 'preview-1',
+			fileKey: 'note.md',
+			fileName: 'note.md',
+		});
+		expect(state.cloudFilePreviews).toEqual([
+			{ windowId: 'preview-1', fileKey: 'note.md', fileName: 'note.md' },
+		]);
+
+		state = appReducer(state, {
+			type: 'CLOUD_FILE_PREVIEW_CLOSE',
+			windowId: 'preview-1',
+		});
+		expect(state.cloudFilePreviews).toEqual([]);
+	});
+
 	it('aI_STATUS_UPDATE merges a partial payload without clobbering unrelated fields', () => {
 		const state: AppState = {
 			...createAppDefaultState({}),

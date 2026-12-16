@@ -230,6 +230,9 @@ packages/app-desktop/gui/ChatPanel/ChatPanel.test.js
 packages/app-desktop/gui/ChatPanel/ChatPanel.js
 packages/app-desktop/gui/ClipperConfigScreen.js
 packages/app-desktop/gui/CloudDirectoryPage/CloudDirectoryPage.js
+packages/app-desktop/gui/CloudFilePreview/CloudFilePreviewWindow.js
+packages/app-desktop/gui/CloudFilePreview/previewDocument.test.js
+packages/app-desktop/gui/CloudFilePreview/previewDocument.js
 packages/app-desktop/gui/ConfigScreen/ButtonBar.js
 packages/app-desktop/gui/ConfigScreen/ConfigScreen.js
 packages/app-desktop/gui/ConfigScreen/Sidebar.js
@@ -698,6 +701,7 @@ packages/app-desktop/services/bridge.js
 packages/app-desktop/services/cloud/CloudNoteUploader.js
 packages/app-desktop/services/cloud/CloudPathUtils.js
 packages/app-desktop/services/cloud/CloudService.js
+packages/app-desktop/services/cloud/openCloudFilePreview.js
 packages/app-desktop/services/cloud/types.js
 packages/app-desktop/services/commands/stateToWhenClauseContext.js
 packages/app-desktop/services/commands/types.js

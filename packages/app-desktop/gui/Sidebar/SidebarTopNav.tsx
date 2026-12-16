@@ -8,6 +8,7 @@ import { AppState, MainView } from '../../app.reducer';
 import bridge from '../../services/bridge';
 import type { CloudDirectoryListing, CloudFileEntry, CloudFolderEntry } from '../../services/cloud/types';
 import { cloudParentPrefix, normalizeRelativePrefix } from '../../services/cloud/CloudPathUtils';
+import openCloudFilePreview from '../../services/cloud/openCloudFilePreview';
 
 const logger = Logger.create('SidebarTopNav');
 
@@ -120,8 +121,9 @@ const SidebarTopNav: React.FC<Props> = props => {
 			<button
 				type="button"
 				className="sidebar-cloud-folder-label"
-				title={file.name}
+				title={`${file.name} - ${_('Double-click to preview')}`}
 				onClick={() => openFolder(cloudParentPrefix(file.key))}
+				onDoubleClick={() => openCloudFilePreview(props.dispatch, file)}
 			>
 				<i className="far fa-file-alt" aria-hidden="true"/>
 				<span>{file.name}</span>

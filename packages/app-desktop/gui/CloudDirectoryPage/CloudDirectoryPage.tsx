@@ -7,6 +7,7 @@ import { focus } from '@joplin/lib/utils/focusHandler';
 import bridge from '../../services/bridge';
 import type { CloudDirectoryListing } from '../../services/cloud/types';
 import { cloudDragDataType, cloudParentFolderPrefix, cloudParentPrefix, isValidCloudFolderName } from '../../services/cloud/CloudPathUtils';
+import openCloudFilePreview from '../../services/cloud/openCloudFilePreview';
 import { AppState } from '../../app.reducer';
 import { Dispatch } from 'redux';
 import { connect } from 'react-redux';
@@ -225,8 +226,9 @@ const CloudDirectoryPage: React.FC<Props> = props => {
 			className={rowClassName}
 			role={isFolder ? 'button' : undefined}
 			tabIndex={isFolder ? 0 : undefined}
-			title={isFolder ? entry.name : _('Drag to a folder to move')}
+			title={isFolder ? entry.name : `${_('Double-click to preview')} · ${_('Drag to a folder to move')}`}
 			onClick={isFolder ? () => navigateTo(entry.key) : undefined}
+			onDoubleClick={isFolder ? undefined : () => openCloudFilePreview(props.dispatch, entry)}
 			onKeyDown={isFolder ? event => onFolderKeyDown(event, entry.key) : undefined}
 			draggable={!isFolder}
 			onDragStart={!isFolder ? event => onDragStart(event, entry.key) : undefined}

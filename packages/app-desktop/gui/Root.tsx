@@ -30,6 +30,7 @@ import InteropService from '@joplin/lib/services/interop/InteropService';
 import WindowCommandsAndDialogs from './WindowCommandsAndDialogs/WindowCommandsAndDialogs';
 import { defaultWindowId, stateUtils, WindowState } from '@joplin/lib/reducer';
 import EditorWindow from './NoteEditor/EditorWindow';
+import CloudFilePreviewWindow from './CloudFilePreview/CloudFilePreviewWindow';
 import SsoLoginScreen from './SsoLoginScreen/SsoLoginScreen';
 import SamlShared from '@joplin/lib/components/shared/SamlShared';
 import PopupNotificationProvider from './PopupNotification/PopupNotificationProvider';
@@ -45,6 +46,7 @@ interface Props {
 	needApiAuth: boolean;
 	dialogs: AppStateDialog[];
 	secondaryWindowStates: WindowState[];
+	cloudFilePreviews: AppState['cloudFilePreviews'];
 }
 
 interface ModalDialogProps {
@@ -156,6 +158,17 @@ class RootComponent extends React.Component<Props, any> {
 		});
 	}
 
+	private renderCloudFilePreviews() {
+		return this.props.cloudFilePreviews.map(preview => {
+			return <CloudFilePreviewWindow
+				key={`cloud-file-preview-${preview.windowId}`}
+				windowId={preview.windowId}
+				fileKey={preview.fileKey}
+				fileName={preview.fileName}
+			/>;
+		});
+	}
+
 	public render() {
 		const theme = themeStyle(this.props.themeId);
 
@@ -184,6 +197,7 @@ class RootComponent extends React.Component<Props, any> {
 						<QuitSyncDialog themeId={this.props.themeId} />
 						<Navigator style={navigatorStyle} screens={screens} className={`profile-${this.props.profileConfigCurrentProfileId}`} />
 						{this.renderSecondaryWindows()}
+						{this.renderCloudFilePreviews()}
 						{this.renderModalMessage(this.modalDialogProps())}
 					</PopupNotificationProvider>
 				</ThemeProvider>
@@ -201,6 +215,7 @@ const mapStateToProps = (state: AppState) => {
 		dialogs: state.dialogs,
 		profileConfigCurrentProfileId: state.profileConfig.currentProfileId,
 		secondaryWindowStates: stateUtils.secondaryWindowStates(state),
+		cloudFilePreviews: state.cloudFilePreviews,
 	};
 };
 

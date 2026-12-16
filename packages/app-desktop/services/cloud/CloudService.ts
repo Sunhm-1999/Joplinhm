@@ -160,6 +160,19 @@ export default class CloudService {
 		});
 	}
 
+	public async downloadText(relativeKey: string) {
+		if (!relativeKey || relativeKey.endsWith('/')) throw new Error('Invalid cloud file key');
+		const result = await this.cos_.getObject({
+			Bucket: this.config_.bucket,
+			Region: this.config_.region,
+			Key: this.rootPrefix_ + relativeKey.replace(/^\/+/, ''),
+		});
+		const body = result.Body;
+		if (typeof body === 'string') return body;
+		if (Buffer.isBuffer(body)) return body.toString('utf8');
+		return Buffer.from(body).toString('utf8');
+	}
+
 	public async createFolder(relativeFolderKey: string) {
 		const folderKey = normalizeRelativePrefix(relativeFolderKey);
 		if (!folderKey) throw new Error('Invalid cloud folder key');
