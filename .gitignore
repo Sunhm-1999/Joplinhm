@@ -33,6 +33,7 @@ app/data/uploads/
 Assets/DownloadBadges*.psd
 Clipper-source/
 Clipper/joplin-webclipper-source.zip
+cloud-config.json
 INFO.md
 joplin-webclipper-source.zip
 Makefile
