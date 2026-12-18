@@ -7,7 +7,6 @@ import CodeMirrorControl from '@joplin/editor/CodeMirror/CodeMirrorControl';
 import { PluginStates } from '@joplin/lib/services/plugins/reducer';
 import setupVim from '@joplin/editor/CodeMirror/utils/setupVim';
 import useKeymap from './utils/useKeymap';
-import CommandService from '@joplin/lib/services/CommandService';
 import { SearchMarkers } from '../../../utils/useSearchMarkers';
 import localisation from './utils/localisation';
 import Resource from '@joplin/lib/models/Resource';
@@ -155,11 +154,7 @@ const Editor = (props: Props, ref: ForwardedRef<CodeMirrorControl>) => {
 			return;
 		}
 
-		setupVim(editor, {
-			sync: () => {
-				void CommandService.instance().execute('synchronize');
-			},
-		});
+		setupVim(editor, null);
 	}, [editor]);
 
 	useKeymap(editor);

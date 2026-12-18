@@ -26,32 +26,32 @@ describe('app.reducer', () => {
 
 		let newState = appReducer(state, {
 			type: 'DIALOG_OPEN',
-			name: 'syncWizard',
+			name: 'masterPassword',
 		});
 
 		expect(newState.dialogs.length).toBe(1);
-		expect(newState.dialogs[0].name).toBe('syncWizard');
+		expect(newState.dialogs[0].name).toBe('masterPassword');
 
 		expect(() => appReducer(newState, {
 			type: 'DIALOG_OPEN',
-			name: 'syncWizard',
+			name: 'masterPassword',
 		})).toThrow();
 
 		newState = appReducer(newState, {
 			type: 'DIALOG_CLOSE',
-			name: 'syncWizard',
+			name: 'masterPassword',
 		});
 
 		expect(newState.dialogs.length).toBe(0);
 
 		expect(() => appReducer(newState, {
 			type: 'DIALOG_CLOSE',
-			name: 'syncWizard',
+			name: 'masterPassword',
 		})).toThrow();
 
 		newState = appReducer(newState, {
 			type: 'DIALOG_OPEN',
-			name: 'syncWizard',
+			name: 'masterPassword',
 		});
 
 		newState = appReducer(newState, {
@@ -60,7 +60,7 @@ describe('app.reducer', () => {
 		});
 
 		expect(newState.dialogs).toEqual([
-			{ name: 'syncWizard', props: {} },
+			{ name: 'masterPassword', props: {} },
 			{ name: 'setPassword', props: {} },
 		]);
 	});

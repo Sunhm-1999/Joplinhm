@@ -63,9 +63,6 @@ const { Dirnames } = require('../services/synchronizer/utils/types');
 import RSA from '../services/e2ee/ppk/RSA.node';
 import { State as ShareState } from '../services/share/reducer';
 import initLib from '../initLib';
-import OcrDriverTesseract from '../services/ocr/drivers/OcrDriverTesseract';
-import OcrService from '../services/ocr/OcrService';
-import { createWorker } from 'tesseract.js';
 import { reg } from '../registry';
 import { Action, createStore, Store } from 'redux';
 import { dirname } from '@joplin/utils/path';
@@ -105,18 +102,14 @@ Resource.fsDriver_ = fsDriver;
 EncryptionService.fsDriver_ = fsDriver;
 FileApiDriverLocal.fsDriver_ = fsDriver;
 
-// Most test units were historically under /app-cli so most test-related
-// directories are there but that should be moved eventually under the right
-// packages, or even out of the monorepo for temp files, logs, etc.
-const oldTestDir = `${__dirname}/../../app-cli/tests`;
-const logDir = `${oldTestDir}/logs`;
-const baseTempDir = `${oldTestDir}/tmp/${suiteName_}`;
-const supportDir = `${oldTestDir}/support`;
-export const ocrSampleDir = `${oldTestDir}/ocr_samples`;
+const testDir = `${__dirname}/fixtures`;
+const logDir = `${testDir}/logs`;
+const baseTempDir = `${testDir}/tmp/${suiteName_}`;
+const supportDir = `${testDir}/support`;
 
 // We add a space in the data directory path as that will help uncover
 // various space-in-path issues.
-const dataDir = `${oldTestDir}/test data/${suiteName_}`;
+const dataDir = `${testDir}/test data/${suiteName_}`;
 const profileDir = `${dataDir}/profile`;
 const rootProfileDir = profileDir;
 
@@ -168,7 +161,7 @@ setSyncTargetName('memory');
 
 // console.info(`Testing with sync target: ${syncTargetName_}`);
 
-const syncDir = `${oldTestDir}/sync/${suiteName_}`;
+const syncDir = `${testDir}/sync/${suiteName_}`;
 
 // Tests run in parallel across many suites, so individual tests can be
 // starved of CPU/IO on contended CI runners. 180s leaves headroom for
@@ -625,7 +618,7 @@ async function initFileApi() {
 	} else if (syncTargetId_ === SyncTargetRegistry.nameToId('memory')) {
 		fileApi = new FileApi('/root', new FileApiDriverMemory());
 	} else if (syncTargetId_ === SyncTargetRegistry.nameToId('nextcloud')) {
-		const options = require(`${oldTestDir}/support/nextcloud-auth.json`);
+		const options = require(`${testDir}/support/nextcloud-auth.json`);
 		const api = new WebDavApi({
 			baseUrl: () => options.baseUrl,
 			username: () => options.username,
@@ -637,7 +630,7 @@ async function initFileApi() {
 		// https://www.dropbox.com/developers/apps/
 		// Then select "JoplinTest" and click "Generated access token"
 		const api = new DropboxApi();
-		const authTokenPath = `${oldTestDir}/support/dropbox-auth.txt`;
+		const authTokenPath = `${testDir}/support/dropbox-auth.txt`;
 		const authToken = fs.readFileSync(authTokenPath, 'utf8');
 		if (!authToken) throw new Error(`Dropbox auth token missing in ${authTokenPath}`);
 		api.setAuthToken(authToken);
@@ -689,7 +682,7 @@ async function initFileApi() {
 
 		mustRunInBand();
 
-		const amazonS3CredsPath = `${oldTestDir}/support/amazon-s3-auth.json`;
+		const amazonS3CredsPath = `${testDir}/support/amazon-s3-auth.json`;
 		const amazonS3Creds = require(amazonS3CredsPath);
 		if (!amazonS3Creds || !amazonS3Creds.credentials) throw new Error(`AWS auth JSON missing in ${amazonS3CredsPath} format should be: { "credentials": { "accessKeyId": "", "secretAccessKey": "", } "bucket": "mybucket", region: "", forcePathStyle: ""}`);
 		const api = new S3Client({ region: amazonS3Creds.region, credentials: amazonS3Creds.credentials, s3UseArnRegion: true, forcePathStyle: amazonS3Creds.forcePathStyle, endpoint: amazonS3Creds.endpoint });
@@ -1117,11 +1110,6 @@ const simulateReadOnlyShareEnv = (shareIds: string[]|string, store?: Store) => {
 		BaseItem.syncShareCache = null;
 		Setting.setValue('sync.userId', '');
 	};
-};
-
-export const newOcrService = () => {
-	const driver = new OcrDriverTesseract({ createWorker }, { workerPath: null, corePath: null, languageDataPath: null });
-	return new OcrService([driver]);
 };
 
 export const mockMobilePlatform = (platform: MobilePlatform) => {

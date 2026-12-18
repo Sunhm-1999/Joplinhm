@@ -421,10 +421,6 @@ const shim = {
 		throw new Error('Not implemented: pdfInfo');
 	},
 
-	createAccessiblePdf: async (_originalPdfPath: string, _ocrDetails: string, _outputPath: string, _tempDir: string): Promise<void> => {
-		throw new Error('Not implemented: createAccessiblePdf');
-	},
-
 	// eslint-disable-next-line @typescript-eslint/no-explicit-any -- node returns boolean (shell.openExternal), RN returns Promise<any> (Linking.openURL)
 	openUrl: (_url: string): any => {
 		throw new Error('Not implemented: openUrl');

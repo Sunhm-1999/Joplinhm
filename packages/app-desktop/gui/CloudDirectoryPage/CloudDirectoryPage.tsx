@@ -11,10 +11,19 @@ import openCloudFilePreview from '../../services/cloud/openCloudFilePreview';
 import { AppState } from '../../app.reducer';
 import { Dispatch } from 'redux';
 import { connect } from 'react-redux';
+import Button, { ButtonLevel } from '../Button/Button';
+import { CloudEmptyIllustration } from '../joplinsIllustrations';
+import {
+	JoplinsCloudFileIcon,
+	JoplinsEyeIcon,
+	JoplinsFolderIcon,
+	JoplinsNewFolderIcon,
+} from '../joplinsIcons';
 
 interface Props {
 	dispatch: Dispatch;
 	cloudDirectoryPrefix: string;
+	themeId: number;
 }
 
 const formatFileSize = (size: number) => {
@@ -26,7 +35,6 @@ const formatFileSize = (size: number) => {
 const CloudDirectoryPage: React.FC<Props> = props => {
 	const prefix = props.cloudDirectoryPrefix || '';
 	const [listing, setListing] = useState<CloudDirectoryListing>(null);
-	const [rootPrefix, setRootPrefix] = useState('');
 	const [isLoading, setIsLoading] = useState(true);
 	const [error, setError] = useState('');
 	const [showNewFolder, setShowNewFolder] = useState(false);
@@ -47,7 +55,6 @@ const CloudDirectoryPage: React.FC<Props> = props => {
 			const nextListing = await bridge().cloudList(nextPrefix);
 			if (requestId !== loadRequestId.current) return;
 			setListing(nextListing);
-			setRootPrefix(nextListing.rootPrefix);
 		} catch (error) {
 			if (requestId !== loadRequestId.current) return;
 			setError(_('Failed to load cloud directory: %s', error.message));
@@ -226,7 +233,7 @@ const CloudDirectoryPage: React.FC<Props> = props => {
 			className={rowClassName}
 			role={isFolder ? 'button' : undefined}
 			tabIndex={isFolder ? 0 : undefined}
-			title={isFolder ? entry.name : `${_('Double-click to preview')} · ${_('Drag to a folder to move')}`}
+			title={isFolder ? entry.name : `${_('Double-click to preview')}\n${_('Drag to a folder to move')}`}
 			onClick={isFolder ? () => navigateTo(entry.key) : undefined}
 			onDoubleClick={isFolder ? undefined : () => openCloudFilePreview(props.dispatch, entry)}
 			onKeyDown={isFolder ? event => onFolderKeyDown(event, entry.key) : undefined}
@@ -238,65 +245,70 @@ const CloudDirectoryPage: React.FC<Props> = props => {
 			onDrop={isFolder ? event => { void onDrop(event, entry.key); } : undefined}
 		>
 			<span className="cloud-directory-row-name">
-				<i className={isFolder ? 'far fa-folder' : 'far fa-file-alt'} aria-hidden="true"/>
+				<span className="cloud-directory-row-icon" aria-hidden="true">
+					{isFolder ? <JoplinsFolderIcon/> : <JoplinsCloudFileIcon/>}
+				</span>
 				<span className="cloud-directory-row-title">{entry.name}</span>
 			</span>
 			<span className="cloud-directory-row-size">{isFolder ? _('Folder') : formatFileSize(entry.size)}</span>
 			<span className="cloud-directory-row-modified">{isFolder ? '' : time.formatMsToLocal(entry.lastModified, 'YYYY-MM-DD HH:mm')}</span>
+			{!isFolder && <button
+				type="button"
+				className="cloud-directory-row-preview"
+				title={_('Preview')}
+				aria-label={_('Preview')}
+				onClick={event => {
+					event.stopPropagation();
+					openCloudFilePreview(props.dispatch, entry);
+				}}
+				onDoubleClick={event => event.stopPropagation()}
+			>
+				<JoplinsEyeIcon/>
+			</button>}
 		</div>;
 	};
 
 	return (
 		<div className="cloud-directory cloud-directory-page">
-			<div className="cloud-directory-toolbar">
-				<div className="cloud-directory-heading">
-					<i className="fas fa-cloud" aria-hidden="true"/>
-					<div>
-						<h1 className="cloud-directory-title">{_('Cloud drive')}</h1>
-						<div className="cloud-directory-root">{rootPrefix}</div>
-					</div>
+			<div className="cloud-directory-header">
+				<div className="cloud-directory-location">
+					<button
+						type="button"
+						className="cloud-directory-up"
+						onClick={() => navigateTo(cloudParentFolderPrefix(prefix))}
+						disabled={!prefix}
+						title={_('Up one level')}
+						aria-label={_('Up one level')}
+					>
+						<i className="fas fa-arrow-up" aria-hidden="true"/>
+					</button>
+					<nav className="cloud-directory-breadcrumbs" aria-label={_('Cloud drive')}>
+						{breadcrumbs.map((crumb, index) => renderBreadcrumbButton(crumb, index === breadcrumbs.length - 1))}
+					</nav>
 				</div>
 				<div className="cloud-directory-actions">
-					<button
+					<Button
 						type="button"
-						className="cloud-directory-button"
+						level={ButtonLevel.Secondary}
+						iconName="fas fa-sync-alt"
+						tooltip={_('Refresh')}
+						disabled={isLoading || isMoving || isCreatingFolder}
 						onClick={() => { void loadDirectory(prefix); }}
-						disabled={isLoading || isMoving || isCreatingFolder}
-					>
-						<i className="fas fa-sync-alt" aria-hidden="true"/>
-						{_('Refresh')}
-					</button>
-					<button
+					/>
+					<Button
 						type="button"
-						className="cloud-directory-button -primary"
-						onClick={beginNewFolder}
+						level={ButtonLevel.Primary}
+						icon={<JoplinsNewFolderIcon/>}
+						title={_('New folder')}
 						disabled={isLoading || isMoving || isCreatingFolder}
-					>
-						<i className="fas fa-folder-plus" aria-hidden="true"/>
-						{_('New folder')}
-					</button>
+						onClick={beginNewFolder}
+					/>
 				</div>
-			</div>
-
-			<div className="cloud-directory-path">
-				<button
-					type="button"
-					className="cloud-directory-up"
-					onClick={() => navigateTo(cloudParentFolderPrefix(prefix))}
-					disabled={!prefix}
-					title={_('Up one level')}
-					aria-label={_('Up one level')}
-				>
-					<i className="fas fa-arrow-up" aria-hidden="true"/>
-				</button>
-				<nav className="cloud-directory-breadcrumbs" aria-label={_('Cloud drive')}>
-					{breadcrumbs.map((crumb, index) => renderBreadcrumbButton(crumb, index === breadcrumbs.length - 1))}
-				</nav>
 			</div>
 
 			{showNewFolder && (
 				<div className="cloud-directory-new-folder">
-					<i className="fas fa-folder-plus" aria-hidden="true"/>
+					<span className="cloud-directory-new-folder-icon" aria-hidden="true"><JoplinsNewFolderIcon/></span>
 					<input
 						ref={newFolderInputRef}
 						type="text"
@@ -317,17 +329,20 @@ const CloudDirectoryPage: React.FC<Props> = props => {
 						}}
 						disabled={isCreatingFolder}
 					/>
-					<button
+					<Button
 						type="button"
-						className="cloud-directory-button -primary"
-						onClick={() => { void createFolder(); }}
+						level={ButtonLevel.Primary}
+						title={_('Create')}
 						disabled={isCreatingFolder || !newFolderName.trim()}
-					>
-						{_('Create')}
-					</button>
-					<button type="button" className="cloud-directory-button" onClick={cancelNewFolder} disabled={isCreatingFolder}>
-						{_('Cancel')}
-					</button>
+						onClick={() => { void createFolder(); }}
+					/>
+					<Button
+						type="button"
+						level={ButtonLevel.Secondary}
+						title={_('Cancel')}
+						disabled={isCreatingFolder}
+						onClick={cancelNewFolder}
+					/>
 				</div>
 			)}
 
@@ -338,21 +353,21 @@ const CloudDirectoryPage: React.FC<Props> = props => {
 					<span>{_('Name')}</span>
 					<span>{_('Size')}</span>
 					<span>{_('Modified')}</span>
+					<span aria-hidden="true"/>
 				</div>
 				{isLoading && !listing ? (
-					<div className="cloud-directory-empty" role="status">{_('Loading...')}</div>
+					<div className="cloud-directory-empty" role="status">
+						<i className="fas fa-spinner fa-spin" aria-hidden="true"/>
+						<div>{_('Loading...')}</div>
+					</div>
 				) : entries.length ? (
 					entries.map(renderRow)
 				) : !isLoading && !error ? (
 					<div className="cloud-directory-empty" role="status">
-						<i className="far fa-folder-open" aria-hidden="true"/>
-						<div>{_('This folder is empty')}</div>
+						<CloudEmptyIllustration themeId={props.themeId}/>
+						<div className="cloud-directory-empty-title">{_('This folder is empty')}</div>
 					</div>
 				) : null}
-			</div>
-
-			<div className="cloud-directory-footer">
-				<span className="cloud-directory-hint">{_('Drag files into a folder to move them')}</span>
 			</div>
 		</div>
 	);
@@ -361,6 +376,7 @@ const CloudDirectoryPage: React.FC<Props> = props => {
 const mapStateToProps = (state: AppState) => {
 	return {
 		cloudDirectoryPrefix: state.cloudDirectoryPrefix,
+		themeId: state.settings.theme,
 	};
 };
 

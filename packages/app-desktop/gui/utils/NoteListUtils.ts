@@ -9,12 +9,13 @@ import { getNoteCallbackUrl } from '@joplin/lib/callbackUrlUtils';
 import bridge from '../../services/bridge';
 import BaseModel from '@joplin/lib/BaseModel';
 import Note from '@joplin/lib/models/Note';
-import Setting from '@joplin/lib/models/Setting';
 import { clipboard } from 'electron';
 import { Dispatch } from 'redux';
 import { NoteEntity } from '@joplin/lib/services/database/types';
 import { MarkupLanguage } from '@joplin/renderer';
 import hasLockedNoteWhileSessionLocked from '@joplin/lib/services/noteLock/hasLockedNoteWhileSessionLocked';
+import LocalVaultService from '@joplin/lib/services/localVault/LocalVaultService';
+import { toSystemSlashes } from '@joplin/lib/path-utils';
 import uploadNotesToCloud from '../../services/cloud/CloudNoteUploader';
 
 const Menu = bridge().Menu;
@@ -50,9 +51,13 @@ export default class NoteListUtils {
 					new MenuItem(menuUtils.commandToStatefulMenuItem('openNoteInNewWindow', singleNoteId)),
 				);
 
-				const cmd = props.watchedNoteFiles.includes(singleNoteId) ? 'stopExternalEditing' : 'startExternalEditing';
-				// eslint-disable-next-line @typescript-eslint/no-explicit-any -- commandToStatefulMenuItem returns lib's MenuItem shape which doesn't structurally match Electron's MenuItemConstructorOptions
-				menu.append(new MenuItem(menuUtils.commandToStatefulMenuItem(cmd, singleNoteId) as any));
+				menu.append(new MenuItem({
+					label: _('Open file folder'),
+					click: () => {
+						const noteFilePath = LocalVaultService.instance().getNoteFilePath(singleNoteId);
+						if (noteFilePath) bridge().showItemInFolder(noteFilePath);
+					},
+				}));
 
 				menu.append(new MenuItem({ type: 'separator' }));
 			}
@@ -64,14 +69,7 @@ export default class NoteListUtils {
 
 			menu.append(new MenuItem({ type: 'separator' }));
 
-			if (noteIds.length <= 1) {
-				menu.append(
-					new MenuItem(
-						// eslint-disable-next-line @typescript-eslint/no-explicit-any -- commandToStatefulMenuItem returns lib's MenuItem shape which doesn't structurally match Electron's MenuItemConstructorOptions
-						menuUtils.commandToStatefulMenuItem('toggleNoteType', noteIds) as any,
-					),
-				);
-			} else {
+			if (noteIds.length > 1) {
 				const switchNoteType = async (noteIds: string[], type: string) => {
 					if (await hasLockedNoteWhileSessionLocked(noteIds)) {
 						bridge().showErrorMessageBox(_('Cannot change a locked note while the session is locked'));
@@ -146,6 +144,16 @@ export default class NoteListUtils {
 						},
 					}),
 				);
+
+				menu.append(
+					new MenuItem({
+						label: _('Copy file absolute path'),
+						click: () => {
+							const noteFilePath = LocalVaultService.instance().getNoteFilePath(noteIds[0]);
+							if (noteFilePath) clipboard.writeText(toSystemSlashes(noteFilePath));
+						},
+					}),
+				);
 			}
 
 			menu.append(new MenuItem({ type: 'separator' }));
@@ -169,15 +177,6 @@ export default class NoteListUtils {
 					),
 				);
 				menu.append(new MenuItem({ type: 'separator' }));
-			}
-
-			if ([9, 10, 11].includes(Setting.value('sync.target'))) {
-				menu.append(
-					new MenuItem(
-						// eslint-disable-next-line @typescript-eslint/no-explicit-any -- commandToStatefulMenuItem returns lib's MenuItem shape which doesn't structurally match Electron's MenuItemConstructorOptions
-						menuUtils.commandToStatefulMenuItem('showShareNoteDialog', noteIds.slice()) as any,
-					),
-				);
 			}
 
 			const exportMenu = new Menu();

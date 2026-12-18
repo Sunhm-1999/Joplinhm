@@ -69,25 +69,25 @@ describe('applyNoteEdits', () => {
 	});
 
 	it('replaces the inner content of a fenced block', () => {
-		const body = 'Intro paragraph.\n\n```jsoncanvas\n{"nodes":[],"edges":[]}\n```\n\nOutro.';
+		const body = 'Intro paragraph.\n\n```drawnix\n{"elements":[],"viewport":{"zoom":1}}\n```\n\nOutro.';
 		const { newBody, appliedEdits } = applyAnchorEdits(body, [
-			{ op: 'replaceFencedBlock', tag: 'jsoncanvas', text: '{"nodes":[{"id":"a"}],"edges":[]}' },
+			{ op: 'replaceFencedBlock', tag: 'drawnix', text: '{"elements":[{"id":"a"}],"viewport":{"zoom":1}}' },
 		], 0);
 		expect(appliedEdits[0].status).toBe('applied');
-		expect(newBody).toContain('```jsoncanvas\n{"nodes":[{"id":"a"}],"edges":[]}\n```');
+		expect(newBody).toContain('```drawnix\n{"elements":[{"id":"a"}],"viewport":{"zoom":1}}\n```');
 		// Surrounding prose is preserved.
 		expect(newBody).toContain('Intro paragraph.');
 		expect(newBody).toContain('Outro.');
 	});
 
 	it('picks the fenced block closest to the cursor', () => {
-		const first = '```jsoncanvas\n{"v":1}\n```';
-		const second = '```jsoncanvas\n{"v":2}\n```';
+		const first = '```drawnix\n{"v":1}\n```';
+		const second = '```drawnix\n{"v":2}\n```';
 		const body = `${first}\n\nSome prose between.\n\n${second}`;
 		// Cursor near the second block — should edit that one, leaving the first untouched.
 		const cursorNearSecond = body.indexOf(second) + 5;
 		const { newBody } = applyAnchorEdits(body, [
-			{ op: 'replaceFencedBlock', tag: 'jsoncanvas', text: '{"v":99}' },
+			{ op: 'replaceFencedBlock', tag: 'drawnix', text: '{"v":99}' },
 		], cursorNearSecond);
 		expect(newBody).toContain('{"v":1}'); // first untouched
 		expect(newBody).toContain('{"v":99}'); // second replaced
@@ -95,7 +95,7 @@ describe('applyNoteEdits', () => {
 
 		// Cursor at 0 — first block wins (fallback behaviour preserved).
 		const { newBody: firstWins } = applyAnchorEdits(body, [
-			{ op: 'replaceFencedBlock', tag: 'jsoncanvas', text: '{"v":0}' },
+			{ op: 'replaceFencedBlock', tag: 'drawnix', text: '{"v":0}' },
 		], 0);
 		expect(firstWins).toContain('{"v":0}');
 		expect(firstWins).toContain('{"v":2}'); // second untouched
@@ -103,9 +103,9 @@ describe('applyNoteEdits', () => {
 	});
 
 	it('reports anchor-not-found when fenced block missing', () => {
-		const body = 'No whiteboard in this note.';
+		const body = 'No Drawnix board in this note.';
 		const { newBody, appliedEdits } = applyAnchorEdits(body, [
-			{ op: 'replaceFencedBlock', tag: 'jsoncanvas', text: '{}' },
+			{ op: 'replaceFencedBlock', tag: 'drawnix', text: '{}' },
 		], 0);
 		expect(newBody).toBe(body);
 		expect(appliedEdits[0].status).toBe('anchor-not-found');

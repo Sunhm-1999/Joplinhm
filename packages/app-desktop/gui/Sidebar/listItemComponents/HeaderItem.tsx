@@ -6,6 +6,7 @@ import bridge from '../../../services/bridge';
 import MenuUtils from '@joplin/lib/services/commands/MenuUtils';
 import CommandService from '@joplin/lib/services/CommandService';
 import ListItemWrapper, { ItemSelectionState, ListItemRef } from './ListItemWrapper';
+import { JoplinsNotebooksIcon, JoplinsTagIcon } from '../../joplinsIcons';
 
 const Menu = bridge().Menu;
 const MenuItem = bridge().MenuItem;
@@ -44,6 +45,12 @@ const HeaderItem: React.FC<Props> = props => {
 		}
 	}, [itemId]);
 
+	const customIcon = itemId === HeaderId.FolderHeader
+		? <JoplinsNotebooksIcon/>
+		: itemId === HeaderId.TagHeader
+			? <JoplinsTagIcon/>
+			: null;
+
 	return (
 		<ListItemWrapper
 			containerRef={props.anchorRef}
@@ -61,7 +68,7 @@ const HeaderItem: React.FC<Props> = props => {
 			<StyledHeader
 				onClick={onClick}
 			>
-				<StyledHeaderIcon aria-hidden='true' role='img' className={item.iconName}/>
+				{customIcon ? <span className='sidebar-header-icon' aria-hidden='true'>{customIcon}</span> : <StyledHeaderIcon aria-hidden='true' role='img' className={item.iconName}/>}
 				<StyledHeaderLabel>{item.label}</StyledHeaderLabel>
 			</StyledHeader>
 		</ListItemWrapper>

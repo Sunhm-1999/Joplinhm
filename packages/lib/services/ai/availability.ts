@@ -13,7 +13,6 @@ export enum AvailabilityReason {
 	MissingBaseUrl = 'missing-base-url',
 	MissingApiKey = 'missing-api-key',
 	MissingModel = 'missing-model',
-	WebClipperDisabled = 'web-clipper-disabled',
 	NoEmbeddingProvider = 'no-embedding-provider',
 	VectorSearchUnavailable = 'vector-search-unavailable',
 }
@@ -72,19 +71,6 @@ export const embeddingAvailability = (): Availability => {
 	}
 	if (!AiService.instance().getActiveEmbeddingProvider()) {
 		return unavailable(AvailabilityReason.NoEmbeddingProvider, _('No embedding model is installed. It is downloaded automatically on first use — check Settings → AI for progress.'));
-	}
-	return available();
-};
-
-// Reflects configured intent, not live connectivity — we don't probe the
-// Web Clipper port from here. Callers that need "is the socket open" should
-// ask the clipper service directly.
-export const mcpAvailability = (): Availability => {
-	if (!Setting.value('mcp.enabled')) {
-		return unavailable(AvailabilityReason.Disabled, _('The MCP server is disabled. Enable it in Settings → MCP.'));
-	}
-	if (!Setting.value('clipperServer.autoStart')) {
-		return unavailable(AvailabilityReason.WebClipperDisabled, _('MCP requires the Web Clipper service. Enable it in Settings → Web Clipper.'));
 	}
 	return available();
 };

@@ -43,8 +43,7 @@ export const createNoteInFolder = async (folderId: string, options: CreateNoteOp
 };
 
 // Shared helper used by both `newNote` and any sibling commands that create
-// a fresh, provisional note in the currently-active folder (e.g. the
-// whiteboard "New whiteboard" command). Returns null if there's no valid
+// a fresh, provisional note in the currently-active folder. Returns null if there's no valid
 // active folder. Caller is responsible for telling the user the command
 // was a no-op in that case (it's already gated by `newNoteEnabledConditions`
 // in practice).
@@ -60,11 +59,33 @@ export const createNoteInActiveFolder = async (options: CreateNoteOptions = {}):
 	const note = await createNoteInFolder(folder.id, options);
 	if (!note) return null;
 
-	utils.store.dispatch({ type: 'NOTE_SELECT', id: note.id });
+	utils.store.dispatch({
+		type: 'FOLDER_AND_NOTE_SELECT',
+		folderId: folder.id,
+		noteId: note.id,
+	});
 
 	// Immediately sort the note list so that the new note is positioned
 	// correctly before scrolling to it.
 	utils.store.dispatch({ type: 'NOTE_SORT' });
+
+	return note;
+};
+
+export const createNoteInNotesRoot = async (options: CreateNoteOptions = {}): Promise<NoteEntity> => {
+	const rootFolderId = await LocalVaultService.instance().getRootFolderId();
+	if (!rootFolderId) throw new Error(_('Could not find the notes root folder.'));
+
+	const note = await createNoteInFolder(rootFolderId, options);
+	if (!note) throw new Error(_('Could not create the note.'));
+
+	utils.store.dispatch({
+		type: 'FOLDER_AND_NOTE_SELECT',
+		folderId: rootFolderId,
+		noteId: note.id,
+	});
+	utils.store.dispatch({ type: 'NOTE_SORT' });
+	utils.store.dispatch({ type: 'MAIN_VIEW_SET', view: 'notes' });
 
 	return note;
 };

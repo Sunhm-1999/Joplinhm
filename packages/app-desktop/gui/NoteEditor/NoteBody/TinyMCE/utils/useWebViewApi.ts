@@ -1,6 +1,6 @@
 import PluginService from '@joplin/lib/services/plugins/PluginService';
 import { useEffect } from 'react';
-import { Editor } from 'tinymce';
+import { Editor } from 'hugerte';
 
 interface WebViewApi {
 	postMessage: (contentScriptId: string, message: unknown)=> Promise<unknown>;

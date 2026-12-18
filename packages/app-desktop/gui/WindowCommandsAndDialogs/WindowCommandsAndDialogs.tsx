@@ -1,10 +1,7 @@
 import * as React from 'react';
 import PromptDialog from '../PromptDialog';
-import ShareFolderDialog from '../ShareFolderDialog/ShareFolderDialog';
 import NotePropertiesDialog from '../NotePropertiesDialog';
 import NoteContentPropertiesDialog from '../NoteContentPropertiesDialog';
-import ShareNoteDialog from '../ShareNoteDialog';
-import PublishFolderDialog from '../PublishFolderDialog';
 import { PluginHtmlContents, PluginStates } from '@joplin/lib/services/plugins/reducer';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { DialogState } from './types';
@@ -42,16 +39,7 @@ const defaultDialogState: DialogState = {
 	noteContentPropertiesDialogOptions: {
 		visible: false,
 	},
-	shareNoteDialogOptions: {
-		visible: false,
-	},
 	notePropertiesDialogOptions: {
-		visible: false,
-	},
-	shareFolderDialogOptions: {
-		visible: false,
-	},
-	publishFolderDialogOptions: {
 		visible: false,
 	},
 	promptOptions: null,
@@ -121,7 +109,7 @@ const WindowCommandsAndDialogs: React.FC<Props> = props => {
 	const pluginDialog = !dialogInfo || !Dialog ? null : <Dialog {...dialogInfo.props} />;
 
 	const {
-		noteContentPropertiesDialogOptions, notePropertiesDialogOptions, shareNoteDialogOptions, shareFolderDialogOptions, publishFolderDialogOptions, promptOptions,
+		noteContentPropertiesDialogOptions, notePropertiesDialogOptions, promptOptions,
 	} = dialogState;
 
 
@@ -155,27 +143,6 @@ const WindowCommandsAndDialogs: React.FC<Props> = props => {
 				noteId={notePropertiesDialogOptions.noteId}
 				onClose={onDialogHideCallbacks.notePropertiesDialogOptions}
 				onRevisionLinkClick={notePropertiesDialogOptions.onRevisionLinkClick}
-			/>
-		)}
-		{shareNoteDialogOptions.visible && (
-			<ShareNoteDialog
-				themeId={props.themeId}
-				noteIds={shareNoteDialogOptions.noteIds}
-				onClose={onDialogHideCallbacks.shareNoteDialogOptions}
-			/>
-		)}
-		{shareFolderDialogOptions.visible && (
-			<ShareFolderDialog
-				themeId={props.themeId}
-				folderId={shareFolderDialogOptions.folderId}
-				onClose={onDialogHideCallbacks.shareFolderDialogOptions}
-			/>
-		)}
-		{publishFolderDialogOptions.visible && (
-			<PublishFolderDialog
-				themeId={props.themeId}
-				folderId={publishFolderDialogOptions.folderId}
-				onClose={onDialogHideCallbacks.publishFolderDialogOptions}
 			/>
 		)}
 		<PromptDialog

@@ -1,5 +1,4 @@
 import shim, { CreatePdfFromImagesOptions, CreateResourceFromPathOptions, PdfInfo, PdfPageImage } from './shim';
-import createAccessiblePdf from './services/ocr/utils/createAccessiblePdf';
 import GeolocationNode from './geolocation-node';
 import { setLocale, defaultLocale, closestSupportedLocale } from './locale';
 import FsDriverNode from './fs-driver-node';
@@ -955,35 +954,6 @@ function shimInit(options: ShimInitOptions = null) {
 		return { pageCount: doc.numPages };
 	};
 
-	shim.createAccessiblePdf = async (originalPdfPath: string, ocrDetails: string, outputPath: string, tempDir: string): Promise<void> => {
-		const workDir = `${tempDir}/accessible_pdf_${Date.now()}`;
-		await shim.fsDriver().mkdir(workDir);
-
-		try {
-			// Convert PDF pages to images with dimensions
-			const pageImages = await shim.pdfToImagesWithDimensions(originalPdfPath, workDir);
-
-			// Read all images into buffers with their dimensions
-			const pageImagesWithBuffers: { buffer: Buffer; width: number; height: number }[] = [];
-			for (const pageImage of pageImages) {
-				const buffer = await fs.readFile(pageImage.path);
-				pageImagesWithBuffers.push({
-					buffer,
-					width: pageImage.width,
-					height: pageImage.height,
-				});
-			}
-
-			// Create the accessible PDF
-			const pdfBytes = await createAccessiblePdf(pageImagesWithBuffers, ocrDetails);
-
-			// Write the output file
-			await writeFile(outputPath, pdfBytes);
-		} finally {
-			// Clean up work directory
-			await shim.fsDriver().remove(workDir);
-		}
-	};
 }
 
 export { shimInit, setupProxySettings };

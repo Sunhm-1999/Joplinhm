@@ -124,10 +124,6 @@ const defaultMigrations: DefaultMigration[] = [
 		name: 'themeAutoDetect',
 		previousDefault: false,
 	},
-	{
-		name: 'ocr.enabled',
-		previousDefault: false,
-	},
 ];
 
 // Global migrations migrate a setting from a global (all-profile) setting to a

@@ -3,7 +3,7 @@ import SearchEngine from '@joplin/lib/services/search/SearchEngine';
 import { themeStyle } from '@joplin/lib/theme';
 import { Theme } from '@joplin/lib/themes/type';
 import { useEffect, useMemo } from 'react';
-import { Editor, EditorEvent } from 'tinymce';
+import { Editor, EditorEvent } from 'hugerte';
 
 declare global {
 	interface Window {

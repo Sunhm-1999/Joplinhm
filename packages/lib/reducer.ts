@@ -65,11 +65,6 @@ interface StateLastSelectedNotesIds {
 	Search: Record<string, string[]>;
 }
 
-interface StateClipperServer {
-	startState: string;
-	port: number;
-}
-
 export interface StateDecryptionWorker {
 	state: string;
 	itemIndex: number;
@@ -170,7 +165,6 @@ export interface State extends WindowState {
 	historyCanGoBack: boolean;
 	syncStarted: boolean;
 	syncPending: boolean;
-	showQuitSyncDialog: boolean;
 	syncReport: ProgressReport;
 	searchResults: ProcessResultsRow[];
 	settings: Partial<SettingsRecord>;
@@ -184,7 +178,6 @@ export interface State extends WindowState {
 	customViewerCss: string;
 	customChromeCssPaths: string[];
 	collapsedFolderIds: string[];
-	clipperServer: StateClipperServer;
 	decryptionWorker: StateDecryptionWorker;
 	resourceFetcher: StateResourceFetcher;
 	pluginsLegacy: Record<string, unknown>;
@@ -193,7 +186,6 @@ export interface State extends WindowState {
 	isInsertingNotes: boolean;
 	hasEncryptedItems: boolean;
 	noteLockSessionUnlocked: boolean;
-	needApiAuth: boolean;
 	profileConfig: ProfileConfig;
 	noteListRendererIds: string[];
 	noteListLastSortTime: number;
@@ -228,7 +220,6 @@ export const defaultState: State = {
 	historyCanGoBack: false,
 	syncStarted: false,
 	syncPending: false,
-	showQuitSyncDialog: false,
 	syncReport: { errors: [] },
 	searchQuery: '',
 	searchResults: [],
@@ -242,10 +233,6 @@ export const defaultState: State = {
 	customViewerCss: '',
 	customChromeCssPaths: [],
 	collapsedFolderIds: [],
-	clipperServer: {
-		startState: 'idle',
-		port: null,
-	},
 	decryptionWorker: {
 		state: 'idle',
 		itemIndex: 0,
@@ -268,7 +255,6 @@ export const defaultState: State = {
 	isInsertingNotes: false,
 	hasEncryptedItems: false,
 	noteLockSessionUnlocked: false,
-	needApiAuth: false,
 	profileConfig: null,
 	noteListRendererIds: getListRendererIds(),
 	noteListLastSortTime: 0,
@@ -1456,14 +1442,6 @@ const reducer = produce((draft: Draft<State> = defaultState, action: any) => {
 			draft.syncPending = action.value;
 			break;
 
-		case 'QUIT_SYNC_DIALOG_OPEN':
-			draft.showQuitSyncDialog = true;
-			break;
-
-		case 'QUIT_SYNC_DIALOG_CLOSE':
-			draft.showQuitSyncDialog = false;
-			break;
-
 		case 'SYNC_REPORT_UPDATE':
 			draft.syncReport = action.report;
 			break;
@@ -1549,15 +1527,6 @@ const reducer = produce((draft: Draft<State> = defaultState, action: any) => {
 			}
 			break;
 
-		case 'CLIPPER_SERVER_SET':
-			{
-				const clipperServer = { ...draft.clipperServer };
-				if ('startState' in action) clipperServer.startState = action.startState;
-				if ('port' in action) clipperServer.port = action.port;
-				draft.clipperServer = clipperServer;
-			}
-			break;
-
 		case 'DECRYPTION_WORKER_SET':
 			{
 				const decryptionWorker = { ...draft.decryptionWorker };
@@ -1605,10 +1574,6 @@ const reducer = produce((draft: Draft<State> = defaultState, action: any) => {
 				newPluginsLegacy[action.pluginName] = newPlugin;
 				draft.pluginsLegacy = newPluginsLegacy;
 			}
-			break;
-
-		case 'API_NEED_AUTH_SET':
-			draft.needApiAuth = action.value;
 			break;
 
 		case 'PROFILE_CONFIG_SET':

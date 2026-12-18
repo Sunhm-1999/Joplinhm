@@ -94,7 +94,8 @@ const useOnSidebarKeyDownHandler = (props: Props) => {
 			const isFolderWithParent = selectedItem.kind === ListItemType.Folder && selectedItem.folder.parent_id;
 			// For now, only allow this shortcut for folders with parents -- jumping to the tags or
 			// folders headers could be confusing.
-			if (isFolderWithParent) {
+			const isNoteWithParent = selectedItem.kind === ListItemType.Note && selectedItem.note.parent_id;
+			if (isFolderWithParent || isNoteWithParent) {
 				indexChange = getParentOffset(selectedIndex, listItems) ?? 0;
 			}
 		} else if (selectedItem?.hasChildren && event.code === 'ArrowRight') { // Jump to first child
@@ -118,7 +119,7 @@ const useOnSidebarKeyDownHandler = (props: Props) => {
 			updateSelectedIndex(selectedIndex, { extend: false });
 		} else if (event.code === 'Enter' && !event.shiftKey) {
 			event.preventDefault();
-			void CommandService.instance().execute('focusElement', 'noteList');
+			void CommandService.instance().execute('focusElement', selectedItem?.kind === ListItemType.Note ? 'noteBody' : 'noteList');
 		} else if (selectedIndex && selectedIndex >= 0 && event.key.length === 1 && !ctrlAltOrMeta) {
 			const nextMatch = findNextTypeAheadMatch(selectedIndex, event.key, listItems);
 			if (nextMatch !== -1) {

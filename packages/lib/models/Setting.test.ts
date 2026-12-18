@@ -7,6 +7,7 @@ import { createNewProfile, saveProfileConfig } from '../services/profileConfig';
 import initProfile from '../services/profileConfig/initProfile';
 import { defaultPluginSetting } from '../services/plugins/PluginService';
 import { SyncInfo } from '../services/synchronizer/syncInfoUtils';
+import getTrashFolderId from '../services/trash/getTrashFolderId';
 
 async function loadSettingsFromFile(): Promise<Record<string, unknown>> {
 	return JSON.parse(await readFile(Setting.settingFilePath, 'utf8'));
@@ -582,5 +583,9 @@ describe('models/Setting', () => {
 			'encryption.allowUnencryptedUploads': allowed,
 		};
 		expect(Setting.settingMetadata('encryption.allowUnencryptedUploads').show(settings)).toBe(expected);
+	});
+
+	test('should collapse the trash folder by default', () => {
+		expect(Setting.settingMetadata('collapsedFolderIds').value).toEqual([getTrashFolderId()]);
 	});
 });

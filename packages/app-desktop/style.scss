@@ -9,14 +9,9 @@
 @use 'gui/NoteEditor/NoteLockPanel/style.scss' as note-lock-panel;
 @use 'gui/PasswordInput/style.scss' as password-input;
 @use 'gui/lib/SearchInput/style.scss' as search-input;
-@use 'gui/JoplinCloudConfigScreen.scss' as joplin-cloud-config-screen;
 @use 'gui/Dropdown/style.scss' as dropdown-control;
-@use 'gui/ShareFolderDialog/style.scss' as share-folder-dialog;
 @use 'gui/NoteList/style.scss' as note-list;
-@use 'gui/SsoLoginScreen/SsoLoginScreen.scss' as sso-login-screen;
-@use 'gui/JoplinCloudLoginScreen.scss' as joplin-cloud-login-screen;
 @use 'gui/NoteListHeader/style.scss' as note-list-header;
-@use 'gui/UpdateNotification/style.scss' as update-notification;
 @use 'gui/Sidebar/style.scss' as sidebar-styles;
 @use 'gui/NoteEditor/style.scss' as note-editor-styles;
 @use 'gui/ChatPanel/style.scss' as chat-panel-styles;
@@ -25,6 +20,7 @@
 @use 'gui/LocalVaultSettings/style.scss' as local-vault-settings;
 @use 'services/plugins/styles/index.scss' as plugins-styles;
 @use 'gui/styles/index.scss' as gui-styles;
+@use 'gui/styles/joplins.scss' as joplins;
 @use 'main.scss' as main;
 
 // These dynamic imports will be compiled to CSS imports in the output file.
@@ -37,4 +33,6 @@
 @import url('vendor/lib/smalltalk/css/smalltalk.css');
 @import url('vendor/lib/roboto-fontface/css/roboto/roboto-fontface.css');
 @import url('vendor/lib/codemirror/lib/codemirror.css');
-@import url('vendor/lib/@xyflow/react/dist/style.css');
+@import url('vendor/lib/@plait-board/react-board/index.css');
+@import url('vendor/lib/@plait-board/react-text/index.css');
+@import url('vendor/lib/@drawnix/drawnix/index.css');

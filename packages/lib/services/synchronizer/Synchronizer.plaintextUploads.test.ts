@@ -17,10 +17,7 @@ import { ShareType, StateShare } from '../share/reducer';
 import { reg } from '../../registry';
 import SyncTargetRegistry from '../../SyncTargetRegistry';
 import { newlyPublishedConfirmations } from './utils/plaintextUploadHeldBackItems';
-import { BaseItemEntity, ResourceOcrStatus } from '../database/types';
-import OcrService from '../ocr/OcrService';
-import OcrDriverBase from '../ocr/OcrDriverBase';
-import { RecognizeResult } from '../ocr/utils/types';
+import { BaseItemEntity } from '../database/types';
 import restoreItems from '../trash/restoreItems';
 
 const setupShareService = (shares: Partial<StateShare>[] = []) => {
@@ -425,32 +422,6 @@ describe('Synchronizer.plaintextUploads', () => {
 		expect(await remoteContainsText('body 1')).toBe(true);
 		expect(await remoteContainsText('edited after the failed sync')).toBe(false);
 		expect(await heldBackItemIds()).toEqual([notes[1].id]);
-	});
-
-	// Results for an attachment that would be uploaded unencrypted stay on this device, so that they don't need confirming
-	test.each([
-		{ isShared: 1, expectedTimestampChange: false },
-		{ isShared: 0, expectedTimestampChange: true },
-	])('should not hold back an approved attachment again after OCR (%j)', async ({ isShared, expectedTimestampChange }) => {
-		const resource = await Resource.save({ ...(await shim.createResourceFromPath(`${supportDir}/photo.jpg`)), is_shared: isShared, ocr_status: ResourceOcrStatus.Todo });
-		await synchronizerStart();
-		await confirmUpload();
-		expect(await heldBackItemIds()).toEqual([]);
-		const updatedTimeBeforeOcr = (await Resource.load(resource.id)).updated_time;
-
-		class FakeOcrDriver extends OcrDriverBase {
-			public override async recognize(): Promise<RecognizeResult> {
-				return { ocr_status: ResourceOcrStatus.Done, ocr_text: 'text in the image', ocr_details: '', ocr_error: '' };
-			}
-		}
-		await msleep(2);
-		await new OcrService([new FakeOcrDriver()]).processResources();
-		await synchronizerStart();
-
-		const afterOcr = await Resource.load(resource.id);
-		expect(afterOcr.ocr_text).toBe('text in the image');
-		expect(afterOcr.updated_time !== updatedTimeBeforeOcr).toBe(expectedTimestampChange);
-		expect(await heldBackItemIds()).toEqual([]);
 	});
 
 	test.each([

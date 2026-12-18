@@ -46,7 +46,6 @@ export interface AppStateRoute {
 }
 
 export enum AppStateDialogName {
-	SyncWizard = 'syncWizard',
 	MasterPassword = 'masterPassword',
 }
 
@@ -71,13 +70,13 @@ export interface AppWindowState extends WindowState {
 	devToolsVisible: boolean;
 	watchedResources: Record<string, unknown>;
 	// Note IDs for which the user has chosen to view the underlying Markdown
-	// instead of the Whiteboard editor. Per-window, in-memory only.
-	whiteboardForceMarkdown: Record<string, boolean>;
-	// Whether the currently-active note in this window contains a whiteboard
+	// instead of the Drawnix editor. Per-window, in-memory only.
+	drawnixForceMarkdown: Record<string, boolean>;
+	// Whether the currently-active note in this window contains a Drawnix
 	// fence. Set by the NoteEditor when it loads / saves the body, used by
 	// the toolbar to show the editor toggle button. (We can't compute this
 	// from the redux note list because `body` isn't in the preview fields.)
-	activeNoteIsWhiteboard: boolean;
+	activeNoteIsDrawnix: boolean;
 	// In window state so the conversation survives panel hide/show (the
 	// layout container can swap component types and unmount the panel).
 	aiChatMessages: AiChatMessage[];
@@ -125,12 +124,12 @@ export const createAppDefaultWindowState = (): AppWindowState => {
 		...defaultWindowState,
 		visibleDialogs: {},
 		dialogs: [],
-		noteVisiblePanes: ['viewer'],
-		editorCodeView: true,
+		noteVisiblePanes: ['editor'],
+		editorCodeView: false,
 		devToolsVisible: false,
 		watchedResources: {},
-		whiteboardForceMarkdown: {},
-		activeNoteIsWhiteboard: false,
+		drawnixForceMarkdown: {},
+		activeNoteIsDrawnix: false,
 		aiChatMessages: [],
 		aiChatConversationId: null,
 		secondaryWindowLayout: null,
@@ -349,22 +348,22 @@ export default function(state: AppState, action: any) {
 			};
 			break;
 
-		case 'WHITEBOARD_FORCE_MARKDOWN_TOGGLE': {
+		case 'DRAWNIX_FORCE_MARKDOWN_TOGGLE': {
 			const id: unknown = action.noteId;
 			// Guard against dispatchers forgetting to pass a noteId — writing
 			// an `undefined` key into the map would persist a junk entry.
 			if (typeof id !== 'string' || !id) break;
-			const current = !!state.whiteboardForceMarkdown?.[id];
+			const current = !!state.drawnixForceMarkdown?.[id];
 			newState = {
 				...state,
-				whiteboardForceMarkdown: { ...(state.whiteboardForceMarkdown || {}), [id]: !current },
+				drawnixForceMarkdown: { ...(state.drawnixForceMarkdown || {}), [id]: !current },
 			};
 			break;
 		}
 
-		case 'WHITEBOARD_ACTIVE_NOTE_SET':
+		case 'DRAWNIX_ACTIVE_NOTE_SET':
 			newState = withWindowStateUpdated(
-				state, action.windowId, 'activeNoteIsWhiteboard', () => !!action.value,
+				state, action.windowId, 'activeNoteIsDrawnix', () => !!action.value,
 			);
 			break;
 

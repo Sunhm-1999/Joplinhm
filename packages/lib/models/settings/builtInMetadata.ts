@@ -14,6 +14,7 @@ import { EmptyObject } from '@joplin/utils/types';
 const ObjectUtils = require('../../ObjectUtils');
 import { toTitleCase } from '../../string-utils';
 import isJoplinServerVariant from '../utils/isJoplinServerVariant';
+import getTrashFolderId from '../../services/trash/getTrashFolderId';
 
 const customCssFilePath = (Setting: typeof SettingType, filename: string): string => {
 	return `${Setting.value('rootProfileDir')}/${filename}`;
@@ -30,7 +31,7 @@ const show3rdPartySyncSettings = (Setting: typeof SettingType) => {
 };
 
 const showAiTools = (settings: Record<string, unknown>) => {
-	return !!settings['mcp.enabled'] || !!settings['ai.enabled'];
+	return !!settings['ai.enabled'];
 };
 
 const addBetaMarker = (text: string) => _('%s (Beta)', text);
@@ -172,16 +173,6 @@ const builtInMetadata = (Setting: typeof SettingType) => {
 			appTypes: [AppType.Desktop, AppType.Mobile],
 			storage: SettingStorage.File,
 			isGlobal: true,
-		},
-
-		'sync.openSyncWizard': {
-			value: null as boolean,
-			type: SettingItemType.Button,
-			public: true,
-			appTypes: [AppType.Desktop],
-			label: () => _('Open Sync Wizard...'),
-			hideLabel: true,
-			section: 'sync',
 		},
 
 		'sync.wizard.autoShowOnStartup': {
@@ -635,83 +626,6 @@ const builtInMetadata = (Setting: typeof SettingType) => {
 			isGlobal: true,
 		},
 
-		'ocr.enabled': {
-			value: true,
-			type: SettingItemType.Bool,
-			public: true,
-			appTypes: [AppType.Desktop],
-			label: () => _('OCR: Enable optical character recognition'),
-			description: () => _('When enabled, the application will scan your attachments and extract the text from it. This will allow you to search for text in these attachments.'),
-			storage: SettingStorage.File,
-			isGlobal: true,
-		},
-
-		'ocr.pdfMode': {
-			value: 'normal',
-			type: SettingItemType.String,
-			isEnum: true,
-			public: true,
-			appTypes: [AppType.Desktop],
-			label: () => _('OCR: PDF processing mode'),
-			description: () => _('Accessible mode saves additional information, enabling creation of accessible PDFs. It increases database size by approximately 10-20 KB per page.'),
-			options: () => ({
-				normal: _('Normal'),
-				accessible: _('Accessible'),
-			}),
-			storage: SettingStorage.File,
-			isGlobal: true,
-		},
-
-		'ocr.handwrittenTextDriverEnabled': {
-			value: false,
-			type: SettingItemType.Bool,
-			public: true,
-			appTypes: [AppType.Desktop],
-			label: () => _('Enable handwritten transcription'),
-			description: () => 'Allows selecting specific attachments for higher-quality on-server OCR. When enabled, the right-click menu for an attachment includes an option to send an attachment to Joplin Cloud/Server for off-device processing.\n\nExperimental! It may not work at all. Requires Joplin Server or Cloud.',
-			storage: SettingStorage.File,
-			isGlobal: true,
-			advanced: true,
-		},
-
-		'ocr.languageDataPath': {
-			value: '',
-			type: SettingItemType.String,
-			advanced: true,
-			public: true,
-			appTypes: [AppType.Desktop],
-			label: () => _('OCR: Language data URL or path'),
-			storage: SettingStorage.File,
-			isGlobal: true,
-		},
-
-		'ocr.clearLanguageDataCache': {
-			value: false,
-			type: SettingItemType.Bool,
-			public: false,
-			appTypes: [AppType.Desktop],
-			storage: SettingStorage.Database,
-		},
-
-		'ocr.clearLanguageDataCacheButton': {
-			value: null as null,
-			type: SettingItemType.Button,
-			advanced: true,
-			public: true,
-			appTypes: [AppType.Desktop],
-			label: () => _('OCR: Clear cache and re-download language data files'),
-		},
-
-		'ocr.searchInExtractedContent': {
-			value: true,
-			type: SettingItemType.Bool,
-			advanced: true,
-			public: true,
-			appTypes: [AppType.Desktop],
-			storage: SettingStorage.Database,
-			label: () => _('OCR: Search in extracted content'),
-		},
-
 		'ai.enabled': {
 			value: false,
 			type: SettingItemType.Bool,
@@ -720,17 +634,6 @@ const builtInMetadata = (Setting: typeof SettingType) => {
 			appTypes: [AppType.Desktop],
 			label: () => addBetaMarker(_('Enable AI features')),
 			description: () => _('When enabled, plugins and built-in features can use AI models to generate or analyse text.'),
-			storage: SettingStorage.File,
-		},
-
-		'mcp.enabled': {
-			value: false,
-			type: SettingItemType.Bool,
-			public: true,
-			section: 'ai',
-			appTypes: [AppType.Desktop],
-			label: () => addBetaMarker(_('Enable MCP server')),
-			description: () => _('Exposes Joplin notes to external AI applications (Claude Desktop, Cursor, etc.) via the Model Context Protocol. Requires the Web Clipper service to be running. Connected AI tools can read your note content; any text they retrieve may be sent to the external LLM provider those tools use.'),
 			storage: SettingStorage.File,
 		},
 
@@ -1637,7 +1540,8 @@ const builtInMetadata = (Setting: typeof SettingType) => {
 			},
 		},
 
-		collapsedFolderIds: { value: [] as string[], type: SettingItemType.Array, public: false },
+		collapsedFolderIds: { value: [getTrashFolderId()] as string[], type: SettingItemType.Array, public: false },
+		sidebarCollapseDefaultsApplied: { value: false, type: SettingItemType.Bool, public: false },
 
 		'keychain.supported': { value: -1, type: SettingItemType.Int, public: false },
 		'keychain.lastAvailableDrivers': { value: [] as string[], type: SettingItemType.Array, public: false },
@@ -1900,22 +1804,6 @@ const builtInMetadata = (Setting: typeof SettingType) => {
 		},
 
 
-		autoUpdateEnabled: { value: true, type: SettingItemType.Bool, storage: SettingStorage.File, isGlobal: true, section: 'application', public: platform !== 'linux', appTypes: [AppType.Desktop], label: () => _('Automatically check for updates') },
-		'autoUpdate.includePreReleases': { value: false, type: SettingItemType.Bool, section: 'application', storage: SettingStorage.File, isGlobal: true, public: true, appTypes: [AppType.Desktop], label: () => _('Get pre-releases when checking for updates'), description: () => _('See the pre-release page for more details: %s', 'https://joplinapp.org/help/about/prereleases') },
-
-		'autoUploadCrashDumps': {
-			value: false,
-			section: 'application',
-			type: SettingItemType.Bool,
-			public: true,
-			appTypes: [AppType.Desktop],
-			label: () => 'Automatically upload crash reports',
-			description: () => 'If you experience a crash, please enable this option to automatically send crash reports. You will need to restart the application for this change to take effect.',
-			isGlobal: true,
-			storage: SettingStorage.File,
-		},
-
-		'clipperServer.autoStart': { value: false, type: SettingItemType.Bool, storage: SettingStorage.File, isGlobal: true, public: false },
 		'sync.interval': {
 			value: 300,
 			type: SettingItemType.Int,
@@ -2189,23 +2077,6 @@ const builtInMetadata = (Setting: typeof SettingType) => {
 			storage: SettingStorage.File,
 		},
 
-		'api.token': {
-			value: null as string|null,
-			type: SettingItemType.String,
-			public: false,
-			storage: SettingStorage.File,
-			isGlobal: true,
-		},
-		'api.port': {
-			value: null as number|null,
-			type: SettingItemType.Int,
-			storage: SettingStorage.File,
-			isGlobal: true,
-			public: true,
-			appTypes: [AppType.Cli],
-			description: () => _('Specify the port that should be used by the API server. If not set, a default will be used.'),
-		},
-
 		'resourceService.lastProcessedChangeId': { value: 0, type: SettingItemType.Int, public: false },
 		'searchEngine.lastProcessedChangeId': { value: 0, type: SettingItemType.Int, public: false },
 		'revisionService.lastProcessedChangeId': { value: 0, type: SettingItemType.Int, public: false },
@@ -2396,19 +2267,6 @@ const builtInMetadata = (Setting: typeof SettingType) => {
 			label: () => _('Auto lock when switching note'),
 			show: (settings) => !!settings['featureFlag.noteLock'],
 			storage: SettingStorage.File,
-		},
-
-		'featureFlag.autoUpdaterServiceEnabled': {
-			value: false,
-			type: SettingItemType.Bool,
-			public: true,
-			storage: SettingStorage.File,
-			appTypes: [AppType.Desktop],
-			label: () => 'Enable auto-updates',
-			description: () => 'Enable this feature to receive notifications about updates and install them instead of manually downloading them. Restart app to start receiving auto-updates.',
-			show: () => shim.isWindows(),
-			section: 'application',
-			isGlobal: true,
 		},
 
 		'featureFlag.linuxKeychain': {

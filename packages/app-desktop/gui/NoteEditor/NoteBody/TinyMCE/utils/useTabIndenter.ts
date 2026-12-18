@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import type { Editor, EditorEvent } from 'tinymce';
+import type { Editor, EditorEvent } from 'hugerte';
 
 const useTabIndenter = (editor: Editor, enabled: boolean) => {
 	useEffect(() => {

@@ -11,7 +11,7 @@ import type { Event as ElectronEvent, MenuItemConstructorOptions } from 'electro
 import Resource from '@joplin/lib/models/Resource';
 import { TinyMceEditorEvents } from './types';
 import { HtmlToMarkdownHandler, MarkupToHtmlHandler } from '../../../utils/types';
-import { Editor } from 'tinymce';
+import { Editor } from 'hugerte';
 import { EditDialogControl } from './useEditDialog';
 import { Dispatch } from 'redux';
 import { _ } from '@joplin/lib/locale';

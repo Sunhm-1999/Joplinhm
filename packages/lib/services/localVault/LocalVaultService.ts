@@ -594,6 +594,16 @@ export default class LocalVaultService {
 		return this.ensureRootFolder_();
 	}
 
+	public getNoteFilePath(noteId: string): string|null {
+		const entry = this.index_.notes[noteId];
+		return entry ? this.absPath_(entry.path) : null;
+	}
+
+	public getFolderPath(folderId: string): string|null {
+		const entry = this.index_.folders[folderId];
+		return entry ? this.absPath_(entry.path) : null;
+	}
+
 	public async prepareNotesRoot(): Promise<string> {
 		const rootFolderId = await this.ensureRootFolder_();
 		if (!rootFolderId) return '';

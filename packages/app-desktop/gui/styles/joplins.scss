@@ -1,0 +1,46 @@
+// Title face also lives in packages/lib/theme.ts; keep both in sync.
+:root {
+	--joplins-radius-sm: 8px;
+	--joplins-radius-md: 12px;
+	--joplins-radius-lg: 16px;
+	--joplins-radius-pill: 999px;
+
+	--joplins-space-1: 4px;
+	--joplins-space-2: 8px;
+	--joplins-space-3: 12px;
+	--joplins-space-4: 16px;
+	--joplins-space-5: 20px;
+	--joplins-space-6: 24px;
+	--joplins-space-7: 32px;
+	--joplins-space-8: 40px;
+
+	--joplins-type-title: calc(var(--joplin-font-size) * 1.8461538);
+	--joplins-type-section: calc(var(--joplin-font-size) * 1.2307692);
+	--joplins-type-body: var(--joplin-font-size);
+	--joplins-type-meta: calc(var(--joplin-font-size) * 0.9230769);
+	--joplins-font-title: 'Avenir Next', 'Avenir', 'Segoe UI Variable Display', 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif;
+	--joplins-title-weight: 700;
+	--joplins-section-weight: 600;
+	--joplins-title-letter-spacing: -0.02em;
+
+	--joplins-line-tight: 1.25;
+	--joplins-line-normal: 1.5;
+	--joplins-line-relaxed: 1.65;
+
+	--joplins-icon-nav: 20px;
+	--joplins-icon-section: 17px;
+	--joplins-icon-tree: 17px;
+	--joplins-icon-control: 16px;
+	--joplins-icon-action: 20px;
+	--joplins-icon-meta: 15px;
+
+	--joplins-control-height: 30px;
+	--joplins-transition: 150ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.joplins-icon {
+	display: block;
+	flex: 0 0 auto;
+	width: 1em;
+	height: 1em;
+}

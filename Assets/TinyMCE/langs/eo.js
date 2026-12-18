@@ -1,4 +1,4 @@
-tinymce.addI18n('eo',{
+hugerte.addI18n('eo',{
 "Cut": "Eltran\u0109i",
 "Heading 5": "Titolo 5",
 "Header 2": "\u0108apo 2",

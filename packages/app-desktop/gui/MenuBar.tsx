@@ -18,7 +18,6 @@ import { isContextMenuItemLocation, MenuItem, MenuItemLocation } from '@joplin/l
 import menuCommandNames from './menuCommandNames';
 import stateToWhenClauseContext from '../services/commands/stateToWhenClauseContext';
 import bridge from '../services/bridge';
-import checkForUpdates from '../checkForUpdates';
 import { connect } from 'react-redux';
 import { reg } from '@joplin/lib/registry';
 import { ProfileConfig } from '@joplin/lib/services/profileConfig/types';
@@ -26,7 +25,6 @@ import PluginService, { PluginSettings } from '@joplin/lib/services/plugins/Plug
 import { getListRendererById, getListRendererIds } from '@joplin/lib/services/noteList/renderers';
 import useAsyncEffect from '@joplin/lib/hooks/useAsyncEffect';
 import { EventName } from '@joplin/lib/eventManager';
-import { ipcRenderer } from 'electron';
 import NavService from '@joplin/lib/services/NavService';
 import Logger from '@joplin/utils/Logger';
 import { ImportCommandOptions } from './WindowCommandsAndDialogs/commands/importFrom';
@@ -158,7 +156,6 @@ interface Props {
 	menuItemProps: any;
 	mainScreenVisible: boolean;
 	selectedFolderId: string;
-	layoutButtonSequence: number;
 	['notes.sortOrder.field']: string;
 	['folders.sortOrder.field']: string;
 	['notes.sortOrder.reverse']: boolean;
@@ -235,11 +232,6 @@ function useMenuStates(menu: any, props: Props) {
 				menuItemSetEnabled(commandName, enabled);
 			}
 
-			const layoutButtonSequenceOptions = Setting.enumOptions('layoutButtonSequence');
-			for (const value in layoutButtonSequenceOptions) {
-				menuItemSetChecked(`layoutButtonSequence_${value}`, props.layoutButtonSequence === Number(value));
-			}
-
 			const listRendererIds = getListRendererIds();
 			for (const id of listRendererIds) {
 				menuItemSetChecked(`noteListRenderer_${id}`, props.noteListRendererId === id);
@@ -276,7 +268,6 @@ function useMenuStates(menu: any, props: Props) {
 		// eslint-disable-next-line @seiyab/react-hooks/exhaustive-deps -- Old code before rule was applied
 	}, [
 		props.menuItemProps,
-		props.layoutButtonSequence,
 		// eslint-disable-next-line @seiyab/react-hooks/exhaustive-deps -- Old code before rule was applied
 		props['notes.sortOrder.field'],
 		// eslint-disable-next-line @seiyab/react-hooks/exhaustive-deps -- Old code before rule was applied
@@ -481,13 +472,6 @@ function useMenu(props: Props) {
 				visible: false,
 			};
 
-			const syncStatusItem = {
-				label: _('Synchronisation Status'),
-				click: () => {
-					navigateTo('Status');
-				},
-			};
-
 			const separator = () => {
 				return {
 					type: 'separator',
@@ -530,8 +514,7 @@ function useMenu(props: Props) {
 
 			// the following menu items will be available for all OS under Tools
 			const toolsItemsAll = [
-				menuItemDic.newWhiteboard,
-				menuItemDic.addNoteToWhiteboard,
+				menuItemDic.newDrawnix,
 				separator(),
 				{
 					label: _('Note attachments...'),
@@ -546,15 +529,6 @@ function useMenu(props: Props) {
 				toolsItems = toolsItems.concat(toolsItemsWindowsLinux);
 			}
 			toolsItems = toolsItems.concat(toolsItemsAll);
-
-			function _checkForUpdates() {
-				if (Setting.value('featureFlag.autoUpdaterServiceEnabled')) {
-					ipcRenderer.send('check-for-updates');
-				} else {
-					void checkForUpdates(false, bridge().mainWindow(), { includePreReleases: Setting.value('autoUpdate.includePreReleases') });
-				}
-
-			}
 
 			function _showAbout() {
 				const v = versionInfo(packageInfo, PluginService.instance().enabledPlugins(props.pluginSettings));
@@ -593,14 +567,10 @@ function useMenu(props: Props) {
 					click: () => {
 						navigateTo('Config');
 					},
-				}, {
-					label: _('Check for updates...'),
-					visible: !!shim.isMac(),
-					click: () => _checkForUpdates(),
-				}, {
-					type: 'separator',
-					visible: !!shim.isMac(),
-				},
+					}, {
+						type: 'separator',
+						visible: !!shim.isMac(),
+					},
 				shim.isMac() ? noItem : newNoteItem,
 				shim.isMac() ? noItem : newTodoItem,
 				shim.isMac() ? noItem : newFolderItem,
@@ -625,8 +595,6 @@ function useMenu(props: Props) {
 				}, {
 					type: 'separator',
 				},
-
-				menuItemDic.synchronize,
 
 				shim.isMac() ? noItem : printItem, {
 					type: 'separator',
@@ -704,20 +672,6 @@ function useMenu(props: Props) {
 				],
 			};
 
-			const layoutButtonSequenceOptions = Setting.enumOptions('layoutButtonSequence');
-			const layoutButtonSequenceMenuItems = [];
-
-			for (const value in layoutButtonSequenceOptions) {
-				layoutButtonSequenceMenuItems.push({
-					id: `layoutButtonSequence_${value}`,
-					label: layoutButtonSequenceOptions[value],
-					type: 'checkbox',
-					click: () => {
-						Setting.setValue('layoutButtonSequence', Number(value));
-					},
-				});
-			}
-
 			// eslint-disable-next-line @typescript-eslint/no-explicit-any -- Electron MenuItemConstructorOptions has heterogeneous shapes (submenu/role/type/click vary by item kind); the menu structure is built dynamically
 			const rootMenus: any = {
 				edit: {
@@ -765,13 +719,7 @@ function useMenu(props: Props) {
 						shim.isMac() ? noItem : menuItemDic.toggleMenuBar,
 						menuItemDic.toggleNoteList,
 						{ ...menuItemDic.toggleAiChat, visible: props.showAiChatMenuItem },
-						menuItemDic.toggleVisiblePanes,
 						menuItemDic.toggleEditorPlugin,
-						menuItemDic.toggleEditors,
-						{
-							label: _('Layout button sequence'),
-							submenu: layoutButtonSequenceMenuItems,
-						},
 						{
 							label: _('Note list style'),
 							submenu: noteListMenuItems,
@@ -863,12 +811,6 @@ function useMenu(props: Props) {
 						},
 					],
 				},
-				folder: {
-					label: _('Note&book'),
-					submenu: [
-						menuItemDic.showShareFolderDialog,
-					],
-				},
 				note: {
 					label: _('&Note'),
 					submenu: [
@@ -877,7 +819,6 @@ function useMenu(props: Props) {
 						separator(),
 						menuItemDic.linkToNote,
 						menuItemDic.setTags,
-						menuItemDic.showShareNoteDialog,
 						menuItemDic.convertNoteToMarkdown,
 						...(isNoteLockEnabled() ? [
 							separator(),
@@ -930,13 +871,7 @@ function useMenu(props: Props) {
 					}, {
 						label: _('Make a donation'),
 						click() { void bridge().openExternal('https://joplinapp.org/donate/'); },
-					}, {
-						label: _('Check for updates...'),
-						visible: !shim.isMac(),
-						click: () => _checkForUpdates(),
 					},
-					separator(),
-					syncStatusItem,
 					separator(),
 					menuItemDic.exportDeletionLog,
 					{
@@ -1141,7 +1076,6 @@ const mapStateToProps = (state: AppState): Partial<Props> => {
 		mainScreenVisible: state.route.routeName === 'Main' || secondaryWindowFocused,
 
 		selectedFolderId: state.selectedFolderId,
-		layoutButtonSequence: state.settings.layoutButtonSequence,
 		['notes.sortOrder.field']: state.settings['notes.sortOrder.field'],
 		['folders.sortOrder.field']: state.settings['folders.sortOrder.field'],
 		['notes.sortOrder.reverse']: state.settings['notes.sortOrder.reverse'],

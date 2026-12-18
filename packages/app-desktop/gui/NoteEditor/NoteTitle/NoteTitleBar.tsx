@@ -27,12 +27,10 @@ function styles_(props: Props) {
 				paddingTop: 5,
 				minHeight: 38,
 				boxSizing: 'border-box',
-				fontWeight: 600,
 				paddingBottom: 5,
 				paddingLeft: 0,
 				paddingRight: 8,
 				color: theme.textStyle.color,
-				fontSize: Math.round(theme.textStyle.fontSize * 1.5),
 				backgroundColor: theme.backgroundColor,
 				border: 'none',
 				width: '100%',
@@ -100,7 +98,7 @@ export default function NoteTitleBar(props: Props) {
 	const { onTitleFocus, onTitleBlur } = useReselectHandlers();
 
 	function renderTitleBarDate() {
-		return <span className="updated-time-label" style={styles.titleDate} title={_('Last modified')}>{time.formatMsToLocal(props.noteUserUpdatedTime)}</span>;
+		return <span className="updated-time-label" style={styles.titleDate} title={_('Last modified')}>{time.formatMsToLocal(props.noteUserUpdatedTime, 'YYYY-MM-DD HH:mm')}</span>;
 	}
 
 	const windowId = useContext(WindowIdContext);

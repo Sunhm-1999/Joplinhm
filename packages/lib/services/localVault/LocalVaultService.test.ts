@@ -11,6 +11,7 @@ import { parse } from '../../utils/frontMatter';
 import { join } from 'path';
 import { homedir } from 'os';
 import { _ } from '../../locale';
+import { toForwardSlashes } from '../../path-utils';
 
 describe('LocalVaultService', () => {
 	let vaultPath: string;
@@ -78,6 +79,29 @@ describe('LocalVaultService', () => {
 		const resourceNoteContent = await shim.fsDriver().readFile(`${vaultPath}/Notebook/With image.md`, 'utf8');
 		expect(resourceNoteContent).toContain(`_resources/${resourceId}.jpg`);
 		expect(resourceNoteContent).not.toContain(`:/${resourceId}`);
+	});
+
+	it('should return the path of a note file', async () => {
+		const folder = await Folder.save({ title: 'Notebook' });
+		const note = await Note.save({ title: 'My note', body: 'Body', parent_id: folder.id });
+
+		service = new LocalVaultService();
+		await service.initialize({ watch: false });
+
+		const expectedPath = toForwardSlashes(shim.fsDriver().resolve(`${vaultPath}/Notebook/My note.md`));
+		expect(service.getNoteFilePath(note.id)).toBe(expectedPath);
+		expect(service.getNoteFilePath('missing')).toBe(null);
+	});
+
+	it('should return the path of a folder', async () => {
+		const folder = await Folder.save({ title: 'Notebook' });
+
+		service = new LocalVaultService();
+		await service.initialize({ watch: false });
+
+		const expectedPath = toForwardSlashes(shim.fsDriver().resolve(`${vaultPath}/Notebook`));
+		expect(service.getFolderPath(folder.id)).toBe(expectedPath);
+		expect(service.getFolderPath('missing')).toBe(null);
 	});
 
 	it('should use relative note links in files and resolve them on import', async () => {

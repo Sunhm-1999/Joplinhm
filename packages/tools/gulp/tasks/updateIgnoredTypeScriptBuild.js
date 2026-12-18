@@ -34,6 +34,7 @@ module.exports = {
 				'packages/default-plugins/plugin-sources/**',
 				'packages/generator-joplin/generators/app/templates/script/publish/**',
 				'packages/fork-sax/**',
+				'packages/lib/testing/fixtures/**',
 				'packages/lib/plugin_types/**',
 				'packages/server/**',
 				'packages/utils/**',

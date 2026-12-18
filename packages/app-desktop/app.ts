@@ -9,9 +9,8 @@ import type ShimType from '@joplin/lib/shim';
 const shim: typeof ShimType = require('@joplin/lib/shim').default;
 import AlarmService from '@joplin/lib/services/AlarmService';
 import AlarmServiceDriverNode from '@joplin/lib/services/AlarmServiceDriverNode';
-import Logger, { TargetType } from '@joplin/utils/Logger';
+import { TargetType } from '@joplin/utils/Logger';
 import Setting from '@joplin/lib/models/Setting';
-import actionApi from '@joplin/lib/services/rest/actionApi.desktop';
 import BaseApplication, { StartOptions } from '@joplin/lib/BaseApplication';
 import DebugService from '@joplin/lib/debug/DebugService';
 import { _, setLocale } from '@joplin/lib/locale';
@@ -25,7 +24,6 @@ import Tag from '@joplin/lib/models/Tag';
 import { reg } from '@joplin/lib/registry';
 const packageInfo: PackageInfo = require('./packageInfo.js');
 import DecryptionWorker from '@joplin/lib/services/DecryptionWorker';
-import ClipperServer from '@joplin/lib/ClipperServer';
 import { ipcRenderer } from 'electron';
 const Menu = bridge().Menu;
 import PluginManager from '@joplin/lib/services/PluginManager';
@@ -42,26 +40,20 @@ const electronContextMenu = require('./services/electron-context-menu');
 // The runtime for these commands can be loaded when the app starts.
 
 import PerFolderSortOrderService from '@joplin/lib/services/sortOrder/PerFolderSortOrderService';
-import ShareService from '@joplin/lib/services/share/ShareService';
-import checkForUpdates from './checkForUpdates';
 import { AppState } from './app.reducer';
 import syncDebugLog from '@joplin/lib/services/synchronizer/syncDebugLog';
-import { completePendingAuthentication } from '@joplin/lib/services/joplinCloudUtils';
 import eventManager, { EventName } from '@joplin/lib/eventManager';
 import LocalVaultService from '@joplin/lib/services/localVault/LocalVaultService';
+import getTrashFolderId from '@joplin/lib/services/trash/getTrashFolderId';
 import path = require('path');
 import { afterDefaultPluginsLoaded, loadAndRunDefaultPlugins } from '@joplin/lib/services/plugins/defaultPlugins/defaultPluginsUtils';
 import userFetcher, { initializeUserFetcher } from '@joplin/lib/utils/userFetcher';
 import { parseNotesParent } from '@joplin/lib/reducer';
-import OcrService from '@joplin/lib/services/ocr/OcrService';
-import OcrDriverTesseract from '@joplin/lib/services/ocr/drivers/OcrDriverTesseract';
-import OcrDriverTranscribe from '@joplin/lib/services/ocr/drivers/OcrDriverTranscribe';
 import SearchEngine from '@joplin/lib/services/search/SearchEngine';
 import { PackageInfo } from '@joplin/lib/versionInfo';
 import { CustomContentProtocolHandler } from './utils/customProtocols/handleCustomProtocols';
 import { refreshFolders } from '@joplin/lib/folders-screen-utils';
 import initializeCommandService from './utils/initializeCommandService';
-import OcrDriverBase from '@joplin/lib/services/ocr/OcrDriverBase';
 import PerformanceLogger from '@joplin/lib/PerformanceLogger';
 import Note from '@joplin/lib/models/Note';
 import Resource from '@joplin/lib/models/Resource';
@@ -83,7 +75,6 @@ class Application extends BaseApplication {
 
 	private checkAllPluginStartedIID_: ReturnType<typeof setInterval> = null;
 	private initPluginServiceDone_ = false;
-	private ocrService_: OcrService;
 	private protocolHandler_: CustomContentProtocolHandler;
 
 	public constructor() {
@@ -141,10 +132,6 @@ class Application extends BaseApplication {
 			this.updateTray();
 		}
 
-		if (action.type === 'SETTING_UPDATE_ONE' && action.key === 'ocr.enabled' || action.type === 'SETTING_UPDATE_ALL') {
-			void this.setupOcrService();
-		}
-
 		if (action.type === 'SETTING_UPDATE_ONE' && action.key === 'windowContentZoomFactor' || action.type === 'SETTING_UPDATE_ALL') {
 			bridge().setZoomFactor(Setting.value('windowContentZoomFactor') / 100);
 		}
@@ -161,10 +148,6 @@ class Application extends BaseApplication {
 			await AlarmService.updateNoteNotification(action.id, action.type === 'NOTE_DELETE');
 		}
 
-		if (action.type === 'SETTING_UPDATE_ONE' && action.key === 'featureFlag.autoUpdaterServiceEnabled' || action.type === 'SETTING_UPDATE_ALL') {
-			if (Setting.value('featureFlag.autoUpdaterServiceEnabled')) this.setupAutoUpdaterService();
-		}
-
 		const result = await super.generalMiddleware(store, next, action);
 		const newState = store.getState();
 
@@ -178,6 +161,12 @@ class Application extends BaseApplication {
 
 		if (action.type === 'FOLDER_AND_NOTE_SELECT') {
 			await Folder.expandTree(newState.folders, action.folderId);
+			// Notes are displayed in the folder tree, so expand the folder containing the selected note.
+			this.dispatch({
+				type: 'FOLDER_SET_COLLAPSED',
+				id: action.folderId,
+				collapsed: false,
+			});
 		}
 
 		if (this.hasGui() && ((action.type === 'SETTING_UPDATE_ONE' && ['themeAutoDetect', 'theme', 'preferredLightTheme', 'preferredDarkTheme'].includes(action.key)) || action.type === 'SETTING_UPDATE_ALL')) {
@@ -341,63 +330,6 @@ class Application extends BaseApplication {
 		}, 500);
 	}
 
-	private async setupOcrService() {
-		if (Setting.value('ocr.clearLanguageDataCache')) {
-			Setting.setValue('ocr.clearLanguageDataCache', false);
-			try {
-				await OcrDriverTesseract.clearLanguageDataCache();
-			} catch (error) {
-				this.logger().warn('OCR: Failed to clear language data cache.', error);
-			}
-		}
-
-		if (Setting.value('ocr.enabled')) {
-
-			if (!this.ocrService_) {
-				// eslint-disable-next-line @typescript-eslint/no-explicit-any -- tesseract.js is loaded via <script> onto window; the published createWorker type is stricter than the runtime accepts
-				const Tesseract = (window as any).Tesseract;
-
-				const drivers: OcrDriverBase[] = [];
-				drivers.push(new OcrDriverTesseract(
-					{ createWorker: Tesseract.createWorker },
-					{
-						workerPath: `${bridge().buildDir()}/tesseract.js/worker.min.js`,
-						corePath: `${bridge().buildDir()}/tesseract.js-core`,
-						languageDataPath: Setting.value('ocr.languageDataPath') || null,
-					},
-				));
-
-				drivers.push(new OcrDriverTranscribe());
-
-				this.ocrService_ = new OcrService(drivers);
-			}
-
-			void this.ocrService_.runInBackground();
-		} else {
-			if (!this.ocrService_) return;
-			void this.ocrService_.stopRunInBackground();
-		}
-
-		const handleResourceChange = () => {
-			void this.ocrService_.maintenance();
-		};
-
-		eventManager.on(EventName.ResourceCreate, handleResourceChange);
-		eventManager.on(EventName.ResourceChange, handleResourceChange);
-	}
-
-	private setupAutoUpdaterService() {
-		this.logger().info('Setting up auto-updater service...');
-
-		if (Setting.value('featureFlag.autoUpdaterServiceEnabled')) {
-			bridge().electronApp().initializeAutoUpdaterService(
-				Logger.create('AutoUpdaterService'),
-				Setting.value('env') === 'dev',
-				Setting.value('autoUpdate.includePreReleases'),
-			);
-		}
-	}
-
 	private async setupCustomCss() {
 		const chromeCssPath = Setting.customCssFilePath(Setting.customCssFilenames.JOPLIN_APP);
 		if (await shim.fsDriver().exists(chromeCssPath)) {
@@ -447,10 +379,6 @@ class Application extends BaseApplication {
 		addTask('app/set up registry', () => {
 			reg.setDispatch(this.dispatch.bind(this));
 			reg.setShowErrorMessageBoxHandler((message: string) => { bridge().showErrorMessageBox(message); });
-		});
-
-		addTask('app/set up auto updater', () => {
-			this.setupAutoUpdaterService();
 		});
 
 		addTask('app/set up AlarmService', () => {
@@ -604,9 +532,18 @@ class Application extends BaseApplication {
 				});
 			}
 
+			let collapsedFolderIds = Setting.value('collapsedFolderIds').slice();
+			// Older profiles saved the previous empty default. Apply the new Trash
+			// default once without overriding folder choices made after this upgrade.
+			if (!Setting.value('sidebarCollapseDefaultsApplied')) {
+				if (!collapsedFolderIds.includes(getTrashFolderId())) collapsedFolderIds.push(getTrashFolderId());
+				Setting.setValue('collapsedFolderIds', collapsedFolderIds);
+				Setting.setValue('sidebarCollapseDefaultsApplied', true);
+			}
+
 			this.store().dispatch({
 				type: 'FOLDER_SET_COLLAPSED_ALL',
-				ids: Setting.value('collapsedFolderIds'),
+				ids: collapsedFolderIds,
 			});
 
 			this.store().dispatch({
@@ -630,77 +567,17 @@ class Application extends BaseApplication {
 			}
 		});
 
-		addTask('app/complete pending Joplin Cloud auth', async () => {
-			await completePendingAuthentication();
-		});
-
 		addTask('app/start maintenance tasks', () => {
-			// Always disable on Mac for now - and disable too for the few apps that may have the flag enabled.
-			// At present, it only seems to work on Windows.
-			if (shim.isMac()) {
-				Setting.setValue('featureFlag.autoUpdaterServiceEnabled', false);
-			}
-
-			// Note: Auto-update is a misnomer in the code.
-			// The code below only checks, if a new version is available.
-			// We only allow Windows and macOS users to automatically check for updates
-			if (!Setting.value('featureFlag.autoUpdaterServiceEnabled')) {
-				if (shim.isWindows() || shim.isMac()) {
-					const runAutoUpdateCheck = () => {
-						if (Setting.value('autoUpdateEnabled')) {
-							void checkForUpdates(true, bridge().mainWindow(), { includePreReleases: Setting.value('autoUpdate.includePreReleases') });
-						}
-					};
-
-					// Initial check on startup
-					shim.setTimeout(() => { runAutoUpdateCheck(); }, 5000);
-					// Then every x hours
-					shim.setInterval(() => { runAutoUpdateCheck(); }, 12 * 60 * 60 * 1000);
-				}
-			}
-
 			shim.setTimeout(() => {
 				void AlarmService.garbageCollect();
 			}, 1000 * 60 * 60);
-			void ShareService.instance().maintenance();
-
 			ResourceService.runInBackground();
 
-			if (Setting.value('env') === 'dev') {
-				void AlarmService.updateAllNotifications();
-				RevisionService.instance().runInBackground();
-			} else {
-				setTimeout(() => {
-					// Schedule sync with a delay of 0 and wrap with the desired timeout, as shim.setTimeout may not fire on first run or after an upgrade
-					// eslint-disable-next-line promise/prefer-await-to-then -- Old code before rule was applied
-					void reg.scheduleSync(0).then(() => {
-						// Wait for the first sync before updating the notifications, since synchronisation
-						// might change the notifications.
-						void AlarmService.updateAllNotifications();
-
-						void DecryptionWorker.instance().scheduleStart();
-
-						RevisionService.instance().runInBackground();
-					});
-				}, 1000);
-			}
+			void AlarmService.updateAllNotifications();
+			void DecryptionWorker.instance().scheduleStart();
+			RevisionService.instance().runInBackground();
 
 			this.startRotatingLogMaintenance(Setting.value('profileDir'));
-		});
-
-		addTask('app/set up ClipperServer', () => {
-			const clipperLogger = new Logger();
-			clipperLogger.addTarget(TargetType.File, { path: `${Setting.value('profileDir')}/log-clipper.txt` });
-			clipperLogger.addTarget(TargetType.Console);
-
-			ClipperServer.instance().initialize(actionApi);
-			ClipperServer.instance().setEnabled(!Setting.value('altInstanceId'));
-			ClipperServer.instance().setLogger(clipperLogger);
-			ClipperServer.instance().setDispatch(this.store().dispatch);
-
-			if (ClipperServer.instance().enabled() && Setting.value('clipperServer.autoStart')) {
-				void ClipperServer.instance().start();
-			}
 		});
 
 		addTask('app/set up external edit watchers', () => {
@@ -740,7 +617,6 @@ class Application extends BaseApplication {
 					Folder,
 					Resource,
 					Setting,
-					ocrService: () => this.ocrService_,
 				};
 			});
 		}
@@ -780,10 +656,6 @@ class Application extends BaseApplication {
 		});
 
 		addTask('app/listen for resource events', () => {
-			eventManager.on(EventName.OcrServiceResourcesProcessed, async () => {
-				await ResourceService.instance().indexNoteResources();
-			});
-
 			eventManager.on(EventName.NoteResourceIndexed, async () => {
 				SearchEngine.instance().scheduleSyncTables();
 			});
@@ -797,8 +669,6 @@ class Application extends BaseApplication {
 				});
 			});
 		});
-
-		addTask('app/setupOcrService', () => this.setupOcrService());
 
 		return tasks;
 	}
@@ -816,7 +686,6 @@ class Application extends BaseApplication {
 
 		await this.setupIntegrationTestUtils();
 
-		bridge().setLogFilePath(Logger.globalLogger.logFilePath());
 
 		// Install the local embedding provider before applySettingsSideEffects()
 		// — applyEmbeddingIndexerState() consults AiService for an active
@@ -828,14 +697,6 @@ class Application extends BaseApplication {
 		}
 
 		await this.applySettingsSideEffects();
-
-		if (Setting.value('sync.upgradeState') === Setting.SYNC_UPGRADE_STATE_MUST_DO) {
-			reg.logger().info('app.start: doing upgradeSyncTarget action');
-			bridge().mainWindow().show();
-			startupTask.onEnd();
-
-			return { action: 'upgradeSyncTarget' };
-		}
 
 		const startupTasks = this.buildStartupTasks_();
 		for (const task of startupTasks) {
@@ -866,13 +727,6 @@ class Application extends BaseApplication {
 		// 		props: {
 		// 			defaultSection: 'encryption',
 		// 		},
-		// 	});
-		// }, 2000);
-
-		// setTimeout(() => {
-		// 	this.dispatch({
-		// 		type: 'DIALOG_OPEN',
-		// 		name: 'syncWizard',
 		// 	});
 		// }, 2000);
 

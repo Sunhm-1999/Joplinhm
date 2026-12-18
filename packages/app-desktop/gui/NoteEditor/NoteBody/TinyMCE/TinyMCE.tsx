@@ -7,7 +7,6 @@ import useScroll from './utils/useScroll';
 import styles_ from './styles';
 import CommandService from '@joplin/lib/services/CommandService';
 import { ToolbarItem } from '@joplin/lib/services/commands/ToolbarButtonUtils';
-import ToggleEditorsButton, { Value as ToggleEditorsButtonValue } from '../../../ToggleEditorsButton/ToggleEditorsButton';
 import ToolbarButton from '../../../../gui/ToolbarButton/ToolbarButton';
 import usePluginServiceRegistration from '../../utils/usePluginServiceRegistration';
 import { utils as pluginUtils } from '@joplin/lib/services/plugins/reducer';
@@ -23,7 +22,7 @@ import { themeStyle } from '@joplin/lib/theme';
 import { loadScript } from '../../../utils/loadScript';
 import bridge from '../../../../services/bridge';
 import { TinyMceEditorEvents } from './utils/types';
-import type { Bookmark, Editor, EditorEvent } from 'tinymce';
+import type { Bookmark, Editor, EditorEvent } from 'hugerte';
 import { joplinCommandToTinyMceCommands, TinyMceCommand } from './utils/joplinCommandToTinyMceCommands';
 import shouldPasteResources from './utils/shouldPasteResources';
 import lightTheme from '@joplin/lib/themes/light';
@@ -49,6 +48,8 @@ import useTextPatternsLookup, { TextPatternContext } from './utils/useTextPatter
 import { toFileProtocolPath } from '@joplin/utils/path';
 import { RenderResultPluginAsset } from '@joplin/renderer/types';
 import useCursorPositioning from './utils/useCursorPositioning';
+import useCodeBlockUi from './utils/useCodeBlockUi';
+import { addCodeBlockSourceAttributeFilters } from './utils/codeBlockUi';
 
 const logger = Logger.create('TinyMCE');
 
@@ -141,10 +142,11 @@ const TinyMCE = (props: NoteBodyEditorProps, ref: Ref<NoteBodyEditorRef>) => {
 	useEditDialogEventListeners(editor, editDialog);
 	usePluginServiceRegistration(ref);
 	useContextMenu(editor, props.plugins, props.dispatch, props.htmlToMarkdown, props.markupToHtml, editDialog);
+	useCodeBlockUi({ editor, markupToHtml, dispatchDidUpdate });
 	useTabIndenter(editor, !props.tabMovesFocus);
 	useKeyboardRefocusHandler(editor);
 
-	// eslint-disable-next-line @typescript-eslint/no-explicit-any -- TinyMCE editor instance / event types are looser than the published @types/tinymce (we use APIs not in the published types: getDoc, getWin, formatter, ui.registry, undoManager extensions)
+	// eslint-disable-next-line @typescript-eslint/no-explicit-any -- TinyMCE editor instance / event types are looser than the hugerte package types (we use APIs not in the published types: getDoc, getWin, formatter, ui.registry, undoManager extensions)
 	const insertResourcesIntoContent = useCallback(async (filePaths: string[] = null, options: any = null) => {
 		const resourceMd = await commandAttachFileToBody('', filePaths, options);
 		if (!resourceMd) return;
@@ -155,7 +157,7 @@ const TinyMCE = (props: NoteBodyEditorProps, ref: Ref<NoteBodyEditorRef>) => {
 	const insertResourcesIntoContentRef = useRef(null);
 	insertResourcesIntoContentRef.current = insertResourcesIntoContent;
 
-	// eslint-disable-next-line @typescript-eslint/no-explicit-any -- TinyMCE editor instance / event types are looser than the published @types/tinymce (we use APIs not in the published types: getDoc, getWin, formatter, ui.registry, undoManager extensions)
+	// eslint-disable-next-line @typescript-eslint/no-explicit-any -- TinyMCE editor instance / event types are looser than the hugerte package types (we use APIs not in the published types: getDoc, getWin, formatter, ui.registry, undoManager extensions)
 	const onEditorContentClick = useCallback((event: any) => {
 		const nodeName = event.target ? event.target.nodeName : '';
 
@@ -275,7 +277,7 @@ const TinyMCE = (props: NoteBodyEditorProps, ref: Ref<NoteBodyEditorRef>) => {
 
 				if (commandProcessed) return true;
 
-				// eslint-disable-next-line @typescript-eslint/no-explicit-any -- TinyMCE editor instance / event types are looser than the published @types/tinymce (we use APIs not in the published types: getDoc, getWin, formatter, ui.registry, undoManager extensions)
+				// eslint-disable-next-line @typescript-eslint/no-explicit-any -- TinyMCE editor instance / event types are looser than the hugerte package types (we use APIs not in the published types: getDoc, getWin, formatter, ui.registry, undoManager extensions)
 				const additionalCommands: any = {
 					selectedText: () => {
 						return stripMarkup(MarkupToHtml.MARKUP_LANGUAGE_HTML, editor.selection.getContent());
@@ -283,7 +285,7 @@ const TinyMCE = (props: NoteBodyEditorProps, ref: Ref<NoteBodyEditorRef>) => {
 					selectedHtml: () => {
 						return editor.selection.getContent();
 					},
-					// eslint-disable-next-line @typescript-eslint/no-explicit-any -- TinyMCE editor instance / event types are looser than the published @types/tinymce (we use APIs not in the published types: getDoc, getWin, formatter, ui.registry, undoManager extensions)
+					// eslint-disable-next-line @typescript-eslint/no-explicit-any -- TinyMCE editor instance / event types are looser than the hugerte package types (we use APIs not in the published types: getDoc, getWin, formatter, ui.registry, undoManager extensions)
 					replaceSelection: (value: any) => {
 						editor.selection.setContent(value);
 						editor.fire(TinyMceEditorEvents.JoplinChange);
@@ -371,11 +373,11 @@ const TinyMCE = (props: NoteBodyEditorProps, ref: Ref<NoteBodyEditorRef>) => {
 		let cancelled = false;
 
 		async function loadScripts() {
-			// eslint-disable-next-line @typescript-eslint/no-explicit-any -- TinyMCE editor instance / event types are looser than the published @types/tinymce (we use APIs not in the published types: getDoc, getWin, formatter, ui.registry, undoManager extensions)
+			// eslint-disable-next-line @typescript-eslint/no-explicit-any -- TinyMCE editor instance / event types are looser than the hugerte package types (we use APIs not in the published types: getDoc, getWin, formatter, ui.registry, undoManager extensions)
 			const scriptsToLoad: any[] = [
 				{
-					src: `${bridge().vendorDir()}/lib/tinymce/tinymce.min.js`,
-					id: 'tinyMceScript',
+					src: `${bridge().vendorDir()}/lib/hugerte/hugerte.min.js`,
+					id: 'hugeRteScript',
 					loaded: false,
 				},
 				{
@@ -423,9 +425,10 @@ const TinyMCE = (props: NoteBodyEditorProps, ref: Ref<NoteBodyEditorRef>) => {
 		editorContainerDom.head.appendChild(element);
 		element.appendChild(editorContainerDom.createTextNode(`
 			.joplin-tinymce .tox-editor-header.tox-editor-header {
-				margin-left: ${styles.leftExtraToolbarContainer.width + styles.leftExtraToolbarContainer.padding * 2}px;
-				margin-right: ${styles.rightExtraToolbarContainer.width + styles.rightExtraToolbarContainer.padding * 2}px;
 				padding: 0;
+				padding-left: ${styles.leftExtraToolbarContainer.width + styles.leftExtraToolbarContainer.padding * 2}px;
+				padding-right: ${styles.rightExtraToolbarContainer.width + styles.rightExtraToolbarContainer.padding * 2}px;
+				background-color: ${theme.backgroundColor3} !important;
 				box-shadow: none;
 			}
 			
@@ -434,7 +437,7 @@ const TinyMCE = (props: NoteBodyEditorProps, ref: Ref<NoteBodyEditorRef>) => {
 			.tox .tox-toolbar__primary,
 			.tox-editor-header .tox-toolbar__primary,
 			.tox .tox-toolbar-overlord,
-			.tox.tox-tinymce-aux .tox-toolbar__overflow,
+			.tox.tox-hugerte-aux .tox-toolbar__overflow,
 			.tox .tox-statusbar,
 			.tox .tox-dialog__header,
 			.tox .tox-dialog,
@@ -571,6 +574,7 @@ const TinyMCE = (props: NoteBodyEditorProps, ref: Ref<NoteBodyEditorRef>) => {
 			}
 
 			.tox .tox-toolbar__primary,
+			.tox .tox-toolbar,
 			.tox .tox-toolbar__overflow {
 				background: none;
 				background-color: ${theme.backgroundColor3} !important;
@@ -586,14 +590,14 @@ const TinyMCE = (props: NoteBodyEditorProps, ref: Ref<NoteBodyEditorRef>) => {
 				padding-right: 7px;
 			}
 
-			.tox-tinymce,
+			.tox-hugerte,
 			.tox .tox-toolbar__group,
-			.tox.tox-tinymce-aux .tox-toolbar__overflow,
+			.tox.tox-hugerte-aux .tox-toolbar__overflow,
 			.tox .tox-dialog__footer {
 				border: none !important;
 			}
 
-			.tox-tinymce {
+			.tox-hugerte {
 				border-top: none !important;
 			}
 
@@ -705,18 +709,18 @@ const TinyMCE = (props: NoteBodyEditorProps, ref: Ref<NoteBodyEditorRef>) => {
 				`joplinInsertDateTime${toolbarPluginButtons}`,
 			];
 
-			// eslint-disable-next-line @typescript-eslint/no-explicit-any -- TinyMCE editor instance / event types are looser than the published @types/tinymce (we use APIs not in the published types: getDoc, getWin, formatter, ui.registry, undoManager extensions)
+			// eslint-disable-next-line @typescript-eslint/no-explicit-any -- TinyMCE editor instance / event types are looser than the hugerte package types (we use APIs not in the published types: getDoc, getWin, formatter, ui.registry, undoManager extensions)
 			const containerWindow = editorContainerDom.defaultView as any;
 			const isDefaultEnglishLocale = ['en_US', 'en_GB'].includes(language);
 
 			if (!isDefaultEnglishLocale) {
 				await loadScript({
 					id: `tinyMceLang_${language}`,
-					src: `${bridge().vendorDir()}/lib/tinymce/langs/${language}.js`,
+					src: `${bridge().vendorDir()}/lib/hugerte/langs/${language}.js`,
 				}, editorContainerDom);
 			}
 
-			const editors = await containerWindow.tinymce.init({
+			const editors = await containerWindow.hugerte.init({
 				selector: `#${editorContainer.id}`,
 
 				// Ensures that the "Premium plugins" toolbar option is disabled. See
@@ -748,6 +752,7 @@ const TinyMCE = (props: NoteBodyEditorProps, ref: Ref<NoteBodyEditorRef>) => {
 				table_header_type: 'sectionCells',
 				language: isDefaultEnglishLocale ? undefined : language,
 				toolbar: toolbar.join(' '),
+				toolbar_mode: 'wrap',
 				localization_function: _,
 				// See https://www.tiny.cloud/docs/tinymce/latest/tinymce-and-csp/#content_security_policy
 				content_security_policy: Setting.value('featureFlag.richText.useStrictContentSecurityPolicy') ? [
@@ -785,6 +790,8 @@ const TinyMCE = (props: NoteBodyEditorProps, ref: Ref<NoteBodyEditorRef>) => {
 				text_patterns_lookup: (ctx: TextPatternContext) => textPatternsLookupRef.current(ctx),
 
 				setup: (editor: Editor) => {
+					editor.on('PreInit', () => addCodeBlockSourceAttributeFilters(editor));
+
 					editor.addCommand('joplinMath', async () => {
 						const katex = editor.selection.getContent();
 						const md = `$${katex}$`;
@@ -847,7 +854,7 @@ const TinyMCE = (props: NoteBodyEditorProps, ref: Ref<NoteBodyEditorRef>) => {
 						tooltip: _('Inline Code'),
 						icon: 'sourcecode',
 						onAction: function() {
-							// eslint-disable-next-line @typescript-eslint/no-explicit-any -- TinyMCE editor instance / event types are looser than the published @types/tinymce (we use APIs not in the published types: getDoc, getWin, formatter, ui.registry, undoManager extensions)
+							// eslint-disable-next-line @typescript-eslint/no-explicit-any -- TinyMCE editor instance / event types are looser than the hugerte package types (we use APIs not in the published types: getDoc, getWin, formatter, ui.registry, undoManager extensions)
 							editor.execCommand('mceToggleFormat', false, 'code', { class: 'inline-code' } as any);
 						},
 						onSetup: function(api) {
@@ -1242,7 +1249,7 @@ const TinyMCE = (props: NoteBodyEditorProps, ref: Ref<NoteBodyEditorRef>) => {
 	const prop_htmlToMarkdownRef = useRef<HtmlToMarkdownHandler>(null);
 	prop_htmlToMarkdownRef.current = props.htmlToMarkdown;
 
-	// eslint-disable-next-line @typescript-eslint/no-explicit-any -- TinyMCE editor instance / event types are looser than the published @types/tinymce (we use APIs not in the published types: getDoc, getWin, formatter, ui.registry, undoManager extensions)
+	// eslint-disable-next-line @typescript-eslint/no-explicit-any -- TinyMCE editor instance / event types are looser than the hugerte package types (we use APIs not in the published types: getDoc, getWin, formatter, ui.registry, undoManager extensions)
 	const nextOnChangeEventInfo = useRef<any>(null);
 
 	async function execOnChangeEvent() {
@@ -1277,7 +1284,7 @@ const TinyMCE = (props: NoteBodyEditorProps, ref: Ref<NoteBodyEditorRef>) => {
 		// eslint-disable-next-line @seiyab/react-hooks/exhaustive-deps -- Old code before rule was applied
 	}, []);
 
-	// eslint-disable-next-line @typescript-eslint/no-explicit-any -- TinyMCE editor instance / event types are looser than the published @types/tinymce (we use APIs not in the published types: getDoc, getWin, formatter, ui.registry, undoManager extensions)
+	// eslint-disable-next-line @typescript-eslint/no-explicit-any -- TinyMCE editor instance / event types are looser than the hugerte package types (we use APIs not in the published types: getDoc, getWin, formatter, ui.registry, undoManager extensions)
 	const onChangeHandlerTimeoutRef = useRef<any>(null);
 
 	useEffect(() => {
@@ -1307,7 +1314,7 @@ const TinyMCE = (props: NoteBodyEditorProps, ref: Ref<NoteBodyEditorRef>) => {
 			}, 1000);
 		}
 
-		// eslint-disable-next-line @typescript-eslint/no-explicit-any -- TinyMCE editor instance / event types are looser than the published @types/tinymce (we use APIs not in the published types: getDoc, getWin, formatter, ui.registry, undoManager extensions)
+		// eslint-disable-next-line @typescript-eslint/no-explicit-any -- TinyMCE editor instance / event types are looser than the hugerte package types (we use APIs not in the published types: getDoc, getWin, formatter, ui.registry, undoManager extensions)
 		function onExecCommand(event: any) {
 			const c: string = event.command;
 			if (!c) return;
@@ -1344,7 +1351,7 @@ const TinyMCE = (props: NoteBodyEditorProps, ref: Ref<NoteBodyEditorRef>) => {
 			}
 		}
 
-		// eslint-disable-next-line @typescript-eslint/no-explicit-any -- TinyMCE editor instance / event types are looser than the published @types/tinymce (we use APIs not in the published types: getDoc, getWin, formatter, ui.registry, undoManager extensions)
+		// eslint-disable-next-line @typescript-eslint/no-explicit-any -- TinyMCE editor instance / event types are looser than the hugerte package types (we use APIs not in the published types: getDoc, getWin, formatter, ui.registry, undoManager extensions)
 		const onSetAttrib = (event: EditorEvent<any>) => {
 			// Dispatch onChange when a link or table-related formatting is edited
 			const target = Array.isArray(event.attrElm) ? event.attrElm[0] : event.attrElm;
@@ -1391,7 +1398,7 @@ const TinyMCE = (props: NoteBodyEditorProps, ref: Ref<NoteBodyEditorRef>) => {
 		// onChange even though nothing is changed. The alternative would be to
 		// check the content before and after, but this is too slow, so let's
 		// keep it this way for now.
-		// eslint-disable-next-line @typescript-eslint/no-explicit-any -- TinyMCE editor instance / event types are looser than the published @types/tinymce (we use APIs not in the published types: getDoc, getWin, formatter, ui.registry, undoManager extensions)
+		// eslint-disable-next-line @typescript-eslint/no-explicit-any -- TinyMCE editor instance / event types are looser than the hugerte package types (we use APIs not in the published types: getDoc, getWin, formatter, ui.registry, undoManager extensions)
 		function onKeyUp(event: any) {
 			const timeSinceNoteChange = Date.now() - noteChangeTimeRef.current;
 
@@ -1455,7 +1462,7 @@ const TinyMCE = (props: NoteBodyEditorProps, ref: Ref<NoteBodyEditorRef>) => {
 			}
 		}
 
-		// eslint-disable-next-line @typescript-eslint/no-explicit-any -- TinyMCE editor instance / event types are looser than the published @types/tinymce (we use APIs not in the published types: getDoc, getWin, formatter, ui.registry, undoManager extensions)
+		// eslint-disable-next-line @typescript-eslint/no-explicit-any -- TinyMCE editor instance / event types are looser than the hugerte package types (we use APIs not in the published types: getDoc, getWin, formatter, ui.registry, undoManager extensions)
 		async function onCopy(event: any) {
 			const copiedContent = editor.selection.getContent();
 			if (!copiedContent) return;
@@ -1463,7 +1470,7 @@ const TinyMCE = (props: NoteBodyEditorProps, ref: Ref<NoteBodyEditorRef>) => {
 			event.preventDefault();
 		}
 
-		// eslint-disable-next-line @typescript-eslint/no-explicit-any -- TinyMCE editor instance / event types are looser than the published @types/tinymce (we use APIs not in the published types: getDoc, getWin, formatter, ui.registry, undoManager extensions)
+		// eslint-disable-next-line @typescript-eslint/no-explicit-any -- TinyMCE editor instance / event types are looser than the hugerte package types (we use APIs not in the published types: getDoc, getWin, formatter, ui.registry, undoManager extensions)
 		async function onCut(event: any) {
 			event.preventDefault();
 			const selectedContent = editor.selection.getContent();
@@ -1497,7 +1504,7 @@ const TinyMCE = (props: NoteBodyEditorProps, ref: Ref<NoteBodyEditorRef>) => {
 			onChangeHandler();
 		};
 
-		// eslint-disable-next-line @typescript-eslint/no-explicit-any -- TinyMCE editor instance / event types are looser than the published @types/tinymce (we use APIs not in the published types: getDoc, getWin, formatter, ui.registry, undoManager extensions)
+		// eslint-disable-next-line @typescript-eslint/no-explicit-any -- TinyMCE editor instance / event types are looser than the hugerte package types (we use APIs not in the published types: getDoc, getWin, formatter, ui.registry, undoManager extensions)
 		async function onKeyDown(event: any) {
 			// It seems "paste as text" is handled automatically on Windows and Linux,
 			// so we need to run the below code only on macOS. If we were to run this
@@ -1628,17 +1635,7 @@ const TinyMCE = (props: NoteBodyEditorProps, ref: Ref<NoteBodyEditorRef>) => {
 		const buttons = [];
 		for (const info of props.noteToolbarButtonInfos) {
 			if (leftButtonCommandNames.includes(info.name)) continue;
-
-			if (info.type === 'button' && info.name === 'toggleEditors') {
-				buttons.push(<ToggleEditorsButton
-					key={info.name}
-					value={ToggleEditorsButtonValue.RichText}
-					themeId={props.themeId}
-					toolbarButtonInfo={info}
-				/>);
-			} else {
-				buttons.push(renderExtraToolbarButton(info.name, info));
-			}
+			buttons.push(renderExtraToolbarButton(info.name, info));
 		}
 
 		return (

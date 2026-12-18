@@ -18,4 +18,12 @@ describe('config-shared', () => {
 		const sections = settingsSections({ device, settings: Setting.toPlainObject() });
 		expect(sections.some(section => section.name === 'noteLock')).toBe(flag);
 	});
+
+	test('should hide the synchronisation section on desktop', () => {
+		const desktopSections = settingsSections({ device: AppType.Desktop, settings: Setting.toPlainObject() });
+		expect(desktopSections.some(section => section.name === 'sync')).toBe(false);
+
+		const mobileSections = settingsSections({ device: AppType.Mobile, settings: Setting.toPlainObject() });
+		expect(mobileSections.some(section => section.name === 'sync')).toBe(true);
+	});
 });

@@ -1,7 +1,6 @@
 import * as React from 'react';
 import { Dispatch } from 'redux';
 
-import SyncWizardDialog from '../../SyncWizard/Dialog';
 import MasterPasswordDialog from '../../MasterPasswordDialog/Dialog';
 import NoteLockUnlockDialog from '../../NoteLockUnlockDialog/Dialog';
 import EditFolderDialog from '../../EditFolderDialog/Dialog';
@@ -19,13 +18,6 @@ interface RegisteredDialog {
 }
 
 const appDialogs: Record<string, RegisteredDialog> = {
-	syncWizard: {
-		// eslint-disable-next-line @typescript-eslint/no-explicit-any -- See RegisteredDialog.render
-		render: (props: RegisteredDialogProps, customProps: any) => {
-			return <SyncWizardDialog key={props.key} dispatch={props.dispatch} themeId={props.themeId} {...customProps}/>;
-		},
-	},
-
 	masterPassword: {
 		// eslint-disable-next-line @typescript-eslint/no-explicit-any -- See RegisteredDialog.render
 		render: (props: RegisteredDialogProps, customProps: any) => {

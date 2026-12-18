@@ -1,4 +1,4 @@
-import { Editor } from 'tinymce';
+import { Editor } from 'hugerte';
 import { EditDialogControl } from './useEditDialog';
 import { useEffect } from 'react';
 import { TinyMceEditorEvents } from './types';

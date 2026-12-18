@@ -1,8 +1,6 @@
 import * as React from 'react';
 import { AppState } from '../../app.reducer';
-import { FolderEntity, TagsWithNoteCountEntity } from '@joplin/lib/services/database/types';
-import areAllFoldersCollapsed from '@joplin/lib/models/utils/areAllFoldersCollapsed';
-import getCanBeCollapsedFolderIds from '@joplin/lib/models/utils/getCanBeCollapsedFolderIds';
+import { FolderEntity, NoteEntity, TagsWithNoteCountEntity } from '@joplin/lib/services/database/types';
 import { PluginStates } from '@joplin/lib/services/plugins/reducer';
 import { StateShare } from '@joplin/lib/services/share/reducer';
 import { connect } from 'react-redux';
@@ -20,6 +18,8 @@ import useSidebarCommandHandler from './hooks/useSidebarCommandHandler';
 import { stateUtils } from '@joplin/lib/reducer';
 import useOnRenderListWrapper from './hooks/useOnRenderListWrapper';
 import { MainView } from '../../app.reducer';
+import useSidebarNotes from './hooks/useSidebarNotes';
+import { PreviewsOrder } from '@joplin/lib/models/Note';
 
 interface Props {
 	dispatch: Dispatch;
@@ -39,25 +39,37 @@ interface Props {
 	tagHeaderIsExpanded: boolean;
 	rootFolderId: string;
 	mainView: MainView;
+	notes: NoteEntity[];
+	notesSource: string;
+	selectedNoteIds: string[];
+	notesOrder: PreviewsOrder[];
+	uncompletedTodosOnTop: boolean;
+	showCompletedTodos: boolean;
+	watchedNoteFiles: string[];
+	customCss: string;
 }
 
 
 const FolderAndTagList: React.FC<Props> = props => {
-	const listItems = useSidebarListData(props);
+	const { notesByFolder, allNotes, folderErrors, retryFolder } = useSidebarNotes({
+		folders: props.folders,
+		collapsedFolderIds: props.collapsedFolderIds,
+		rootFolderId: props.rootFolderId,
+		notes: props.notes,
+		notesSource: props.notesSource,
+		selectedFolderId: props.selectedFolderId,
+		notesParentType: props.notesParentType,
+		notesOrder: props.notesOrder,
+		uncompletedTodosOnTop: props.uncompletedTodosOnTop,
+		showCompletedTodos: props.showCompletedTodos,
+	});
+
+	const listItems = useSidebarListData({ ...props, notesByFolder, folderNoteErrors: folderErrors });
 	const { selectedIndex, selectedIndexes, updateSelectedIndex } = useSelectedSidebarIndexes({
 		...props,
 		listItems: listItems,
 		mainView: props.mainView,
 	});
-
-	const allFoldersCollapsed = useMemo(() => {
-		return areAllFoldersCollapsed(props.folders, props.collapsedFolderIds);
-	}, [props.collapsedFolderIds, props.folders]);
-
-	const hasSubFolders = useMemo(() => {
-		return getCanBeCollapsedFolderIds(props.folders).length > 0;
-	}, [props.folders]);
-
 
 	const listContainerRef = useRef<HTMLDivElement|null>(null);
 	const onRenderItem = useOnRenderItem({
@@ -66,6 +78,8 @@ const FolderAndTagList: React.FC<Props> = props => {
 		selectedIndexes,
 		listItems,
 		containerRef: listContainerRef,
+		notes: allNotes,
+		onRetryFolderNoteLoad: retryFolder,
 	});
 
 	const onKeyEventHandler = useOnSidebarKeyDownHandler({
@@ -87,7 +101,10 @@ const FolderAndTagList: React.FC<Props> = props => {
 	const listHeight = useElementHeight(itemListContainer);
 	const listStyle = useMemo(() => ({ height: listHeight }), [listHeight]);
 
-	const onRenderContentWrapper = useOnRenderListWrapper({ allFoldersCollapsed, selectedIndex, onKeyDown: onKeyEventHandler, hasSubFolders });
+	const onRenderContentWrapper = useOnRenderListWrapper({
+		selectedIndex,
+		onKeyDown: onKeyEventHandler,
+	});
 
 	return (
 		<div
@@ -133,6 +150,14 @@ const mapStateToProps = (state: AppState) => {
 		tagHeaderIsExpanded: state.settings.tagHeaderIsExpanded,
 		rootFolderId: state.rootFolderId,
 		mainView: state.mainView,
+		notes: mainWindowState.notes,
+		notesSource: mainWindowState.notesSource,
+		selectedNoteIds: mainWindowState.selectedNoteIds,
+		notesOrder: stateUtils.notesOrder(state.settings),
+		uncompletedTodosOnTop: state.settings.uncompletedTodosOnTop,
+		showCompletedTodos: state.settings.showCompletedTodos,
+		watchedNoteFiles: state.watchedNoteFiles,
+		customCss: state.customViewerCss,
 	};
 };
 

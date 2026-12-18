@@ -5,56 +5,55 @@ const theme: Theme = {
 	appearance: ThemeAppearance.Light,
 
 	// Color scheme "1" is the basic one, like used to display the note
-	// content. It's basically dark gray text on white background
-	backgroundColor: '#ffffff',
+	// content. It's deep green-black text on a light working surface.
+	backgroundColor: '#FFFFFF',
 	backgroundColorTransparent: 'rgba(255,255,255,0.94)',
-	oddBackgroundColor: '#F7F8FA',
-	color: '#1F2329', // For regular text
-	colorError: '#D93025',
-	colorCorrect: '#188038', // Opposite of colorError
-	colorWarn: '#B45309',
-	colorWarnUrl: '#1D4ED8',
-	colorFaded: '#667085', // For less important text
-	dividerColor: '#E4E7EC',
-	selectedColor: '#E7EFFE',
-	urlColor: '#2563EB',
-	colorErrorSelected: '#B42318',
-	shadowColor: 'rgba(16, 24, 40, 0.12)',
+	oddBackgroundColor: '#F6F9F5',
+	color: '#1B2620', // For regular text
+	colorError: '#C53E33',
+	colorCorrect: '#1F7A54', // Opposite of colorError
+	colorWarn: '#8F5609',
+	colorWarnUrl: '#0F5E4B',
+	colorFaded: '#647168', // For less important text
+	dividerColor: '#DEE6DF',
+	selectedColor: '#E2F1E9',
+	urlColor: '#0F5E4B',
+	colorErrorSelected: '#A52D24',
+	shadowColor: 'rgba(19, 38, 28, 0.12)',
 
-	// Color scheme "2" is used for the sidebar.
-	backgroundColor2: '#F6F7F9',
-	color2: '#1F2329',
-	selectedColor2: '#D9E6FF',
-	colorError2: '#C5221F',
-	colorPublished2: '#1D4ED8',
-	colorWarn2: '#B45309',
-	colorWarn3: '#B45309',
-	backgroundColorTransparent2: 'rgba(15, 23, 42, 0.32)',
+	// Color scheme "2" is used for the sidebar: ink on pale sage.
+	backgroundColor2: '#F4F7F3',
+	color2: '#1B2620',
+	selectedColor2: '#DCEFE4',
+	colorError2: '#B3352B',
+	colorPublished2: '#1F6A86',
+	colorWarn2: '#8F5609',
+	colorWarn3: '#8F5609',
+	backgroundColorTransparent2: 'rgba(27, 38, 32, 0.32)',
 
 	// Color scheme "3" is used for the config screens for example/
 	// It's dark text over gray background.
-	backgroundColor3: '#F8F9FB',
-	backgroundColorHover3: '#EEF2F7',
-	color3: '#667085',
+	backgroundColor3: '#F5F8F4',
+	backgroundColorHover3: '#E9F2EC',
+	color3: '#56665C',
 
-	// Color scheme "4" is used for secondary-style buttons. It makes a white
-	// button with blue text.
-	backgroundColor4: '#ffffff',
-	color4: '#2563EB',
-	backgroundColor4Dimmed: '#E7EFFE',
+	// Color scheme "4" is used for secondary-style buttons.
+	backgroundColor4: '#FFFFFF',
+	color4: '#0F5E4B',
+	backgroundColor4Dimmed: '#DDEFE5',
 
-	raisedBackgroundColor: '#EEF1F5',
-	raisedColor: '#1F2329',
-	searchMarkerBackgroundColor: '#FDE68A',
-	searchMarkerColor: '#111827',
+	raisedBackgroundColor: '#EEF3EE',
+	raisedColor: '#1B2620',
+	searchMarkerBackgroundColor: '#F6E7A6',
+	searchMarkerColor: '#1B2620',
 
-	warningBackgroundColor: '#FEF3C7',
-	destructiveColor: '#D93025',
+	warningBackgroundColor: '#FBF2DD',
+	destructiveColor: '#C53E33',
 
-	tableBackgroundColor: '#FAFAFB',
-	codeBackgroundColor: '#F6F8FA',
-	codeBorderColor: '#E4E7EC',
-	codeColor: '#1F2329',
+	tableBackgroundColor: '#F7FAF7',
+	codeBackgroundColor: '#F3F7F3',
+	codeBorderColor: '#DCE5DE',
+	codeColor: '#1B2620',
 
 	blockQuoteOpacity: 0.7,
 
@@ -62,9 +61,9 @@ const theme: Theme = {
 	codeThemeCss: 'atom-one-light.css',
 
 	headerBackgroundColor: '#FFFFFF',
-	textSelectionColor: '#BBD7FF',
-	colorBright2: '#1F2329',
-	highlightedColor: '#2563EB',
+	textSelectionColor: '#C7E7DA',
+	colorBright2: '#1B2620',
+	highlightedColor: '#0F5E4B',
 };
 
 export default theme;

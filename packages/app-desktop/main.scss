@@ -61,7 +61,7 @@ a {
 	--scrollbar-thumb-color-hover: var(--joplin-scrollbar-thumb-color-hover);
 }
 
-// Uses a scrollbar with secondary colors. Should be used for content with
+// Uses a scrollbar with secondary colours. Should be used for content with
 // background matching joplin-background-color2.
 ._scrollbar2 {
 	--scrollbar-thumb-color: var(--joplin-scrollbar-thumb-color2);
@@ -162,7 +162,7 @@ a {
 // The browser-default focus-visible indicator was originally removed for aesthetic
 // reasons. However, this causes accessibility issues.
 //
-// As a comprimise, we disable the focus-visible indicator in cases where the user is
+// As a compromise, we disable the focus-visible indicator in cases where the user is
 // probably not navigating with the keyboard. Note that :focus-visible alone is not
 // sufficient because it matches any focused input (https://stackoverflow.com/a/66109577).
 //
@@ -186,8 +186,21 @@ body, button {
 	font-size: 13px;
 }
 
+h1,
 h2 {
-	font-size: 20px;
+	font-family: var(--joplins-font-title);
+	line-height: var(--joplins-line-tight);
+}
+
+h1 {
+	font-size: var(--joplins-type-title);
+	font-weight: var(--joplins-title-weight);
+	letter-spacing: var(--joplins-title-letter-spacing);
+}
+
+h2 {
+	font-size: var(--joplins-type-section);
+	font-weight: var(--joplins-section-weight);
 
 	&.-no-top-margin {
 		margin-top: 0;

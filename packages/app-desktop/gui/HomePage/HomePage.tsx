@@ -15,14 +15,21 @@ import { basename } from '@joplin/lib/path-utils';
 import bridge from '../../services/bridge';
 import RecentNotesService from '../../services/recentNotes/RecentNotesService';
 import { AppState } from '../../app.reducer';
-import { createNoteInFolder } from '../WindowCommandsAndDialogs/commands/newNote';
+import { createNoteInNotesRoot } from '../WindowCommandsAndDialogs/commands/newNote';
+import Button, { ButtonLevel } from '../Button/Button';
+import { HomeEmptyIllustration } from '../joplinsIllustrations';
+import Logger from '@joplin/utils/Logger';
+import { JoplinsNotebookIcon, JoplinsNoteIcon, JoplinsPlusIcon } from '../joplinsIcons';
 
 const Menu = bridge().Menu;
 const MenuItem = bridge().MenuItem;
 
+const logger = Logger.create('HomePage');
+
 interface Props {
 	dispatch: Dispatch;
 	folders: AppState['folders'];
+	themeId: number;
 }
 
 const recentLimit = 10;
@@ -31,21 +38,30 @@ const HomePage: React.FC<Props> = props => {
 	const [recentNotes, setRecentNotes] = useState<NoteEntity[]>([]);
 	const [isLoading, setIsLoading] = useState(true);
 	const [isBusy, setIsBusy] = useState(false);
+	const [hasLoadError, setHasLoadError] = useState(false);
 
 	const loadRecentNotes = useCallback(async () => {
-		const ids = RecentNotesService.noteIds();
-		const items = await BaseItem.loadItemsByIds(ids);
-		const noteById: Record<string, NoteEntity> = {};
-		for (const item of items) {
-			if (item.type_ !== ModelType.Note) continue;
-			noteById[item.id] = item as NoteEntity;
+		setIsLoading(true);
+		setHasLoadError(false);
+		try {
+			const ids = RecentNotesService.noteIds();
+			const items = await BaseItem.loadItemsByIds(ids);
+			const noteById: Record<string, NoteEntity> = {};
+			for (const item of items) {
+				if (item.type_ !== ModelType.Note) continue;
+				noteById[item.id] = item as NoteEntity;
+			}
+			const notes = ids
+				.map(id => noteById[id])
+				.filter(note => !!note && !note.deleted_time && !note.is_conflict)
+				.slice(0, recentLimit);
+			setRecentNotes(notes);
+		} catch (error) {
+			logger.warn('Could not load recent notes:', error);
+			setHasLoadError(true);
+		} finally {
+			setIsLoading(false);
 		}
-		const notes = ids
-			.map(id => noteById[id])
-			.filter(note => !!note && !note.deleted_time && !note.is_conflict)
-			.slice(0, recentLimit);
-		setRecentNotes(notes);
-		setIsLoading(false);
 	}, []);
 
 	useEffect(() => {
@@ -60,24 +76,13 @@ const HomePage: React.FC<Props> = props => {
 		if (isBusy) return;
 		setIsBusy(true);
 		try {
-			const folderId = await rootFolderId();
-			if (!folderId) throw new Error(_('Could not find the notes root folder.'));
-			const note = await createNoteInFolder(folderId, {});
-			if (!note) throw new Error(_('Could not create the note.'));
-
-			props.dispatch({
-				type: 'FOLDER_AND_NOTE_SELECT',
-				folderId,
-				noteId: note.id,
-			});
-			props.dispatch({ type: 'NOTE_SORT' });
-			props.dispatch({ type: 'MAIN_VIEW_SET', view: 'notes' });
+			await createNoteInNotesRoot();
 		} catch (error) {
 			bridge().showErrorMessageBox(error.message);
 		} finally {
 			setIsBusy(false);
 		}
-	}, [isBusy, props, rootFolderId]);
+	}, [isBusy]);
 
 	const openNote = useCallback((note: NoteEntity) => {
 		props.dispatch({
@@ -130,7 +135,7 @@ const HomePage: React.FC<Props> = props => {
 		}
 	}, [isBusy, props, rootFolderId]);
 
-	const showImportMenu = useCallback((event: React.MouseEvent<HTMLButtonElement>) => {
+	const showImportMenu = useCallback((event?: React.MouseEvent) => {
 		const menu = new Menu();
 		menu.append(new MenuItem({
 			label: _('Import markdown file'),
@@ -141,7 +146,7 @@ const HomePage: React.FC<Props> = props => {
 			click: () => { void importMarkdown('folder'); },
 		}));
 		menu.popup({ window: bridge().activeWindow() });
-		event.preventDefault();
+		event?.preventDefault();
 	}, [importMarkdown]);
 
 	const renderRecentNote = (note: NoteEntity) => {
@@ -150,49 +155,91 @@ const HomePage: React.FC<Props> = props => {
 
 		return <button
 			key={note.id}
-			type="button"
-			className="home-page-note"
+			type='button'
+			className='home-recent-item'
 			onClick={() => openNote(note)}
 		>
-			<span className="icon"><i className="far fa-file-alt" aria-hidden="true"/></span>
-			<span className="title">{note.title || _('Untitled')}</span>
-			<span className="location">{location}</span>
-			<span className="modified">{modifiedTime ? time.formatMsToLocal(modifiedTime, 'YYYY-MM-DD HH:mm') : ''}</span>
+			<span className='home-recent-icon' aria-hidden='true'><JoplinsNoteIcon/></span>
+			<span className='home-recent-text'>
+				<span className='home-recent-title'>{note.title || _('Untitled')}</span>
+				<span className='home-recent-meta'>
+					<span className='home-recent-location' title={location}>
+						<span className='home-recent-location-icon' aria-hidden='true'><JoplinsNotebookIcon/></span>
+						<span>{location}</span>
+					</span>
+					{modifiedTime ? <span className='home-recent-date'>{time.formatMsToLocal(modifiedTime, 'YYYY-MM-DD HH:mm')}</span> : null}
+				</span>
+			</span>
 		</button>;
 	};
 
-	return <div className="home-page">
-		<div className="header">
-			<h1>{_('Home')}</h1>
-		</div>
+	const renderActions = () => {
+		return <div className='home-page-actions'>
+			<Button
+				type='button'
+				level={ButtonLevel.Primary}
+				icon={<JoplinsPlusIcon/>}
+				title={_('New note')}
+				tooltip={_('New note')}
+				disabled={isBusy}
+				onClick={() => { void createNewNote(); }}
+			/>
+			<Button
+				type='button'
+				level={ButtonLevel.Secondary}
+				iconName='fas fa-file-import'
+				title={_('Import')}
+				tooltip={_('Import')}
+				disabled={isBusy}
+				onClick={() => showImportMenu()}
+			/>
+			{isBusy ? <span className='home-busy' role='status'>
+				<i className='fas fa-spinner fa-spin' aria-hidden='true'/>
+				<span className='visually-hidden'>{_('Loading...')}</span>
+			</span> : null}
+		</div>;
+	};
 
-		<div className="actions">
-			<button type="button" className="action-card -new-note" onClick={() => { void createNewNote(); }} disabled={isBusy}>
-				<span className="icon"><i className="fas fa-plus" aria-hidden="true"/></span>
-				<span className="label">{_('New note')}</span>
-				<span className="hint">{_('Create a note in the notes root directory')}</span>
-			</button>
-			<button type="button" className="action-card -import" onClick={showImportMenu} disabled={isBusy}>
-				<span className="icon"><i className="fas fa-file-import" aria-hidden="true"/></span>
-				<span className="label">{_('Import')}</span>
-				<span className="hint">{_('Import markdown files or a folder')}</span>
-			</button>
-		</div>
+	const hasEmptyState = !isLoading && !hasLoadError && !recentNotes.length;
 
-		<div className="recent">
-			<div className="recent-header">
-				<h2>{_('Recently accessed')}</h2>
-			</div>
-			{isLoading ? (
-				<div className="empty">{_('Loading...')}</div>
-			) : recentNotes.length ? (
-				<div className="recent-list">{recentNotes.map(renderRecentNote)}</div>
-			) : (
-				<div className="empty">
-					<i className="far fa-clock" aria-hidden="true"/>
-					<div>{_('No recently accessed notes')}</div>
-				</div>
-			)}
+	return <div className='home-page'>
+		<div className='home-page-content' aria-busy={isBusy}>
+			<header className='home-page-header'>
+				<h1>{_('Home')}</h1>
+				{hasEmptyState ? null : renderActions()}
+			</header>
+
+			<section className='home-recent' aria-labelledby='home-recent-heading'>
+				<h2 id='home-recent-heading'>{_('Recently accessed')}</h2>
+
+				{isLoading ? (
+					<div className='home-recent-loading' role='status'>
+						<i className='fas fa-spinner fa-spin' aria-hidden='true'/>
+						<span>{_('Loading...')}</span>
+					</div>
+				) : hasLoadError ? (
+					<div className='home-recent-error' role='alert'>
+						<span className='home-recent-error-icon' aria-hidden='true'><i className='fas fa-exclamation-triangle'/></span>
+						<div className='home-recent-error-text'>{_('Failed to load notes')}</div>
+						<Button
+							type='button'
+							level={ButtonLevel.Secondary}
+							iconName='fas fa-redo'
+							title={_('Retry')}
+							disabled={isBusy}
+							onClick={() => { void loadRecentNotes(); }}
+						/>
+					</div>
+				) : recentNotes.length ? (
+					<div className='home-recent-list'>{recentNotes.map(renderRecentNote)}</div>
+				) : (
+					<div className='home-empty'>
+						<HomeEmptyIllustration themeId={props.themeId}/>
+						<div className='home-empty-title'>{_('No recently accessed notes')}</div>
+						<div className='home-empty-actions'>{renderActions()}</div>
+					</div>
+				)}
+			</section>
 		</div>
 	</div>;
 };
@@ -200,6 +247,7 @@ const HomePage: React.FC<Props> = props => {
 const mapStateToProps = (state: AppState) => {
 	return {
 		folders: state.folders,
+		themeId: state.settings.theme,
 	};
 };
 

@@ -73,7 +73,7 @@ export interface NoteEditorProps {
 	startupPluginsLoaded: boolean;
 	enableHtmlToMarkdownBanner: boolean;
 	showNoteLinkIcon: boolean;
-	whiteboardForceMarkdown: Record<string, boolean>;
+	drawnixForceMarkdown: Record<string, boolean>;
 	noteLockSessionUnlocked: boolean;
 	hasNoteLockKey: boolean;
 	editorNoteReloadTimeRequest: number;

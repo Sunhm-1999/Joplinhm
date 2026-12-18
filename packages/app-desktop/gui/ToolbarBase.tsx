@@ -1,6 +1,5 @@
 import * as React from 'react';
 import ToolbarButton from './ToolbarButton/ToolbarButton';
-import ToggleEditorsButton, { Value } from './ToggleEditorsButton/ToggleEditorsButton';
 import ToolbarSpace from './ToolbarSpace';
 import { ToolbarItem } from '@joplin/lib/services/commands/ToolbarButtonUtils';
 import { AppState } from '../app.reducer';
@@ -34,14 +33,11 @@ const useCategorizedItems = (items: ToolbarItem[]) => {
 	return useMemo(() => {
 		const itemsLeft: ToolbarItem[] = [];
 		const itemsCenter: ToolbarItem[] = [];
-		const itemsRight: ToolbarItem[] = [];
 
 		if (items) {
 			for (const item of items) {
 				const type = getItemType(item);
-				if (item.name === 'toggleEditors') {
-					itemsRight.push(item);
-				} else if (type === 'button') {
+				if (type === 'button') {
 					const target = ['historyForward', 'historyBackward', 'toggleExternalEditing'].includes(item.name) ? itemsLeft : itemsCenter;
 					target.push(item);
 				} else if (type === 'separator') {
@@ -53,8 +49,7 @@ const useCategorizedItems = (items: ToolbarItem[]) => {
 		return {
 			itemsLeft,
 			itemsCenter,
-			itemsRight,
-			allItems: itemsLeft.concat(itemsCenter, itemsRight),
+			allItems: itemsLeft.concat(itemsCenter),
 		};
 	}, [items]);
 };
@@ -97,7 +92,7 @@ const useKeyboardHandler = (
 };
 
 const ToolbarBaseComponent: React.FC<Props> = props => {
-	const { itemsLeft, itemsCenter, itemsRight, allItems } = useCategorizedItems(props.items);
+	const { itemsLeft, itemsCenter, allItems } = useCategorizedItems(props.items);
 
 	const [selectedIndex, setSelectedIndex] = useState(0);
 	const focusableItems = useMemo(() => {
@@ -129,16 +124,7 @@ const ToolbarBaseComponent: React.FC<Props> = props => {
 			}
 		};
 
-		if (o.type === 'button' && o.name === 'toggleEditors') {
-			return <ToggleEditorsButton
-				key={o.name}
-				buttonRef={setButtonRefCallback}
-				value={Value.Markdown}
-				themeId={props.themeId}
-				toolbarButtonInfo={o}
-				tabIndex={tabIndex}
-			/>;
-		} else if (o.type === 'button') {
+		if (o.type === 'button') {
 			return (
 				<ToolbarButton
 					tabIndex={tabIndex}
@@ -169,7 +155,6 @@ const ToolbarBaseComponent: React.FC<Props> = props => {
 
 	const leftItemComps = renderList(itemsLeft);
 	const centerItemComps = renderList(itemsCenter);
-	const rightItemComps = renderList(itemsRight);
 
 	const onKeyDown = useKeyboardHandler(
 		setSelectedIndex,
@@ -195,9 +180,6 @@ const ToolbarBaseComponent: React.FC<Props> = props => {
 				{centerItemComps}
 			</div>
 			<div className='spacer' />
-			<div className='group'>
-				{rightItemComps}
-			</div>
 		</div>
 	);
 };

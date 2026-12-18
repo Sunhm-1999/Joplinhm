@@ -22,7 +22,6 @@ const defaultKeymapItems = {
 	darwin: [
 		{ accelerator: 'Cmd+N', command: 'newNote' },
 		{ accelerator: 'Cmd+T', command: 'newTodo' },
-		{ accelerator: 'Cmd+S', command: 'synchronize' },
 		{ accelerator: 'Cmd+H', command: 'hideApp' },
 		{ accelerator: 'Cmd+Q', command: 'quit' },
 		{ accelerator: 'Cmd+,', command: 'config' },
@@ -50,9 +49,7 @@ const defaultKeymapItems = {
 		{ accelerator: 'Option+Cmd+S', command: 'toggleSideBar' },
 		{ accelerator: 'Option+Cmd+L', command: 'toggleNoteList' },
 		{ accelerator: 'Shift+Cmd+I', command: 'toggleAiChat' },
-		{ accelerator: 'Cmd+L', command: 'toggleVisiblePanes' },
 		{ accelerator: 'Option+Cmd+V', command: 'toggleEditorPlugin' },
-		{ accelerator: 'Option+Cmd+E', command: 'toggleEditors' },
 		{ accelerator: 'Cmd+0', command: 'zoomActualSize' },
 		{ accelerator: 'Cmd+E', command: 'toggleExternalEditing' },
 		{ accelerator: 'Option+Cmd+T', command: 'setTags' },
@@ -80,7 +77,6 @@ const defaultKeymapItems = {
 	default: [
 		{ accelerator: 'Ctrl+N', command: 'newNote' },
 		{ accelerator: 'Ctrl+T', command: 'newTodo' },
-		{ accelerator: 'Ctrl+S', command: 'synchronize' },
 		{ accelerator: 'Ctrl+Q', command: 'quit' },
 		{ accelerator: 'Ctrl+W', command: 'closeWindow' },
 		{ accelerator: 'Ctrl+C', command: 'textCopy' },
@@ -108,9 +104,7 @@ const defaultKeymapItems = {
 		// Linux/Windows, so binding to it would shadow developer tools.
 		{ accelerator: 'Ctrl+Alt+I', command: 'toggleAiChat' },
 		{ accelerator: 'F11', command: 'toggleNoteList' },
-		{ accelerator: 'Ctrl+L', command: 'toggleVisiblePanes' },
 		{ accelerator: 'Alt+Ctrl+V', command: 'toggleEditorPlugin' },
-		{ accelerator: 'Alt+Ctrl+E', command: 'toggleEditors' },
 		{ accelerator: 'Ctrl+0', command: 'zoomActualSize' },
 		{ accelerator: 'Ctrl+E', command: 'toggleExternalEditing' },
 		{ accelerator: 'Ctrl+Alt+T', command: 'setTags' },

@@ -4,14 +4,18 @@ import menuCommandNames from '../menuCommandNames';
 import { MenuItem as MenuItemType } from '@joplin/lib/services/commands/MenuUtils';
 import initializeCommandService from '../../utils/initializeCommandService';
 import { createAppDefaultWindowState } from '../../app.reducer';
+import { setLocale } from '@joplin/lib/locale';
+import LocalVaultService from '@joplin/lib/services/localVault/LocalVaultService';
+import bridge from '../../services/bridge';
+import { clipboard } from 'electron';
+import { toSystemSlashes } from '@joplin/lib/path-utils';
 
 type MenuItemWrapper = {
 	value: MenuItemType;
 };
 
-jest.mock('../../services/bridge', () => ({
-	__esModule: true,
-	default: () => ({
+jest.mock('../../services/bridge', () => {
+	const bridge = {
 		MenuItem: class MenuItem {
 			public value: MenuItemType;
 			public constructor(value: MenuItemType) {
@@ -20,14 +24,26 @@ jest.mock('../../services/bridge', () => ({
 		},
 		Menu: class MockMenu {
 			public items: string[] = [];
+			public rawItems: MenuItemWrapper[] = [];
 			public append(item: MenuItemWrapper) {
 				const identifier = item.value.id ? item.value.id : (
 					item.value.label ? item.value.label : item.value.type
 				);
 				this.items.push(identifier);
+				this.rawItems.push(item);
 			}
 		},
-	}),
+		showItemInFolder: jest.fn(),
+	};
+
+	return {
+		__esModule: true,
+		default: () => bridge,
+	};
+});
+
+jest.mock('electron', () => ({
+	clipboard: { writeText: jest.fn() },
 }));
 
 const mockDispatch = jest.fn();
@@ -35,6 +51,7 @@ const mockDispatch = jest.fn();
 describe('NoteListUtils', () => {
 
 	beforeEach(() => {
+		setLocale('en_US');
 		const mockStore = {
 			getState: () => {
 				return {
@@ -90,20 +107,21 @@ describe('NoteListUtils', () => {
 
 		expect(menu.items).toEqual([
 			'openNoteInNewWindow',
-			'startExternalEditing',
+			'Open file folder',
 			'separator',
 			'setTags',
 			'separator',
-			'toggleNoteType',
 			'moveToFolder',
 			'duplicateNote',
 			'deleteNote',
 			'separator',
 			'Copy Markdown link',
 			'Copy external link',
+			'Copy file absolute path',
+			'separator',
+			'Upload to cloud',
 			'separator',
 			'Export',
-
 		]);
 	});
 
@@ -132,6 +150,8 @@ describe('NoteListUtils', () => {
 			'separator',
 			'Copy Markdown link',
 			'separator',
+			'Upload to cloud',
+			'separator',
 			'Export',
 		]);
 	});
@@ -154,5 +174,39 @@ describe('NoteListUtils', () => {
 		});
 
 		expect(menu.items).toEqual([]);
+	});
+
+	it('should open the folder containing the note file and copy its absolute path', () => {
+		const getNoteFilePath = jest.spyOn(LocalVaultService.prototype, 'getNoteFilePath').mockReturnValue('/vault/Notebook/Note.md');
+		const showItemInFolder = bridge().showItemInFolder as jest.Mock;
+		showItemInFolder.mockClear();
+		const writeText = clipboard.writeText as jest.Mock;
+		writeText.mockClear();
+
+		const menu = NoteListUtils.makeContextMenu(['noteId1'], {
+			notes: [
+				{ id: 'noteId1' },
+			],
+			dispatch: mockDispatch,
+			watchedNoteFiles: [],
+			plugins: {},
+			inConflictFolder: false,
+			customCss: '',
+		});
+
+		const rawItems = (menu as unknown as { rawItems: MenuItemWrapper[] }).rawItems;
+		const openFileFolderItem = rawItems.find(item => item.value.label === 'Open file folder');
+		expect(openFileFolderItem).toBeTruthy();
+		openFileFolderItem.value.click?.();
+
+		expect(getNoteFilePath).toHaveBeenCalledWith('noteId1');
+		expect(showItemInFolder).toHaveBeenCalledWith('/vault/Notebook/Note.md');
+
+		const copyFileAbsolutePathItem = rawItems.find(item => item.value.label === 'Copy file absolute path');
+		expect(copyFileAbsolutePathItem).toBeTruthy();
+		copyFileAbsolutePathItem.value.click?.();
+
+		expect(writeText).toHaveBeenCalledWith(toSystemSlashes('/vault/Notebook/Note.md'));
+		getNoteFilePath.mockRestore();
 	});
 });

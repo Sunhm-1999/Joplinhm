@@ -58,7 +58,8 @@ const mapStateToProps = (state: AppState, ownProps: ConnectProps) => {
 
 	const commands = [
 		'editAlarm',
-		'toggleVisiblePanes',
+		'showNotePreview',
+		'showNoteEditor',
 		'showNoteProperties',
 	];
 
@@ -67,14 +68,20 @@ const mapStateToProps = (state: AppState, ownProps: ConnectProps) => {
 		commands.push('toggleAiChat');
 	}
 
-	// `toggleEditorPlugin` shows for plugin editors; we extend it to also
-	// toggle the core whiteboard editor on whiteboard notes (see the command's
-	// runtime). The button is the same eye icon either way.
-	if (editorPlugin || windowState.activeNoteIsWhiteboard) commands.push('toggleEditorPlugin');
+	if (editorPlugin) commands.push('toggleEditorPlugin');
+	if (windowState.activeNoteIsDrawnix) commands.push('toggleDrawnixEditor');
+
+	const panes = windowState.noteVisiblePanes;
+	const toolbarButtonInfos = toolbarButtonUtils.commandsToToolbarButtons(commands
+		.concat(pluginUtils.commandNamesFromViews(state.pluginService.plugins, 'noteToolbar')), whenClauseContext, KeymapService.instance());
 
 	return {
-		toolbarButtonInfos: toolbarButtonUtils.commandsToToolbarButtons(commands
-			.concat(pluginUtils.commandNamesFromViews(state.pluginService.plugins, 'noteToolbar')), whenClauseContext, KeymapService.instance()),
+		toolbarButtonInfos: toolbarButtonInfos.map(item => {
+			if (item.type !== 'button') return item;
+			if (item.name === 'showNotePreview') return { ...item, active: panes.includes('viewer') };
+			if (item.name === 'showNoteEditor') return { ...item, active: panes.includes('editor') };
+			return item;
+		}),
 	};
 };
 

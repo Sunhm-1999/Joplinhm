@@ -9,6 +9,14 @@ import bridge from '../../services/bridge';
 import type { CloudDirectoryListing, CloudFileEntry, CloudFolderEntry } from '../../services/cloud/types';
 import { cloudParentPrefix, normalizeRelativePrefix } from '../../services/cloud/CloudPathUtils';
 import openCloudFilePreview from '../../services/cloud/openCloudFilePreview';
+import SidebarNavItem from './SidebarNavItem';
+import {
+	JoplinsCloudDriveIcon,
+	JoplinsCloudFileIcon,
+	JoplinsEyeIcon,
+	JoplinsFolderIcon,
+	JoplinsHomeIcon,
+} from '../joplinsIcons';
 
 const logger = Logger.create('SidebarTopNav');
 
@@ -31,7 +39,7 @@ const prefixesForPath = (prefix: string) => {
 
 const SidebarTopNav: React.FC<Props> = props => {
 	const [listings, setListings] = useState<Record<string, CloudDirectoryListing>>({});
-	const [expanded, setExpanded] = useState<Record<string, boolean>>({ '': true });
+	const [expanded, setExpanded] = useState<Record<string, boolean>>({});
 	const [loading, setLoading] = useState<Record<string, boolean>>({});
 	const [error, setError] = useState('');
 	const loadedPrefixes = useRef<Set<string>>(new Set());
@@ -117,7 +125,6 @@ const SidebarTopNav: React.FC<Props> = props => {
 
 	const renderFile = (file: CloudFileEntry) => {
 		return <div key={file.key} className="sidebar-cloud-folder-row -file" role="treeitem" aria-selected={false}>
-			<span className="sidebar-cloud-toggle-placeholder"/>
 			<button
 				type="button"
 				className="sidebar-cloud-folder-label"
@@ -125,8 +132,20 @@ const SidebarTopNav: React.FC<Props> = props => {
 				onClick={() => openFolder(cloudParentPrefix(file.key))}
 				onDoubleClick={() => openCloudFilePreview(props.dispatch, file)}
 			>
-				<i className="far fa-file-alt" aria-hidden="true"/>
+				<span className="sidebar-cloud-folder-icon" aria-hidden="true"><JoplinsCloudFileIcon/></span>
 				<span>{file.name}</span>
+			</button>
+			<button
+				type="button"
+				className="sidebar-cloud-file-preview"
+				title={_('Preview')}
+				aria-label={_('Preview')}
+				onClick={event => {
+					event.stopPropagation();
+					openCloudFilePreview(props.dispatch, file);
+				}}
+			>
+				<JoplinsEyeIcon/>
 			</button>
 		</div>;
 	};
@@ -139,25 +158,16 @@ const SidebarTopNav: React.FC<Props> = props => {
 		const isLoading = !!loading[folder.key] && !listing;
 
 		return <div key={folder.key} className="sidebar-cloud-folder">
-			<div className={`sidebar-cloud-folder-row ${isSelected ? '-selected' : ''}`} role="treeitem" aria-selected={isSelected}>
-				{hasChildren ? (
-					<button
-						type="button"
-						className="sidebar-cloud-toggle"
-						onClick={() => toggleFolder(folder.key)}
-						title={isExpanded ? _('Collapse') : _('Expand')}
-						aria-label={isExpanded ? _('Collapse') : _('Expand')}
-						aria-expanded={isExpanded}
-					>
-						<i className={`fas fa-caret-${isExpanded ? 'down' : 'right'}`} aria-hidden="true"/>
-					</button>
-				) : <span className="sidebar-cloud-toggle-placeholder"/>}
+			<div className={`sidebar-cloud-folder-row ${isSelected ? '-selected' : ''}`} role="treeitem" aria-selected={isSelected} aria-expanded={hasChildren ? isExpanded : undefined}>
 				<button
 					type="button"
 					className="sidebar-cloud-folder-label"
-					onClick={() => openFolder(folder.key)}
+					onClick={() => {
+						if (isSelected && isExpanded) toggleFolder(folder.key);
+						else openFolder(folder.key);
+					}}
 				>
-					<i className="far fa-folder" aria-hidden="true"/>
+					<span className="sidebar-cloud-folder-icon" aria-hidden="true"><JoplinsFolderIcon/></span>
 					<span>{folder.name}</span>
 					{isLoading && <i className="fas fa-spinner fa-spin" aria-hidden="true"/>}
 				</button>
@@ -175,36 +185,23 @@ const SidebarTopNav: React.FC<Props> = props => {
 	const rootExpanded = !!expanded[''];
 
 	return <div className="sidebar-top-nav">
-		<button
-			type="button"
-			className={`sidebar-top-nav-item ${props.mainView === 'home' ? '-selected' : ''}`}
+		<SidebarNavItem
+			icon={<JoplinsHomeIcon/>}
+			label={_('Home')}
+			selected={props.mainView === 'home'}
 			onClick={() => props.dispatch({ type: 'MAIN_VIEW_SET', view: 'home' })}
-		>
-			<span className="sidebar-top-nav-toggle-placeholder"/>
-			<i className="fas fa-home" aria-hidden="true"/>
-			<span>{_('Home')}</span>
-		</button>
+		/>
 		<div className="sidebar-top-nav-cloud">
-			<div className={`sidebar-top-nav-item -cloud ${props.mainView === 'cloud' && !normalizeRelativePrefix(props.cloudDirectoryPrefix) ? '-selected' : ''}`}>
-				<button
-					type="button"
-					className="sidebar-cloud-toggle"
-					onClick={() => toggleFolder('')}
-					title={rootExpanded ? _('Collapse') : _('Expand')}
-					aria-label={rootExpanded ? _('Collapse') : _('Expand')}
-					aria-expanded={rootExpanded}
-				>
-					<i className={`fas fa-caret-${rootExpanded ? 'down' : 'right'}`} aria-hidden="true"/>
-				</button>
-				<button
-					type="button"
-					className="sidebar-top-nav-cloud-label"
-					onClick={() => openFolder('')}
-				>
-					<i className="fas fa-cloud" aria-hidden="true"/>
-					<span>{_('Cloud drive')}</span>
-				</button>
-			</div>
+			<SidebarNavItem
+				icon={<JoplinsCloudDriveIcon/>}
+				label={_('Cloud drive')}
+				selected={props.mainView === 'cloud' && !normalizeRelativePrefix(props.cloudDirectoryPrefix)}
+				expanded={rootExpanded}
+				onClick={() => {
+					if (props.mainView === 'cloud' && !normalizeRelativePrefix(props.cloudDirectoryPrefix) && rootExpanded) toggleFolder('');
+					else openFolder('');
+				}}
+			/>
 			{rootExpanded && (
 				<div className="sidebar-cloud-tree" role="tree">
 					{rootListing?.folders.map(renderFolder)}

@@ -14,7 +14,7 @@ import Folder from '@joplin/lib/models/Folder';
 import bridge from '../../../services/bridge';
 import MenuUtils from '@joplin/lib/services/commands/MenuUtils';
 import CommandService from '@joplin/lib/services/CommandService';
-import { FolderEntity } from '@joplin/lib/services/database/types';
+import { FolderEntity, NoteEntity } from '@joplin/lib/services/database/types';
 import InteropService from '@joplin/lib/services/interop/InteropService';
 import InteropServiceHelper from '../../../InteropServiceHelper';
 import Setting from '@joplin/lib/models/Setting';
@@ -23,6 +23,7 @@ import { getFolderCallbackUrl, getTagCallbackUrl } from '@joplin/lib/callbackUrl
 import { PluginStates, utils as pluginUtils } from '@joplin/lib/services/plugins/reducer';
 import { MenuItemLocation } from '@joplin/lib/services/plugins/api/types';
 import FolderItem from '../listItemComponents/FolderItem';
+import NoteItem from '../listItemComponents/NoteItem';
 import Logger from '@joplin/utils/Logger';
 import onFolderDrop from '@joplin/lib/models/utils/onFolderDrop';
 import HeaderItem from '../listItemComponents/HeaderItem';
@@ -32,6 +33,10 @@ import { focus } from '@joplin/lib/utils/focusHandler';
 import shim from '@joplin/lib/shim';
 import useOnItemClick from './useOnItemClick';
 import { ShareType, StateShare } from '@joplin/lib/services/share/reducer';
+import NoteListUtils from '../../utils/NoteListUtils';
+import type { MainView } from '../../../app.reducer';
+import LocalVaultService from '@joplin/lib/services/localVault/LocalVaultService';
+import { toSystemSlashes } from '@joplin/lib/path-utils';
 
 const Menu = bridge().Menu;
 const MenuItem: typeof MenuItemType = bridge().MenuItem;
@@ -51,6 +56,14 @@ interface Props {
 	selectedIndexes: number[];
 	listItems: ListItem[];
 	rootFolderId: string;
+	selectedFolderId: string;
+	selectedNoteIds: string[];
+	notesParentType: string;
+	mainView: MainView;
+	notes: NoteEntity[];
+	watchedNoteFiles: string[];
+	customCss: string;
+	onRetryFolderNoteLoad: (folderId: string)=> void;
 }
 
 type ItemContextMenuListener = MouseEventHandler<HTMLElement>;
@@ -103,6 +116,14 @@ const folderCommandToMenuItem = (commandId: string, folderIds: string|string[]) 
 	return new MenuItem(menuUtils.commandToStatefulMenuItem(commandId, folderIds, options));
 };
 
+const folderAbsolutePathMenuItem = (folderId: string) => new MenuItem({
+	label: _('Copy absolute path'),
+	click: () => {
+		const folderPath = LocalVaultService.instance().getFolderPath(folderId);
+		if (folderPath) clipboard.writeText(toSystemSlashes(folderPath));
+	},
+});
+
 const useOnRenderItem = (props: Props) => {
 
 	const pluginsRef = useRef<PluginStates>(null);
@@ -127,6 +148,8 @@ const useOnRenderItem = (props: Props) => {
 
 	const selectedIndexesRef = useRef(props.selectedIndexes);
 	selectedIndexesRef.current = props.selectedIndexes;
+	const selectedNoteIdsRef = useRef(props.selectedNoteIds);
+	selectedNoteIdsRef.current = props.selectedNoteIds;
 	const itemsRef = useRef(props.listItems);
 	itemsRef.current = props.listItems;
 	const getSelectedIds = useCallback(() => {
@@ -141,7 +164,43 @@ const useOnRenderItem = (props: Props) => {
 		}).filter(id => !!id);
 	}, []);
 
-	const onItemClick = useOnItemClick({ dispatch: props.dispatch, selectedIndexesRef, itemsRef });
+	const onItemClick = useOnItemClick({
+		dispatch: props.dispatch,
+		selectedIndexesRef,
+		itemsRef,
+		selectedFolderId: props.selectedFolderId,
+		notesParentType: props.notesParentType,
+	});
+
+	const onNoteContextMenu_: ItemContextMenuListener = useCallback(event => {
+		const noteId = event.currentTarget.getAttribute('data-id');
+		if (!noteId) return;
+		event.preventDefault();
+
+		const noteIds = selectedNoteIdsRef.current.includes(noteId) ? selectedNoteIdsRef.current : [noteId];
+		const note = props.notes.find(note => note.id === noteId);
+
+		const menu = NoteListUtils.makeContextMenu(noteIds, {
+			notes: props.notes,
+			dispatch: props.dispatch,
+			watchedNoteFiles: props.watchedNoteFiles,
+			plugins: props.plugins,
+			inConflictFolder: note?.parent_id === Folder.conflictFolderId(),
+			customCss: props.customCss,
+		});
+
+		menu.popup({ window: bridge().activeWindow() });
+	}, [props.notes, props.dispatch, props.watchedNoteFiles, props.plugins, props.customCss]);
+
+	const onNoteDragStart_: ItemDragListener = useCallback(event => {
+		const noteId = event.currentTarget.getAttribute('data-id');
+		if (!noteId) return;
+
+		const noteIds = selectedNoteIdsRef.current.includes(noteId) ? selectedNoteIdsRef.current : [noteId];
+		event.dataTransfer.setDragImage(new Image(), 1, 1);
+		event.dataTransfer.clearData();
+		event.dataTransfer.setData('text/x-jop-note-ids', JSON.stringify(noteIds));
+	}, []);
 
 	const onItemContextMenu: ItemContextMenuListener = useCallback(async event => {
 		const itemId = event.currentTarget.getAttribute('data-id');
@@ -195,6 +254,7 @@ const useOnRenderItem = (props: Props) => {
 			}
 
 			if (isRootFolder) {
+				menu.append(folderAbsolutePathMenuItem(itemId));
 				menu.popup({ window: bridge().activeWindow() });
 				return;
 			}
@@ -259,14 +319,6 @@ const useOnRenderItem = (props: Props) => {
 					);
 				}
 
-				// Only show the share/leave share actions for top-level folders
-				const shareFolderItem = folderCommandToMenuItem('showShareFolderDialog', itemId);
-				if (shareFolderItem.enabled) menu.append(shareFolderItem);
-				const leaveSharedFolderItem = folderCommandToMenuItem('leaveSharedFolder', itemId);
-				if (leaveSharedFolderItem.enabled) menu.append(leaveSharedFolderItem);
-				const publishFolderItem = folderCommandToMenuItem('showPublishFolderDialog', itemId);
-				if (publishFolderItem.enabled) menu.append(publishFolderItem);
-
 				menu.append(
 					new MenuItem({
 						label: _('Export'),
@@ -291,6 +343,8 @@ const useOnRenderItem = (props: Props) => {
 						},
 					}),
 				);
+
+				menu.append(folderAbsolutePathMenuItem(itemId));
 			}
 
 			if (itemType === BaseModel.TYPE_TAG && itemIds.length === 1) {
@@ -386,13 +440,6 @@ const useOnRenderItem = (props: Props) => {
 		});
 	}, [props.dispatch]);
 
-	// If at least one of the folder has an icon, then we display icons for all
-	// folders (those without one will get the default icon). This is so that
-	// visual alignment is correct for all folders, otherwise the folder tree
-	// looks messy.
-	const showFolderIcons = useMemo(() => {
-		return Folder.shouldShowFolderIcons(props.folders);
-	}, [props.folders]);
 	const publishedFolderIds = useMemo(() => {
 		const output = new Set(props.shares.filter(share => share.type === ShareType.PublishedFolder).map(share => share.folder_id));
 		for (const folder of props.folders) {
@@ -477,8 +524,23 @@ const useOnRenderItem = (props: Props) => {
 				shareId={folder.share_id}
 				isPublished={publishedFolderIds.has(folder.id)}
 				parentId={folder.parent_id}
-				showFolderIcon={showFolderIcons}
 				isRootFolder={folder.id === props.rootFolderId}
+				isActiveFolder={props.mainView === 'notes' && props.notesParentType === 'Folder' && props.selectedFolderId === folder.id}
+				noteLoadError={item.noteLoadError}
+				onRetryNoteLoad={() => props.onRetryFolderNoteLoad(folder.id)}
+				index={index}
+				itemCount={itemCount}
+			/>;
+		} else if (item.kind === ListItemType.Note) {
+			return <NoteItem
+				key={item.key}
+				anchorRef={anchorRef}
+				selectionState={selectionState}
+				note={item.note}
+				depth={item.depth}
+				noteItem_click={onItemClick}
+				onNoteDragStart_={onNoteDragStart_}
+				onNoteContextMenu_={onNoteContextMenu_}
 				index={index}
 				itemCount={itemCount}
 			/>;
@@ -527,15 +589,20 @@ const useOnRenderItem = (props: Props) => {
 		onFolderDrop_,
 		onFolderToggleClick_,
 		onItemContextMenu,
+		onNoteContextMenu_,
+		onNoteDragStart_,
 		onTagDrop_,
 		props.collapsedFolderIds,
 		props.folders,
 		publishedFolderIds,
-		showFolderIcons,
 		props.selectedIndex,
 		props.selectedIndexes,
+		props.mainView,
+		props.notesParentType,
+		props.selectedFolderId,
 		props.containerRef,
 		props.rootFolderId,
+		props.onRetryFolderNoteLoad,
 		itemCount,
 	]);
 };

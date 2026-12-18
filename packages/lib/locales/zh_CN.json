@@ -765,7 +765,7 @@
 		"单击“开始”以附加一条新的语音记忆到笔记中。"
 	],
 	"Click the eye icon in the toolbar to switch to the Markdown editor and fix the JSON manually.": [
-		""
+		"点击工具栏中的眼睛图标，切换到 Markdown 编辑器并手动修复 JSON。"
 	],
 	"Click to add tags...": [
 		"单击以添加标签……"
@@ -5303,6 +5303,9 @@
 	"Failed to load cloud drive": [
 		"加载云盘失败"
 	],
+	"Failed to load notes": [
+		"加载笔记失败"
+	],
 	"Failed to load file: %s": [
 		"加载文件失败：%s"
 	],
@@ -5350,5 +5353,110 @@
 	],
 	"Directories and notes are stored as plain Markdown files in this folder. An empty value disables file-based storage.": [
 		"目录和笔记以纯 Markdown 文件的形式保存在此文件夹中。留空可禁用文件存储。"
+	],
+	"Open file folder": [
+		"打开文件所在目录"
+	],
+	"Copy file absolute path": [
+		"复制文件绝对路径"
+	],
+	"Copy absolute path": [
+		"复制绝对路径"
+	],
+	"Create Drawnix board": [
+		"创建 Drawnix 画板"
+	],
+	"This Drawnix board could not be loaded": [
+		"无法加载此 Drawnix 画板"
+	],
+	"Toggle Drawnix / Markdown view": [
+		"切换 Drawnix / Markdown 视图"
+	],
+	"Untitled Drawnix board": [
+		"未命名 Drawnix 画板"
+	],
+	"Style": [
+		"样式"
+	],
+	"Colorful": [
+		"缤纷"
+	],
+	"Soft": [
+		"柔和"
+	],
+	"Retro": [
+		"复古"
+	],
+	"Starry": [
+		"星空"
+	],
+	"Selected node": [
+		"所选节点"
+	],
+	"Select a mind map node to edit its style.": [
+		"选中一个脑图节点后，可在这里修改样式。"
+	],
+	"Fill": [
+		"填充颜色"
+	],
+	"Border color": [
+		"边框颜色"
+	],
+	"Border width": [
+		"边框粗细"
+	],
+	"Border style": [
+		"边框线型"
+	],
+	"Solid": [
+		"实线"
+	],
+	"Dashed": [
+		"虚线"
+	],
+	"Dotted": [
+		"点线"
+	],
+	"Text color": [
+		"文字颜色"
+	],
+	"Font size": [
+		"字号"
+	],
+	"Branch color": [
+		"分支线颜色"
+	],
+	"Branch width": [
+		"分支线粗细"
+	],
+	"Node shape": [
+		"节点形状"
+	],
+	"Round rectangle": [
+		"圆角矩形"
+	],
+	"Underline": [
+		"下划线"
+	],
+	"Changes are saved automatically.": [
+		"修改会自动保存。"
+	],
+	"Auto wrap": [
+		"自动换行"
+	],
+	"Copied": [
+		"已复制"
+	],
+	"Collapse code block": [
+		"折叠代码块"
+	],
+	"Expand code block": [
+		"展开代码块"
+	],
+	"Copy code": [
+		"复制代码"
+	],
+	"Plain Text": [
+		"纯文本"
 	]
 }

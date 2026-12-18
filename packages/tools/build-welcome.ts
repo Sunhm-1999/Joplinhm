@@ -151,7 +151,7 @@ function parseNoteFile(metadata: ItemMetadata, locale: string, filePath: string)
 }
 
 async function main() {
-	const supportedLocales = ['en_GB', 'fr_FR', 'zh_CN'];
+	const supportedLocales = ['en_GB', 'zh_CN'];
 	const allContent: WelcomeAssets = {};
 
 	for (const locale of supportedLocales) {

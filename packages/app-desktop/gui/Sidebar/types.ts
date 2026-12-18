@@ -1,4 +1,4 @@
-import { FolderEntity, TagsWithNoteCountEntity } from '@joplin/lib/services/database/types';
+import { FolderEntity, NoteEntity, TagsWithNoteCountEntity } from '@joplin/lib/services/database/types';
 import { DragEventHandler, MouseEventHandler, MouseEvent as ReactMouseEvent } from 'react';
 
 export enum HeaderId {
@@ -10,6 +10,7 @@ export enum ListItemType {
 	Header = 'header',
 	Tag = 'tag',
 	Folder = 'folder',
+	Note = 'note',
 	AllNotes = 'all-notes',
 	Spacer = 'spacer',
 }
@@ -49,13 +50,19 @@ export interface FolderListItem extends BaseListItem {
 	kind: ListItemType.Folder;
 	folder: FolderEntity;
 	hasChildren: boolean;
+	noteLoadError?: boolean;
+}
+
+export interface NoteListItem extends BaseListItem {
+	kind: ListItemType.Note;
+	note: NoteEntity;
 }
 
 export interface SpacerListItem extends ToplevelListItem {
 	kind: ListItemType.Spacer;
 }
 
-export type ListItem = HeaderListItem|AllNotesListItem|TagListItem|FolderListItem|SpacerListItem;
+export type ListItem = HeaderListItem|AllNotesListItem|TagListItem|FolderListItem|NoteListItem|SpacerListItem;
 
 interface SetSelectedIndexOptions {
 	extend: boolean;

@@ -71,7 +71,6 @@ import determineProfileAndBaseDir from './determineBaseAppDirs';
 import NavService from './services/NavService';
 import getAppName from './getAppName';
 import PerformanceLogger from './PerformanceLogger';
-import Synchronizer from './Synchronizer';
 import NoteLockKey from './services/noteLock/NoteLockKey';
 import isNoteLockEnabled from './services/noteLock/isNoteLockEnabled';
 import NoteLockSession from './services/noteLock/NoteLockSession';
@@ -427,15 +426,7 @@ export default class BaseApplication {
 
 				if (this.hasGui()) {
 					void DecryptionWorker.instance().scheduleStart();
-
-					// Schedule a sync operation so that items that need to be encrypted
-					// are sent to sync target.
-					void reg.scheduleSync();
 				}
-			},
-
-			'sync.interval': async () => {
-				if (this.hasGui()) reg.setupRecurrentSync();
 			},
 
 			'ai.enabled': async () => {
@@ -489,7 +480,6 @@ export default class BaseApplication {
 		const newState = store.getState() as State;
 
 		if (this.hasGui() && ['NOTE_UPDATE_ONE', 'NOTE_DELETE', 'FOLDER_UPDATE_ONE', 'FOLDER_DELETE'].indexOf(action.type) >= 0) {
-			if (!(await reg.syncTarget().syncStarted())) void reg.scheduleSync(reg.syncAsYouTypeInterval(), { syncSteps: Synchronizer.partialSyncSteps });
 			SearchEngine.instance().scheduleSyncTables();
 		}
 
@@ -863,7 +853,6 @@ export default class BaseApplication {
 
 			if (Setting.value('env') === 'dev') {
 				Setting.setValue('showTrayIcon', false);
-				Setting.setValue('autoUpdateEnabled', false);
 				Setting.setValue('sync.interval', 3600);
 			}
 

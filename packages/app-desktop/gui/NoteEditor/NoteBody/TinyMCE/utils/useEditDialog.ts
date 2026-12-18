@@ -1,5 +1,5 @@
 import { RefObject, useMemo } from 'react';
-import type { Editor } from 'tinymce';
+import type { Editor } from 'hugerte';
 import { DispatchDidUpdateCallback, TinyMceEditorEvents } from './types';
 import { MarkupToHtmlHandler } from '../../../utils/types';
 import { _ } from '@joplin/lib/locale';
@@ -7,6 +7,7 @@ import enableTextAreaTab, { TextAreaTabHandler } from './enableTextAreaTab';
 import { MarkupToHtml } from '@joplin/renderer';
 import { getGlobalSettings } from '@joplin/renderer/types';
 import Setting from '@joplin/lib/models/Setting';
+import { detectCodeBlockLanguage } from './codeBlockLanguages';
 
 interface Props {
 	editor: Editor;
@@ -88,9 +89,10 @@ function openEditDialog(
 	editable: Element,
 ) {
 	const source = editable ? findBlockSource(editable) : newBlockSource();
+	const isCodeBlock = !editable || !!editable.querySelector(':scope > pre.hljs');
 	let tabHandler: TextAreaTabHandler|null = null;
 
-	editor.windowManager.open({
+	const dialog = editor.windowManager.open({
 		title: _('Edit'),
 		size: 'large',
 		initialData: {
@@ -99,7 +101,11 @@ function openEditDialog(
 		},
 		// eslint-disable-next-line @typescript-eslint/no-explicit-any -- TinyMCE dialog API is not exposed as a public type
 		onSubmit: async (dialogApi: any) => {
-			const newSource = newBlockSource(dialogApi.getData().languageInput, dialogApi.getData().codeTextArea, source);
+			const data = dialogApi.getData();
+			let language = data.languageInput;
+			if (!language && isCodeBlock) language = detectCodeBlockLanguage(data.codeTextArea);
+
+			const newSource = newBlockSource(language, data.codeTextArea, source);
 			const md = `${newSource.openCharacters}${newSource.content}${newSource.closeCharacters}`;
 			const result = await markupToHtml.current(MarkupToHtml.MARKUP_LANGUAGE_MARKDOWN, md, { bodyOnly: true, globalSettings: getGlobalSettings(Setting) });
 
@@ -149,6 +155,19 @@ function openEditDialog(
 		const containerDocument = editor.getContainer().ownerDocument;
 		const textAreas = containerDocument.querySelectorAll<HTMLTextAreaElement>('.tox-textarea');
 		tabHandler = enableTextAreaTab([...textAreas]);
+
+		if (isCodeBlock) {
+			for (const textArea of textAreas) {
+				textArea.addEventListener('paste', () => {
+					window.setTimeout(() => {
+						if (dialog.getData().languageInput) return;
+
+						const language = detectCodeBlockLanguage(textArea.value);
+						if (language) dialog.setData({ languageInput: language });
+					}, 0);
+				});
+			}
+		}
 	});
 }
 
