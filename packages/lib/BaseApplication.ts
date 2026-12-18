@@ -888,15 +888,6 @@ export default class BaseApplication {
 		if ('welcomeDisabled' in initArgs) Setting.setValue('welcome.enabled', !initArgs.welcomeDisabled);
 		if (isSubProfile) Setting.setValue('welcome.enabled', false);
 
-		if (!Setting.value('api.token')) {
-			void EncryptionService.instance()
-				.generateApiToken()
-			// eslint-disable-next-line promise/prefer-await-to-then -- Old code before rule was applied
-				.then((token: string) => {
-					Setting.setValue('api.token', token);
-				});
-		}
-
 		time.setDateFormat(Setting.value('dateFormat'));
 		time.setTimeFormat(Setting.value('timeFormat'));
 
