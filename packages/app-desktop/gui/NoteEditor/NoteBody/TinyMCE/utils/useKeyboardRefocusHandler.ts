@@ -1,6 +1,6 @@
 import CommandService from '@joplin/lib/services/CommandService';
 import { useEffect } from 'react';
-import type { Editor, EditorEvent } from 'tinymce';
+import type { Editor, EditorEvent } from 'hugerte';
 
 const useKeyboardRefocusHandler = (editor: Editor) => {
 	useEffect(() => {

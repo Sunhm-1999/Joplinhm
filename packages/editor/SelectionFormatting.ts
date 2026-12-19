@@ -8,8 +8,6 @@ export interface MutableSelectionFormatting {
 	inOrderedList: boolean;
 	inMath: boolean;
 	inLink: boolean;
-	spellChecking: boolean;
-	unspellCheckableRegion: boolean;
 
 	// Link data, both fields are null if not in a link.
 	linkData: {
@@ -37,8 +35,6 @@ export const defaultSelectionFormatting: SelectionFormatting = {
 	inOrderedList: false,
 	inMath: false,
 	inLink: false,
-	spellChecking: false,
-	unspellCheckableRegion: false,
 
 	linkData: {
 		linkText: null,

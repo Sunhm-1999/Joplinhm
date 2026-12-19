@@ -1,0 +1,60 @@
+.sidebar-header-icon {
+	display: inline-flex;
+	flex: 0 0 auto;
+	align-items: center;
+	justify-content: center;
+	margin-right: 6px;
+	color: var(--joplin-color-faded);
+	font-size: var(--joplins-icon-section);
+}
+
+.sidebar-folder-icon-box {
+	display: flex;
+	flex: 0 0 20px;
+	align-items: center;
+	justify-content: center;
+	width: 20px;
+	margin-right: 7px;
+	color: var(--joplin-color2);
+	font-size: var(--joplins-icon-tree);
+}
+
+.sidebar-note-add,
+.sidebar-folder-add {
+	display: inline-flex;
+	flex: 0 0 24px;
+	align-items: center;
+	justify-content: center;
+	width: 24px;
+	height: 24px;
+	margin-left: 4px;
+	padding: 0;
+	border: none;
+	border-radius: var(--joplins-radius-sm);
+	background: none;
+	color: var(--joplin-color-faded);
+	font-size: var(--joplins-icon-control);
+	cursor: pointer;
+
+	&:hover,
+	&:focus-visible {
+		background-color: var(--joplin-background-color-hover2);
+		color: var(--joplin-color2);
+	}
+
+	&:disabled {
+		cursor: default;
+		opacity: 0.55;
+	}
+}
+
+.list-item-wrapper.-selected {
+	> .list-item .sidebar-note-icon,
+	> .list-item .sidebar-folder-icon-box {
+		color: var(--joplin-color4);
+	}
+
+	> .list-item .sidebar-note-icon {
+		opacity: 1;
+	}
+}

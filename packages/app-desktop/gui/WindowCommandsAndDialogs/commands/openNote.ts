@@ -21,6 +21,10 @@ export const runtime = (): CommandRuntime => {
 				noteId: note.id,
 				hash,
 			});
+			context.dispatch({
+				type: 'MAIN_VIEW_SET',
+				view: 'notes',
+			});
 		},
 	};
 };

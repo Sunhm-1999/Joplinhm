@@ -7,10 +7,8 @@ import ItemChangeUtils from '../ItemChangeUtils';
 import shim from '../../shim';
 import filterParser, { Term } from './filterParser';
 import queryBuilder from './queryBuilder';
-import { ItemChangeEntity, NoteEntity, SqlQuery } from '../database/types';
-import Resource from '../../models/Resource';
+import { ItemChangeEntity, NoteEntity } from '../database/types';
 import JoplinDatabase from '../../JoplinDatabase';
-import NoteResource from '../../models/NoteResource';
 import BaseItem from '../../models/BaseItem';
 import { isCallbackUrl, parseCallbackUrl } from '../../callbackUrlUtils';
 import replaceUnsupportedCharacters from '../../utils/replaceUnsupportedCharacters';
@@ -279,66 +277,6 @@ export default class SearchEngine {
 		}
 
 		await ItemChangeUtils.deleteProcessedChanges();
-
-		interface LastProcessedResource {
-			id: string;
-			updated_time: number;
-		}
-
-		const lastProcessedResource: LastProcessedResource = !Setting.value('searchEngine.lastProcessedResource') ? { updated_time: 0, id: '' } : JSON.parse(Setting.value('searchEngine.lastProcessedResource'));
-
-		this.logger().info('Updating items_normalized from', lastProcessedResource);
-
-		try {
-			while (true) {
-				const resources = await Resource.allForNormalization(
-					lastProcessedResource.updated_time,
-					lastProcessedResource.id,
-					100,
-					{
-						fields: ['id', 'title', 'ocr_text', 'updated_time'],
-					},
-				);
-
-				if (!resources.length) break;
-
-				const queries: SqlQuery[] = [];
-
-				for (const resource of resources) {
-					queries.push({
-						sql: 'DELETE FROM items_normalized WHERE item_id = ? AND item_type = ?',
-						params: [
-							resource.id,
-							ModelType.Resource,
-						],
-					});
-
-					queries.push({
-						sql: `
-							INSERT INTO items_normalized(item_id, item_type, title, body, user_updated_time)
-							VALUES (?, ?, ?, ?, ?)`,
-						params: [
-							resource.id,
-							ModelType.Resource,
-							this.normalizeText_(resource.title),
-							this.normalizeText_(resource.ocr_text),
-							resource.updated_time,
-						],
-					});
-
-					report.inserted++;
-
-					lastProcessedResource.id = resource.id;
-					lastProcessedResource.updated_time = resource.updated_time;
-				}
-
-				await this.db().transactionExecBatch(queries);
-				Setting.setValue('searchEngine.lastProcessedResource', JSON.stringify(lastProcessedResource));
-				await Setting.saveAll();
-			}
-		} catch (error) {
-			this.logger().error('SearchEngine: Error while processing resources:', error);
-		}
 
 		this.logger().info(sprintf('SearchEngine: Updated FTS table in %dms. Inserted: %d. Deleted: %d', Date.now() - startTime, report.inserted, report.deleted));
 
@@ -865,8 +803,6 @@ export default class SearchEngine {
 				const { query, params } = queryBuilder(parsedQuery.allTerms, useFts);
 
 				rows = await this.db().selectAll<ProcessResultsRow>(query, params);
-				const queryHasFilters = !!parsedQuery.allTerms.find(t => t.name !== 'text');
-
 				rows = rows.map(r => {
 					return {
 						...r,
@@ -874,56 +810,6 @@ export default class SearchEngine {
 						searchType: [searchType],
 					};
 				});
-
-				if (!queryHasFilters && Setting.value('ocr.searchInExtractedContent')) {
-					const toSearch = parsedQuery.allTerms.map(t => t.value).join(' ');
-
-					let itemRows: ProcessResultsRow[] = [];
-
-					try {
-						itemRows = await this.db().selectAll<ProcessResultsRow>(`
-							SELECT
-								id,
-								title,
-								user_updated_time,
-								offsets(items_fts) AS offsets,
-								matchinfo(items_fts, 'pcnalx') AS matchinfo,
-								item_id,
-								item_type
-							FROM items_fts
-							WHERE title MATCH ? OR body MATCH ?
-						`, [toSearch, toSearch]);
-					} catch (error) {
-						// Android <= 25 doesn't support the following syntax:
-						//    WHERE title MATCH ? OR body MATCH ?
-						// Thus, we skip resource search on these devices.
-						if (!error.message?.includes?.('unable to use function MATCH in the requested context')) {
-							throw error;
-						}
-					}
-
-					const resourcesToNotes = await NoteResource.associatedResourceNotes(
-						itemRows.map(r => r.item_id),
-						{
-							fields: ['note_id', 'parent_id', 'deleted_time'],
-						},
-					);
-
-					const deletedNoteIds: string[] = [];
-
-					for (const itemRow of itemRows) {
-						const notes = resourcesToNotes[itemRow.item_id];
-						const note = notes && notes.length ? notes[0] : null;
-						if (note && note.deleted_time) deletedNoteIds.push(note.note_id);
-						itemRow.id = note ? note.note_id : null;
-						itemRow.parent_id = note ? note.parent_id : null;
-					}
-
-					if (!options.includeOrphanedResources) itemRows = itemRows.filter(r => !!r.id);
-					itemRows = itemRows.filter(r => !deletedNoteIds.includes(r.id));
-
-					rows = rows.concat(itemRows);
-				}
 
 				this.processResults_(rows as ProcessResultsRow[], parsedQuery, useFts);
 			} catch (error) {

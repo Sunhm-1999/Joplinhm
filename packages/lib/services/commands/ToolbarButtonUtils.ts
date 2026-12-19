@@ -15,6 +15,7 @@ export interface ToolbarButtonInfo {
 	iconName: string;
 	enabled: boolean;
 	visible: boolean;
+	active?: boolean;
 	onClick(): void;
 	title: string;
 }

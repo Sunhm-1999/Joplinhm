@@ -26,32 +26,32 @@ describe('app.reducer', () => {
 
 		let newState = appReducer(state, {
 			type: 'DIALOG_OPEN',
-			name: 'syncWizard',
+			name: 'masterPassword',
 		});
 
 		expect(newState.dialogs.length).toBe(1);
-		expect(newState.dialogs[0].name).toBe('syncWizard');
+		expect(newState.dialogs[0].name).toBe('masterPassword');
 
 		expect(() => appReducer(newState, {
 			type: 'DIALOG_OPEN',
-			name: 'syncWizard',
+			name: 'masterPassword',
 		})).toThrow();
 
 		newState = appReducer(newState, {
 			type: 'DIALOG_CLOSE',
-			name: 'syncWizard',
+			name: 'masterPassword',
 		});
 
 		expect(newState.dialogs.length).toBe(0);
 
 		expect(() => appReducer(newState, {
 			type: 'DIALOG_CLOSE',
-			name: 'syncWizard',
+			name: 'masterPassword',
 		})).toThrow();
 
 		newState = appReducer(newState, {
 			type: 'DIALOG_OPEN',
-			name: 'syncWizard',
+			name: 'masterPassword',
 		});
 
 		newState = appReducer(newState, {
@@ -60,9 +60,29 @@ describe('app.reducer', () => {
 		});
 
 		expect(newState.dialogs).toEqual([
-			{ name: 'syncWizard', props: {} },
+			{ name: 'masterPassword', props: {} },
 			{ name: 'setPassword', props: {} },
 		]);
+	});
+
+	it('should track cloud file preview windows', () => {
+		let state = createAppDefaultState({});
+
+		state = appReducer(state, {
+			type: 'CLOUD_FILE_PREVIEW_OPEN',
+			windowId: 'preview-1',
+			fileKey: 'note.md',
+			fileName: 'note.md',
+		});
+		expect(state.cloudFilePreviews).toEqual([
+			{ windowId: 'preview-1', fileKey: 'note.md', fileName: 'note.md' },
+		]);
+
+		state = appReducer(state, {
+			type: 'CLOUD_FILE_PREVIEW_CLOSE',
+			windowId: 'preview-1',
+		});
+		expect(state.cloudFilePreviews).toEqual([]);
 	});
 
 	it('aI_STATUS_UPDATE merges a partial payload without clobbering unrelated fields', () => {

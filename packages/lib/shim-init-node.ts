@@ -1,5 +1,4 @@
 import shim, { CreatePdfFromImagesOptions, CreateResourceFromPathOptions, PdfInfo, PdfPageImage } from './shim';
-import createAccessiblePdf from './services/ocr/utils/createAccessiblePdf';
 import GeolocationNode from './geolocation-node';
 import { setLocale, defaultLocale, closestSupportedLocale } from './locale';
 import FsDriverNode from './fs-driver-node';
@@ -199,11 +198,10 @@ function shimInit(options: ShimInitOptions = null) {
 	};
 
 	shim.detectAndSetLocale = function(Setting: typeof import('./models/Setting').default) {
-		let locale = shim.isElectron() ? shim.electronBridge().getLocale() : process.env.LANG;
+		// Desktop builds default to Simplified Chinese rather than the OS locale.
+		let locale = shim.isElectron() ? defaultLocale() : process.env.LANG;
 		if (!locale) locale = defaultLocale();
-		locale = locale.split('.');
-		locale = locale[0];
-		locale = closestSupportedLocale(locale);
+		locale = closestSupportedLocale(locale.split('.')[0]);
 		Setting.setValue('locale', locale);
 		setLocale(locale);
 		return locale;
@@ -285,18 +283,8 @@ function shimInit(options: ShimInitOptions = null) {
 			};
 
 			const canResize = image.width > maxDim || image.height > maxDim;
-			if (canResize) {
-				if (resizeLargeImages === 'alwaysAsk') {
-					const Yes = 0, No = 1, Cancel = 2;
-					const userAnswer = await shim.showMessageBox(`${_('You are about to attach a large image (%dx%d pixels). Would you like to resize it down to %d pixels before attaching it?', image.width, image.height, maxDim)}\n\n${_('(You may disable this prompt in the options)')}`, {
-						buttons: [_('Yes'), _('No'), _('Cancel')],
-					});
-					if (userAnswer === Yes) return await saveResizedImage();
-					if (userAnswer === No) return await saveOriginalImage();
-					if (userAnswer === Cancel) return false;
-				} else if (resizeLargeImages === 'alwaysResize') {
-					return await saveResizedImage();
-				}
+			if (canResize && ['alwaysAsk', 'alwaysResize'].includes(resizeLargeImages)) {
+				return await saveResizedImage();
 			}
 
 			return await saveOriginalImage();
@@ -956,35 +944,6 @@ function shimInit(options: ShimInitOptions = null) {
 		return { pageCount: doc.numPages };
 	};
 
-	shim.createAccessiblePdf = async (originalPdfPath: string, ocrDetails: string, outputPath: string, tempDir: string): Promise<void> => {
-		const workDir = `${tempDir}/accessible_pdf_${Date.now()}`;
-		await shim.fsDriver().mkdir(workDir);
-
-		try {
-			// Convert PDF pages to images with dimensions
-			const pageImages = await shim.pdfToImagesWithDimensions(originalPdfPath, workDir);
-
-			// Read all images into buffers with their dimensions
-			const pageImagesWithBuffers: { buffer: Buffer; width: number; height: number }[] = [];
-			for (const pageImage of pageImages) {
-				const buffer = await fs.readFile(pageImage.path);
-				pageImagesWithBuffers.push({
-					buffer,
-					width: pageImage.width,
-					height: pageImage.height,
-				});
-			}
-
-			// Create the accessible PDF
-			const pdfBytes = await createAccessiblePdf(pageImagesWithBuffers, ocrDetails);
-
-			// Write the output file
-			await writeFile(outputPath, pdfBytes);
-		} finally {
-			// Clean up work directory
-			await shim.fsDriver().remove(workDir);
-		}
-	};
 }
 
 export { shimInit, setupProxySettings };

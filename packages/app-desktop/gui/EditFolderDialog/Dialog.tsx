@@ -80,6 +80,10 @@ export default function(props: Props) {
 					type: 'FOLDER_SELECT',
 					id: savedFolder.id,
 				});
+				props.dispatch({
+					type: 'MAIN_VIEW_SET',
+					view: 'notes',
+				});
 			} catch (error) {
 				bridge().showErrorMessageBox(error.message);
 			}
@@ -166,7 +170,7 @@ export default function(props: Props) {
 		);
 	}
 
-	const dialogTitle = isNew ? _('Create notebook') : _('Edit notebook');
+	const dialogTitle = isNew ? _('Create directory') : _('Edit directory');
 
 	function renderDialogWrapper() {
 		return (

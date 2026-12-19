@@ -198,15 +198,26 @@ export default class InteropServiceHelper {
 
 		let path = null;
 
+		const defaultExportPath = Setting.value('localVault.exportPath');
+		if (defaultExportPath) {
+			try {
+				await shim.fsDriver().mkdir(defaultExportPath);
+			} catch (error) {
+				console.warn('Could not create default export path:', error);
+			}
+		}
+
 		if (module.target === 'file') {
 			const noteId = options.sourceNoteIds && options.sourceNoteIds.length ? options.sourceNoteIds[0] : null;
+			const defaultFilename = await this.defaultFilename(noteId, module.fileExtensions[0]);
 			path = await bridge().showSaveDialog({
 				filters: [{ name: module.description, extensions: module.fileExtensions }],
-				defaultPath: await this.defaultFilename(noteId, module.fileExtensions[0]),
+				defaultPath: defaultExportPath ? `${defaultExportPath}/${defaultFilename}` : defaultFilename,
 			});
 		} else {
 			path = await bridge().showOpenDialog({
 				properties: ['openDirectory', 'createDirectory'],
+				defaultPath: defaultExportPath || undefined,
 			});
 		}
 

@@ -43,13 +43,14 @@ import { parseShareCache } from '@joplin/lib/services/share/reducer';
 import useAsyncEffect from '@joplin/lib/hooks/useAsyncEffect';
 import { ModelType } from '@joplin/lib/BaseModel';
 import BaseItem from '@joplin/lib/models/BaseItem';
+import { JoplinsNotebooksIcon } from '../joplinsIcons';
 import { ErrorCode } from '@joplin/lib/errors';
 import ItemChange from '@joplin/lib/models/ItemChange';
 import PlainEditor from './NoteBody/PlainEditor/PlainEditor';
 import CodeMirror6 from './NoteBody/CodeMirror/v6/CodeMirror';
 import CodeMirror5 from './NoteBody/CodeMirror/v5/CodeMirror';
-import WhiteboardEditor from './NoteBody/WhiteboardEditor/WhiteboardEditor';
-import { hasWhiteboardFence } from '@joplin/lib/services/whiteboard/parse';
+import DrawnixEditor from './NoteBody/DrawnixEditor/DrawnixEditor';
+import { hasDrawnixFence } from '@joplin/lib/services/drawnix';
 import { openItemById } from './utils/contextMenu';
 import { MarkupLanguage } from '@joplin/renderer';
 import useScrollWhenReadyOptions from './utils/useScrollWhenReadyOptions';
@@ -68,6 +69,7 @@ import getResourceBaseUrl from './utils/getResourceBaseUrl';
 import useInitialCursorLocation from './utils/useInitialCursorLocation';
 import NotePositionService, { EditorCursorLocations } from '@joplin/lib/services/NotePositionService';
 import { blur } from '@joplin/lib/utils/focusHandler';
+import RecentNotesService from '../../services/recentNotes/RecentNotesService';
 
 const debounce = require('debounce');
 
@@ -169,6 +171,11 @@ function NoteEditorContent(props: NoteEditorProps) {
 	});
 	setFormNoteRef.current = setFormNote;
 	formNoteRef.current = { ...formNote };
+
+	useEffect(() => {
+		if (!formNote.id || formNote.id !== effectiveNoteId) return;
+		RecentNotesService.record(formNote.id);
+	}, [formNote.id, effectiveNoteId]);
 
 	useEffect(() => {
 		if (!isNoteLockEnabled()) return () => {};
@@ -541,7 +548,7 @@ function NoteEditorContent(props: NoteEditorProps) {
 		setShowLocalSearch,
 		useLocalSearch: showLocalSearch,
 		searchMarkers: searchMarkers,
-		visiblePanes: props.noteVisiblePanes || ['editor', 'viewer'],
+		visiblePanes: props.noteVisiblePanes || ['editor'],
 		keyboardMode: Setting.value('editor.keyboardMode'),
 		enableTextPatterns: Setting.value('editor.enableTextPatterns'),
 		tabMovesFocus: props.tabMovesFocus,
@@ -569,22 +576,22 @@ function NoteEditorContent(props: NoteEditorProps) {
 
 	let editor = null;
 
-	const noteHasWhiteboardFence = markupLanguage === MarkupLanguage.Markdown
-		&& hasWhiteboardFence(formNote.body);
+	const noteHasDrawnixFence = markupLanguage === MarkupLanguage.Markdown
+		&& hasDrawnixFence(formNote.body);
 
-	const useWhiteboardEditor = builtInEditorVisible
-		&& noteHasWhiteboardFence
-		&& !props.whiteboardForceMarkdown?.[formNote.id];
+	const useDrawnixEditor = builtInEditorVisible
+		&& noteHasDrawnixFence
+		&& !props.drawnixForceMarkdown?.[formNote.id];
 
-	// Mirror "active note is a whiteboard" to redux so the NoteToolbar can
+	// Mirror "active note is a Drawnix board" to redux so the NoteToolbar can
 	// show the editor toggle. We can't compute this from the redux note list
 	// because note bodies aren't in the preview fields.
 	useEffect(() => {
-		props.dispatch({ type: 'WHITEBOARD_ACTIVE_NOTE_SET', value: noteHasWhiteboardFence, windowId });
-	}, [noteHasWhiteboardFence, windowId, props.dispatch]);
+		props.dispatch({ type: 'DRAWNIX_ACTIVE_NOTE_SET', value: noteHasDrawnixFence, windowId });
+	}, [noteHasDrawnixFence, windowId, props.dispatch]);
 
-	if (useWhiteboardEditor) {
-		editor = <WhiteboardEditor key={formNote.id} {...editorProps}/>;
+	if (useDrawnixEditor) {
+		editor = <DrawnixEditor key={formNote.id} {...editorProps}/>;
 	} else if (builtInEditorVisible) {
 		if (props.bodyEditor === 'TinyMCE') {
 			editor = <TinyMCE {...editorProps}/>;
@@ -716,7 +723,7 @@ function NoteEditorContent(props: NoteEditorProps) {
 			return (
 				<div style={{ paddingTop: 10, paddingBottom: 10, paddingLeft: theme.editorPaddingLeft }}>
 					<Button
-						iconName="icon-notebooks"
+						icon={<JoplinsNotebooksIcon/>}
 						level={ButtonLevel.Primary}
 						title={_('In: %s', substrWithEllipsis(formNoteFolder.title, 0, 100))}
 						onClick={() => {
@@ -903,7 +910,6 @@ const mapStateToProps = (state: AppState, ownProps: ConnectProps) => {
 		toolbarButtonInfos: toolbarButtonUtils.commandsToToolbarButtons([
 			'historyBackward',
 			'historyForward',
-			'toggleEditors',
 			'toggleExternalEditing',
 		], whenClauseContext, KeymapService.instance()),
 		setTagsToolbarButtonInfo: toolbarButtonUtils.commandsToToolbarButtons([
@@ -921,7 +927,7 @@ const mapStateToProps = (state: AppState, ownProps: ConnectProps) => {
 		enableHtmlToMarkdownBanner: state.settings['editor.enableHtmlToMarkdownBanner'],
 		enableInEditorRendering: state.settings['editor.inlineRendering'],
 		showNoteLinkIcon: state.settings['notes.showNoteLinkIcon'],
-		whiteboardForceMarkdown: windowState.whiteboardForceMarkdown ?? {},
+		drawnixForceMarkdown: windowState.drawnixForceMarkdown ?? {},
 		noteLockSessionUnlocked: state.noteLockSessionUnlocked,
 		hasNoteLockKey: hasNoteLockKey(state.settings['syncInfoCache']),
 		editorNoteReloadTimeRequest: windowState.windowEditorNoteReloadTimeRequest,

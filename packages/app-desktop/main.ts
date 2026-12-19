@@ -4,7 +4,7 @@ import './utils/sourceMapSetup';
 import { app as electronApp } from 'electron';
 require('@electron/remote/main').initialize();
 import ElectronAppWrapper from './ElectronAppWrapper';
-import { pathExistsSync, readFileSync, mkdirpSync } from 'fs-extra';
+import { mkdirpSync } from 'fs-extra';
 import { initBridge } from './bridge';
 import Logger from '@joplin/utils/Logger';
 import FsDriverNode from '@joplin/lib/fs-driver-node';
@@ -57,19 +57,6 @@ mkdirpSync(rootProfileDir);
 // https://www.electron.build/nsis.html#guid-vs-application-name
 electronApp.setAppUserModelId(appId);
 
-const settingsPath = `${rootProfileDir}/settings.json`;
-let autoUploadCrashDumps = false;
-
-if (pathExistsSync(settingsPath)) {
-	const settingsContent = readFileSync(settingsPath, 'utf8');
-	try {
-		const settings = JSON.parse(settingsContent);
-		autoUploadCrashDumps = !!settings && !!settings.autoUploadCrashDumps;
-	} catch (error) {
-		console.error(`Could not load settings: ${settingsPath}:`, error);
-	}
-}
-
 electronApp.setAsDefaultProtocolClient('joplin');
 void registerCustomProtocols();
 
@@ -84,7 +71,7 @@ type ExtendedGlobal = {
 	joplinBridge: unknown;
 };
 (globalThis as unknown as ExtendedGlobal).joplinBridge = (
-	initBridge(wrapper, appId, appName, rootProfileDir, autoUploadCrashDumps, altInstanceId)
+	initBridge(wrapper, appId, appName, rootProfileDir, altInstanceId)
 );
 
 wrapper.start().catch((error) => {

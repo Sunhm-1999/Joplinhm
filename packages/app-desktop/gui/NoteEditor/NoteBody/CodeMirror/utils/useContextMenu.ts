@@ -6,7 +6,6 @@ import { PluginStates } from '@joplin/lib/services/plugins/reducer';
 import { MenuItemLocation } from '@joplin/lib/services/plugins/api/types';
 import MenuUtils from '@joplin/lib/services/commands/MenuUtils';
 import CommandService from '@joplin/lib/services/CommandService';
-import SpellCheckerService from '@joplin/lib/services/spellChecker/SpellCheckerService';
 import type CodeMirrorControl from '@joplin/editor/CodeMirror/CodeMirrorControl';
 import bridge from '../../../../../services/bridge';
 import Setting from '@joplin/lib/models/Setting';
@@ -114,9 +113,6 @@ const useContextMenu = (props: ContextMenuProps) => {
 	const editorRef = props.editorRef;
 	const windowId = useContext(WindowIdContext);
 
-	// The below code adds support for spellchecking when it is enabled
-	// It might be buggy, refer to the below issue
-	// https://github.com/laurent22/joplin/pull/3974#issuecomment-718936703
 	useEffect(() => {
 		const targetWindow = bridge().windowById(windowId);
 		if (!targetWindow) return ()=> {};
@@ -141,9 +137,6 @@ const useContextMenu = (props: ContextMenuProps) => {
 			const containerDoc = props.containerRef.current?.ownerDocument;
 			const elements = containerDoc?.getElementsByClassName(props.editorClassName);
 
-			// Note: We can't check inputFieldType here. When spellcheck is enabled,
-			// params.inputFieldType is "none". When spellcheck is disabled,
-			// params.inputFieldType is "plainText". Thus, such a check would be inconsistent.
 			if (!elements?.length || (!isEditable && !allowNonEditable)) return false;
 
 			// Checks whether the element the pointer clicked on is inside the editor.
@@ -314,25 +307,6 @@ const useContextMenu = (props: ContextMenuProps) => {
 
 			const menu = new Menu();
 			appendEditMenuItems(menu);
-
-			const spellCheckerMenuItems = SpellCheckerService.instance().contextMenuItems(params.misspelledWord, params.dictionarySuggestions);
-
-			for (const item of spellCheckerMenuItems) {
-				menu.append(new MenuItem(item));
-			}
-
-			// CodeMirror 5 only:
-			// Typically CodeMirror handles all interactions itself (highlighting etc.)
-			// But in the case of clicking a misspelled word, we need electron to handle the click
-			// The result is that CodeMirror doesn't know what's been selected and doesn't
-			// move the cursor into the correct location.
-			// and when the user selects a new spelling it will be inserted in the wrong location
-			// So in this situation, we use must manually align the internal codemirror selection
-			// to the contextmenu selection
-			if (editorRef.current && !editorRef.current.cm6 && spellCheckerMenuItems.length > 0) {
-				// eslint-disable-next-line @typescript-eslint/no-explicit-any -- CodeMirror 5 editor's runtime alignSelection method is not in the type
-				(editorRef.current as any).alignSelection(params);
-			}
 
 			const extraItems = await handleEditorContextMenuFilter({
 				itemType: ContextMenuItemType.Text,

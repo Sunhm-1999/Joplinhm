@@ -425,10 +425,12 @@ const CodeMirror = (props: NoteBodyEditorProps, ref: ForwardedRef<NoteBodyEditor
 	return (
 		<ErrorBoundary message="The text editor encountered a fatal error and could not continue. The error might be due to a plugin, so please try to disable some of them and try again.">
 			<div style={styles.root} ref={rootRef}>
-				<div style={styles.rowToolbar}>
-					<Toolbar themeId={props.themeId} windowId={windowId}/>
-					{props.noteToolbar}
-				</div>
+				{props.visiblePanes.includes('editor') && (
+					<div style={styles.rowToolbar}>
+						<Toolbar themeId={props.themeId} windowId={windowId}/>
+						{props.noteToolbar}
+					</div>
+				)}
 				{editorViewerRow}
 			</div>
 		</ErrorBoundary>

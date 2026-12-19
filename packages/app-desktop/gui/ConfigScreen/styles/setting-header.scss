@@ -2,8 +2,9 @@
 .setting-header {
 	display: block;
 	color: var(--joplin-color);
-	font-size: calc(var(--joplin-font-size) * 1.25);
-	font-weight: 500;
+	font-family: var(--joplins-font-title);
+	font-size: var(--joplins-type-section);
+	font-weight: var(--joplins-section-weight);
 	margin-bottom: var(--joplin-main-padding);
-	line-height: var(--joplin-line-height);
+	line-height: var(--joplins-line-tight);
 }

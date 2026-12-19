@@ -14,7 +14,6 @@ import { _ } from '@joplin/lib/locale';
 import { AppState } from '../app.reducer';
 import { saveLayout, loadLayout } from './ResizableLayout/utils/persist';
 import Setting from '@joplin/lib/models/Setting';
-import shouldShowMissingPasswordWarning from '@joplin/lib/components/shared/config/shouldShowMissingPasswordWarning';
 import { produce } from 'immer';
 import shim from '@joplin/lib/shim';
 import bridge from '../services/bridge';
@@ -25,30 +24,28 @@ import iterateItems from './ResizableLayout/utils/iterateItems';
 import removeItem from './ResizableLayout/utils/removeItem';
 import EncryptionService from '@joplin/lib/services/e2ee/EncryptionService';
 import { ShareInvitation, StateShare } from '@joplin/lib/services/share/reducer';
-import { onAllowUnencryptedUploads, onKeepHeldBackChanges, plaintextUploadBannerMessage } from '@joplin/lib/services/synchronizer/utils/plaintextUploadHeldBackItems';
 import removeKeylessItems from './ResizableLayout/utils/removeKeylessItems';
 import { localSyncInfoFromState } from '@joplin/lib/services/synchronizer/syncInfoUtils';
 import { isCallbackUrl } from '@joplin/lib/callbackUrlUtils';
 import executeCallbackUrl from './MainScreen/handleCallbackUrl';
 import ElectronAppWrapper from '../ElectronAppWrapper';
-import { resolveE2eeEnabledStateConflict, showMissingMasterKeyMessage } from '@joplin/lib/services/e2ee/utils';
+import { showMissingMasterKeyMessage } from '@joplin/lib/services/e2ee/utils';
 import { MasterKeyEntity } from '@joplin/lib/services/e2ee/types';
 import invitationRespond from '@joplin/lib/services/share/invitationRespond';
 import restart from '../services/restart';
 import { connect } from 'react-redux';
 import TrashNotification from './TrashNotification/TrashNotification';
-import UpdateNotification from './UpdateNotification/UpdateNotification';
 import PluginNotification from './PluginNotification/PluginNotification';
 import { Toast } from '@joplin/lib/services/plugins/api/types';
 import Logger from '@joplin/utils/Logger';
-import checkForUpdates, { isReleaseVersion } from '../checkForUpdates';
+import { MainView } from '../app.reducer';
+import setLayoutItemProps from './ResizableLayout/utils/setLayoutItemProps';
 
 const logger = Logger.create('MainScreen');
 
 import { ipcRenderer } from 'electron';
 import layoutKeyToLabel from '../utils/layout/layoutKeyToLabel';
 import MainLayoutPane from './MainLayoutPane';
-import { reg } from '@joplin/lib/registry';
 
 interface Props {
 	plugins: PluginStates;
@@ -58,11 +55,7 @@ interface Props {
 	mainLayout: LayoutItem;
 	style: React.CSSProperties & { width?: number; height?: number };
 	layoutMoveMode: boolean;
-	shouldUpgradeSyncTarget: boolean;
-	hasDisabledSyncItems: boolean;
-	plaintextUploadHeldBackItemIds: string[];
 	hasDisabledEncryptionItems: boolean;
-	hasMissingSyncCredentials: boolean;
 	showMissingMasterKeyMessage: boolean;
 	showNeedUpgradingMasterKeyMessage: boolean;
 	showShouldReencryptMessage: boolean;
@@ -70,33 +63,19 @@ interface Props {
 	shareInvitations: ShareInvitation[];
 	isSafeMode: boolean;
 	enableLegacyMarkdownEditor: boolean;
-	needApiAuth: boolean;
 	processingShareInvitationResponse: boolean;
 	isResettingLayout: boolean;
 	lastDeletion: StateLastDeletion;
 	lastDeletionNotificationTime: number;
-	mustUpgradeAppMessage: string;
-	syncTargetAppMinVersion: string;
-	mustFixPpk: boolean;
-	showInvalidJoplinCloudCredential: boolean;
-	showReEnableEncryptionBanner: boolean;
 	toast: Toast;
 	shouldSwitchToAppleSiliconVersion: boolean;
-}
-
-interface ShareFolderDialogOptions {
-	folderId: string;
-	visible: boolean;
+	mainView: MainView;
 }
 
 interface State {
 	promptOptions: Record<string, unknown> | null;
 	notePropertiesDialogOptions: Record<string, unknown>;
 	noteContentPropertiesDialogOptions: Record<string, unknown>;
-	shareNoteDialogOptions: Record<string, unknown>;
-	shareFolderDialogOptions: ShareFolderDialogOptions;
-	syncTargetAppMinVersionIsRelease: boolean | null;
-	didSyncTargetAppMinVersionReleaseLoadFail: boolean;
 }
 
 const StyledUserWebviewDialogContainer = styled.div`
@@ -134,13 +113,6 @@ class MainScreenComponent extends React.Component<Props, State> {
 			promptOptions: null,
 			notePropertiesDialogOptions: {},
 			noteContentPropertiesDialogOptions: {},
-			shareNoteDialogOptions: {},
-			shareFolderDialogOptions: {
-				visible: false,
-				folderId: '',
-			},
-			syncTargetAppMinVersionIsRelease: null,
-			didSyncTargetAppMinVersionReleaseLoadFail: false,
 		};
 
 		this.updateMainLayout(this.buildLayout(props.plugins));
@@ -363,12 +335,6 @@ class MainScreenComponent extends React.Component<Props, State> {
 			});
 		}
 
-		if (
-			this.props.mustUpgradeAppMessage !== prevProps.mustUpgradeAppMessage ||
-			this.props.syncTargetAppMinVersion !== prevProps.syncTargetAppMinVersion
-		) {
-			void this.loadSyncTargetAppMinVersionIsRelease();
-		}
 	}
 
 	public layoutModeListenerKeyDown(event: KeyboardEvent) {
@@ -379,35 +345,11 @@ class MainScreenComponent extends React.Component<Props, State> {
 
 	public componentDidMount() {
 		window.addEventListener('keydown', this.layoutModeListenerKeyDown);
-		void this.loadSyncTargetAppMinVersionIsRelease();
 	}
 
 	public componentWillUnmount() {
 		window.removeEventListener('resize', this.window_resize);
 		window.removeEventListener('keydown', this.layoutModeListenerKeyDown);
-	}
-
-	private async loadSyncTargetAppMinVersionIsRelease() {
-		const version = this.props.syncTargetAppMinVersion;
-
-		this.setState({
-			syncTargetAppMinVersionIsRelease: null,
-			didSyncTargetAppMinVersionReleaseLoadFail: false,
-		});
-		if (!this.props.mustUpgradeAppMessage || !version) return;
-
-		try {
-			const syncTargetAppMinVersionIsRelease = await isReleaseVersion(version);
-			if (!this.props.mustUpgradeAppMessage || this.props.syncTargetAppMinVersion !== version) return;
-			this.setState({
-				syncTargetAppMinVersionIsRelease,
-				didSyncTargetAppMinVersionReleaseLoadFail: syncTargetAppMinVersionIsRelease === null,
-			});
-		} catch (error) {
-			logger.error(error);
-			if (!this.props.mustUpgradeAppMessage || this.props.syncTargetAppMinVersion !== version) return;
-			this.setState({ didSyncTargetAppMinVersionReleaseLoadFail: true });
-		}
 	}
 
 	public rootLayoutSize() {
@@ -505,13 +447,6 @@ class MainScreenComponent extends React.Component<Props, State> {
 	public renderNotification(theme: ThemeStyle, styles: Record<string, React.CSSProperties>) {
 		if (!this.messageBoxVisible()) return null;
 
-		const onViewStatusScreen = () => {
-			this.props.dispatch({
-				type: 'NAV_GO',
-				routeName: 'Status',
-			});
-		};
-
 		const onViewEncryptionConfigScreen = () => {
 			this.props.dispatch({
 				type: 'NAV_GO',
@@ -522,40 +457,9 @@ class MainScreenComponent extends React.Component<Props, State> {
 			});
 		};
 
-		const onViewJoplinCloudLoginScreen = () => {
-			this.props.dispatch({
-				type: 'NAV_GO',
-				routeName: 'JoplinCloudLogin',
-			});
-		};
-
-		const onDisableSync = () => {
-			Setting.setValue('sync.target', null);
-		};
-
-		const onViewSyncSettingsScreen = () => {
-			this.props.dispatch({
-				type: 'NAV_GO',
-				routeName: 'Config',
-				props: {
-					defaultSection: 'sync',
-				},
-			});
-		};
-
 		const onDownloadAppleSiliconVersion = () => {
 			// The website should redirect to the correct version
 			shim.openUrl('https://joplinapp.org/download/');
-		};
-
-		const onCheckForUpdates = () => {
-			void checkForUpdates(false, bridge().mainWindow(), { includePreReleases: false });
-		};
-
-		const onRestartAndUpgrade = async () => {
-			Setting.setValue('sync.upgradeState', Setting.SYNC_UPGRADE_STATE_MUST_DO);
-			await Setting.saveAll();
-			await restart();
 		};
 
 		const onDisableSafeModeAndRestart = async () => {
@@ -579,49 +483,11 @@ class MainScreenComponent extends React.Component<Props, State> {
 				_('Disable safe mode and restart'),
 				onDisableSafeModeAndRestart,
 			);
-		} else if (this.props.hasMissingSyncCredentials) {
-			msg = this.renderNotificationMessage(
-				_('The synchronisation password is missing.'),
-				_('Set the password'),
-				onViewSyncSettingsScreen,
-			);
-		} else if (this.props.shouldUpgradeSyncTarget) {
-			msg = this.renderNotificationMessage(
-				_('The sync target needs to be upgraded before Joplin can sync. The operation may take a few minutes to complete and the app needs to be restarted. To proceed please click on the link.'),
-				_('Restart and upgrade'),
-				onRestartAndUpgrade,
-			);
-		} else if (this.props.showReEnableEncryptionBanner) {
-			const resolveE2eeConflict = async (reEnable: boolean) => {
-				await resolveE2eeEnabledStateConflict(EncryptionService.instance(), reEnable, this.props.dispatch);
-				void reg.scheduleSync(0);
-			};
-			msg = this.renderNotificationMessage(
-				_('Encryption has been disabled on the sync target.'),
-				_('Keep encryption enabled'),
-				() => resolveE2eeConflict(true),
-				_('Disable encryption'),
-				() => resolveE2eeConflict(false),
-			);
-		} else if (this.props.mustFixPpk) {
-			msg = this.renderNotificationMessage(
-				_('Unable to sync: Invalid public-private key pair.'),
-				_('More info'),
-				onViewEncryptionConfigScreen,
-			);
-		} else if (this.props.plaintextUploadHeldBackItemIds.length) {
-			msg = this.renderNotificationMessage(
-				plaintextUploadBannerMessage(this.props.plaintextUploadHeldBackItemIds.length),
-				_('Allow on this device'),
-				() => void onAllowUnencryptedUploads(),
-				_('Don\'t upload'),
-				() => void onKeepHeldBackChanges(this.props.plaintextUploadHeldBackItemIds, this.props.dispatch),
-			);
 		} else if (this.props.hasDisabledEncryptionItems) {
 			msg = this.renderNotificationMessage(
 				_('Some items cannot be decrypted.'),
 				_('View them now'),
-				onViewStatusScreen,
+				onViewEncryptionConfigScreen,
 			);
 		} else if (this.props.showNeedUpgradingMasterKeyMessage) {
 			msg = this.renderNotificationMessage(
@@ -646,67 +512,17 @@ class MainScreenComponent extends React.Component<Props, State> {
 				_('Reject'),
 				() => onInvitationRespond(invitation.id, invitation.share, invitation.master_key, false),
 			);
-		} else if (this.props.hasDisabledSyncItems) {
-			msg = this.renderNotificationMessage(
-				_('Some items cannot be synchronised.'),
-				_('View them now'),
-				onViewStatusScreen,
-			);
 		} else if (this.props.showMissingMasterKeyMessage) {
 			msg = this.renderNotificationMessage(
 				_('One or more master keys need a password.'),
 				_('Set the password'),
 				onViewEncryptionConfigScreen,
 			);
-		} else if (this.props.mustUpgradeAppMessage) {
-			if (!this.props.syncTargetAppMinVersion) {
-				msg = this.renderNotificationMessage(this.props.mustUpgradeAppMessage);
-			} else if (this.state.didSyncTargetAppMinVersionReleaseLoadFail) {
-				msg = this.renderNotificationMessage(
-					_(
-						'In order to synchronise, Please upgrade your application to version %s. Joplin could not check update information.',
-						this.props.syncTargetAppMinVersion,
-					),
-				);
-			} else if (this.state.syncTargetAppMinVersionIsRelease === false && shim.isLinux()) {
-				const callForAction = _('Download it from GitHub Releases');
-				msg = this.renderNotificationMessage(
-					_(
-						'In order to synchronise, Please upgrade your application to version %s: %s or update it using your package manager',
-						this.props.syncTargetAppMinVersion,
-						callForAction,
-					),
-					callForAction,
-					() => shim.openUrl('https://github.com/laurent22/joplin/releases'),
-				);
-			} else if (this.state.syncTargetAppMinVersionIsRelease !== null) {
-				const isTargetPreRelease = this.state.syncTargetAppMinVersionIsRelease === false;
-				const callForAction = isTargetPreRelease ? _('Download it from GitHub Releases') : _('Check for updates');
-				msg = this.renderNotificationMessage(
-					_(
-						'In order to synchronise, Please upgrade your application to version %s: %s',
-						this.props.syncTargetAppMinVersion,
-						callForAction,
-					),
-					callForAction,
-					isTargetPreRelease ? () => shim.openUrl('https://github.com/laurent22/joplin/releases') : onCheckForUpdates,
-				);
-			} else {
-				msg = this.renderNotificationMessage(this.props.mustUpgradeAppMessage);
-			}
 		} else if (this.props.shouldSwitchToAppleSiliconVersion) {
 			msg = this.renderNotificationMessage(
 				_('You are running the Intel version of Joplin on an Apple Silicon processor. Download the Apple Silicon one for better performance.'),
 				_('Download it now'),
 				onDownloadAppleSiliconVersion,
-			);
-		} else if (this.props.showInvalidJoplinCloudCredential) {
-			msg = this.renderNotificationMessage(
-				_('Your Joplin Cloud credentials are invalid, please login.'),
-				_('Login to Joplin Cloud.'),
-				onViewJoplinCloudLoginScreen,
-				_('Disable synchronisation'),
-				onDisableSync,
 			);
 		}
 
@@ -726,26 +542,25 @@ class MainScreenComponent extends React.Component<Props, State> {
 
 	public messageBoxVisible(props: Props = null) {
 		if (!props) props = this.props;
-		return props.hasDisabledSyncItems ||
-			props.plaintextUploadHeldBackItemIds.length > 0 ||
-			props.showMissingMasterKeyMessage ||
-			props.hasMissingSyncCredentials ||
+		return props.showMissingMasterKeyMessage ||
 			props.showNeedUpgradingMasterKeyMessage ||
 			props.showShouldReencryptMessage ||
 			props.hasDisabledEncryptionItems ||
-			this.props.shouldUpgradeSyncTarget ||
 			props.isSafeMode ||
 			this.showShareInvitationNotification(props) ||
-			this.props.needApiAuth ||
-			!!this.props.mustUpgradeAppMessage ||
-			props.showInvalidJoplinCloudCredential ||
-			props.shouldSwitchToAppleSiliconVersion ||
-			props.showReEnableEncryptionBanner ||
-			props.mustFixPpk;
+			props.shouldSwitchToAppleSiliconVersion;
 	}
 
 	private resizableLayout_resize(event: { layout: LayoutItem }) {
 		this.updateMainLayout(event.layout);
+	}
+
+	private displayLayout(layout: LayoutItem) {
+		if (!layout) return layout;
+		// Notes are shown in the sidebar folder tree, so the note list is no longer displayed.
+		const noteList = findItemByKey(layout, 'noteList');
+		if (!noteList) return layout;
+		return setLayoutItemProps(layout, 'noteList', { visible: false });
 	}
 
 	private resizableLayout_moveButtonClick(event: MoveButtonClickEvent) {
@@ -809,16 +624,17 @@ class MainScreenComponent extends React.Component<Props, State> {
 		const styles = this.styles(this.props.themeId, style.width, style.height, this.messageBoxVisible());
 
 		const messageComp = this.renderNotification(theme, styles);
+		const displayLayout = this.displayLayout(this.props.mainLayout);
 
 		const layoutComp = this.props.mainLayout ? (
 			<ResizableLayout
 				height={styles.rowHeight}
-				layout={this.props.mainLayout}
+				layout={displayLayout}
 				onResize={this.resizableLayout_resize}
 				onMoveButtonClick={this.resizableLayout_moveButtonClick}
 				renderItem={this.resizableLayout_renderItem}
 				layoutKeyToLabel={this.layoutKeyToLabel}
-				moveMode={this.props.layoutMoveMode}
+				moveMode={this.props.layoutMoveMode && this.props.mainView === 'notes'}
 				moveModeMessage={_('Use the arrows to move the layout items. Press "Escape" to exit.')}
 			/>
 		) : null;
@@ -831,7 +647,6 @@ class MainScreenComponent extends React.Component<Props, State> {
 					themeId={this.props.themeId}
 					dispatch={this.props.dispatch as unknown as import('redux').Dispatch}
 				/>
-				<UpdateNotification />
 				<PluginNotification
 					themeId={this.props.themeId}
 					toast={this.props.toast}
@@ -849,14 +664,10 @@ const mapStateToProps = (state: AppState) => {
 
 	return {
 		themeId: state.settings.theme,
-		hasDisabledSyncItems: state.hasDisabledSyncItems,
-		plaintextUploadHeldBackItemIds: state.plaintextUploadHeldBackItemIds,
 		hasDisabledEncryptionItems: state.hasDisabledEncryptionItems,
 		showMissingMasterKeyMessage: showMissingMasterKeyMessage(syncInfo, state.notLoadedMasterKeys),
 		showNeedUpgradingMasterKeyMessage: showNeedUpgradingEnabledMasterKeyMessage,
 		showShouldReencryptMessage: state.settings['encryption.shouldReencrypt'] >= Setting.SHOULD_REENCRYPT_YES,
-		shouldUpgradeSyncTarget: state.settings['sync.upgradeState'] === Setting.SYNC_UPGRADE_STATE_SHOULD_DO,
-		hasMissingSyncCredentials: shouldShowMissingPasswordWarning(state.settings['sync.target'], state.settings),
 		plugins: state.pluginService.plugins,
 		pluginHtmlContents: state.pluginService.pluginHtmlContents,
 		hasNotesBeingSaved: stateUtils.hasNotesBeingSaved(state),
@@ -866,17 +677,12 @@ const mapStateToProps = (state: AppState) => {
 		processingShareInvitationResponse: state.shareService.processingShareInvitationResponse,
 		isSafeMode: state.settings.isSafeMode,
 		enableLegacyMarkdownEditor: state.settings['editor.legacyMarkdown'],
-		needApiAuth: state.needApiAuth,
 		isResettingLayout: state.isResettingLayout,
 		lastDeletion: state.lastDeletion,
 		lastDeletionNotificationTime: state.lastDeletionNotificationTime,
-		mustUpgradeAppMessage: state.mustUpgradeAppMessage,
-		mustFixPpk: state.mustFixPpk,
-		syncTargetAppMinVersion: state.mustUpgradeAppMinVersion,
-		showInvalidJoplinCloudCredential: state.settings['sync.target'] === 10 && state.mustAuthenticate,
-		showReEnableEncryptionBanner: syncInfo.e2ee && state.mustResolveE2eeEnabledConflict,
 		toast: state.toast,
 		shouldSwitchToAppleSiliconVersion: shim.isAppleSilicon() && shim.isMac() && process.arch !== 'arm64',
+		mainView: state.mainView,
 	};
 };
 

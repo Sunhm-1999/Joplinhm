@@ -12,10 +12,6 @@ import { CodeMirrorVersion } from '../../utils/types';
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Receives dynamically-loaded CodeMirror 5 namespace; @types/codemirror's signature is too narrow for keymap registration
 export default function useKeymap(CodeMirror: any) {
 
-	function save() {
-		void CommandService.instance().execute('synchronize');
-	}
-
 	function setupEmacs() {
 		CodeMirror.keyMap.emacs['Tab'] = 'smartListIndent';
 		CodeMirror.keyMap.emacs['Enter'] = 'insertListElement';
@@ -83,9 +79,6 @@ export default function useKeymap(CodeMirror: any) {
 	});
 
 	useEffect(() => {
-		// This enables the special modes (emacs and vim) to initiate sync by the save action
-		CodeMirror.commands.save = save;
-
 		CodeMirror.keyMap.basic = {
 			'Left': 'goCharLeft',
 			'Right': 'goCharRight',

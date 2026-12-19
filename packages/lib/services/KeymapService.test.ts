@@ -112,14 +112,14 @@ describe('KeymapService', () => {
 		it('should return the platform-specific default Accelerator', () => {
 			keymapService.initialize([], 'darwin');
 			expect(keymapService.getAccelerator('newNote')).toEqual('Cmd+N');
-			expect(keymapService.getAccelerator('synchronize')).toEqual('Cmd+S');
+			expect(keymapService.getAccelerator('insertDateTime')).toEqual('Shift+Cmd+T');
 			expect(keymapService.getAccelerator('textSelectAll')).toEqual('Cmd+A');
 			expect(keymapService.getAccelerator('textBold')).toEqual('Cmd+B');
 			expect(keymapService.getAccelerator('closeWindow')).toEqual('Cmd+W');
 
 			keymapService.initialize([], 'linux');
 			expect(keymapService.getAccelerator('newNote')).toEqual('Ctrl+N');
-			expect(keymapService.getAccelerator('synchronize')).toEqual('Ctrl+S');
+			expect(keymapService.getAccelerator('insertDateTime')).toEqual('Ctrl+Shift+T');
 			expect(keymapService.getAccelerator('closeWindow')).toEqual('Ctrl+W');
 
 			keymapService.initialize([], 'win32');
@@ -131,6 +131,13 @@ describe('KeymapService', () => {
 		it('should throw when an invalid command is requested', () => {
 			expect(() => keymapService.getAccelerator('totallyNonExistentCommand')).toThrow();
 		});
+
+		test.each(['darwin', 'linux', 'win32'])('should not bind a save shortcut on %s', (platform) => {
+			keymapService.initialize([], platform);
+			const saveShortcuts = keymapService.getKeymapItems().filter(item => item.accelerator === 'Cmd+S' || item.accelerator === 'Ctrl+S');
+			expect(saveShortcuts).toEqual([]);
+			expect(keymapService.getCommandNames()).not.toContain('synchronize');
+		});
 	});
 
 	describe('setAccelerator', () => {
@@ -140,7 +147,7 @@ describe('KeymapService', () => {
 			keymapService.initialize(['print'], 'darwin');
 			const testCases_Darwin = [
 				{ command: 'newNote', accelerator: 'Ctrl+Option+Shift+N' },
-				{ command: 'synchronize', accelerator: 'F11' },
+				{ command: 'insertDateTime', accelerator: 'F11' },
 				{ command: 'textBold', accelerator: 'Shift+F5' },
 				{ command: 'showLocalSearch', accelerator: 'Option+Cmd+S' },
 				{ command: 'gotoAnything', accelerator: 'Ctrl+Shift+G' },
@@ -158,7 +165,7 @@ describe('KeymapService', () => {
 			keymapService.initialize(['print'], 'linux');
 			const testCases_Linux = [
 				{ command: 'newNote', accelerator: 'Ctrl+Alt+Shift+N' },
-				{ command: 'synchronize', accelerator: 'F15' },
+				{ command: 'insertDateTime', accelerator: 'F15' },
 				{ command: 'textBold', accelerator: 'Shift+F5' },
 				{ command: 'showLocalSearch', accelerator: 'Ctrl+Alt+L' },
 				{ command: 'gotoAnything', accelerator: 'Ctrl+Shift+G' },
@@ -181,7 +188,7 @@ describe('KeymapService', () => {
 		it('should return the default accelerator', () => {
 			const testCases = [
 				{ command: 'newNote', accelerator: 'Ctrl+Alt+Shift+N' },
-				{ command: 'synchronize', accelerator: null /* Disabled */ },
+				{ command: 'insertDateTime', accelerator: null /* Disabled */ },
 				{ command: 'textBold', accelerator: 'Shift+F5' },
 				{ command: 'showLocalSearch', accelerator: 'Ctrl+Alt+L' },
 				{ command: 'gotoAnything', accelerator: 'Ctrl+Shift+G' },
@@ -209,7 +216,7 @@ describe('KeymapService', () => {
 			keymapService.initialize([], 'darwin');
 			const customKeymapItems_Darwin = [
 				{ command: 'newNote', accelerator: 'Option+Shift+Cmd+N' },
-				{ command: 'synchronize', accelerator: 'Ctrl+F11' },
+				{ command: 'insertDateTime', accelerator: 'Ctrl+F11' },
 				{ command: 'textBold', accelerator: 'Shift+F5' },
 				{ command: 'showLocalSearch', accelerator: 'Ctrl+Option+S' },
 				{ command: 'gotoAnything', accelerator: 'Ctrl+Shift+G' },
@@ -231,7 +238,7 @@ describe('KeymapService', () => {
 			keymapService.initialize([], 'win32');
 			const customKeymapItems_Win32 = [
 				{ command: 'newNote', accelerator: 'Ctrl+Alt+Shift+N' },
-				{ command: 'synchronize', accelerator: 'Ctrl+F11' },
+				{ command: 'insertDateTime', accelerator: 'Ctrl+F11' },
 				{ command: 'textBold', accelerator: 'Shift+F5' },
 				{ command: 'showLocalSearch', accelerator: 'Ctrl+Alt+L' },
 				{ command: 'gotoAnything', accelerator: 'Ctrl+Shift+G' },

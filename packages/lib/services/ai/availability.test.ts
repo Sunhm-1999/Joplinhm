@@ -1,6 +1,6 @@
 import { setupDatabaseAndSynchronizer, switchClient } from '../../testing/test-utils';
 import Setting from '../../models/Setting';
-import { chatAvailability, embeddingAvailability, mcpAvailability, AvailabilityReason } from './availability';
+import { chatAvailability, embeddingAvailability, AvailabilityReason } from './availability';
 
 describe('availability', () => {
 
@@ -97,17 +97,6 @@ describe('availability', () => {
 	test('embeddingAvailability requires ai.enabled', () => {
 		Setting.setValue('ai.enabled', false);
 		expect(embeddingAvailability().reason).toBe(AvailabilityReason.Disabled);
-	});
-
-	test('mcpAvailability reports disabled when mcp.enabled is off', () => {
-		Setting.setValue('mcp.enabled', false);
-		expect(mcpAvailability().reason).toBe(AvailabilityReason.Disabled);
-	});
-
-	test('mcpAvailability reports web-clipper-disabled when MCP is on but clipper is off', () => {
-		Setting.setValue('mcp.enabled', true);
-		Setting.setValue('clipperServer.autoStart', false);
-		expect(mcpAvailability().reason).toBe(AvailabilityReason.WebClipperDisabled);
 	});
 
 });

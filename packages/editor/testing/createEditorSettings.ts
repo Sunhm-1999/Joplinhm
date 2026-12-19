@@ -7,7 +7,6 @@ const createEditorSettings = (themeId: number) => {
 		markdownMarkEnabled: true,
 		markdownInsertEnabled: true,
 		katexEnabled: true,
-		spellcheckEnabled: true,
 		useExternalSearch: true,
 		readOnly: false,
 		automatchBraces: false,

@@ -12,7 +12,7 @@ export default function styles(props: NoteBodyEditorProps) {
 			flexDirection: 'row',
 			position: 'absolute',
 			height: theme.toolbarHeight,
-			zIndex: 2,
+			zIndex: 3,
 			top: 0,
 			padding: theme.toolbarPadding,
 		};

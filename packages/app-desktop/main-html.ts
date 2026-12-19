@@ -37,7 +37,6 @@ import initLib from '@joplin/lib/initLib';
 import PerformanceLogger from '@joplin/lib/PerformanceLogger';
 import * as pdfJs from 'pdfjs-dist';
 import { isAppleSilicon } from 'is-apple-silicon';
-require('@sentry/electron/renderer');
 
 // Allows components to use React as a global
 window.React = React;
@@ -129,13 +128,8 @@ const main = async () => {
 	Logger.initializeGlobalLogger(logger);
 	initLib(logger);
 
-	const startResult = await app().start(bridge().processArgv());
-
-	if (!startResult || !startResult.action) {
-		require('./gui/Root');
-	} else if (startResult.action === 'upgradeSyncTarget') {
-		require('./gui/Root_UpgradeSyncTarget');
-	}
+	await app().start(bridge().processArgv());
+	require('./gui/Root');
 };
 
 perfLogger.track('main', main).catch((error) => {
@@ -161,4 +155,3 @@ perfLogger.track('main', main).catch((error) => {
 	const canIgnore = env === 'dev';
 	void bridge().electronApp().handleAppFailure(errorMessage, canIgnore);
 });
-

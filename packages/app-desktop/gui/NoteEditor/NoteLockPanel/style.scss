@@ -16,6 +16,11 @@
 
 .note-lock-panel > .title {
 	margin: 0 0 8px 0;
+	font-family: var(--joplins-font-title);
+	font-size: var(--joplins-type-title);
+	font-weight: var(--joplins-title-weight);
+	line-height: var(--joplins-line-tight);
+	letter-spacing: var(--joplins-title-letter-spacing);
 	overflow-wrap: anywhere;
 }
 

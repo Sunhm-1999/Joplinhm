@@ -66,6 +66,10 @@ function SearchBar(props: Props) {
 		setSearchStarted(false);
 
 		if (navigateAway) {
+			props.dispatch({
+				type: 'MAIN_VIEW_SET',
+				view: 'notes',
+			});
 			const note = props.selectedNoteId ? await Note.load(props.selectedNoteId) : null;
 
 			if (note) {

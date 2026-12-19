@@ -5,18 +5,11 @@
 	display: flex;
 	flex-direction: row;
 	align-items: center;
-	// The top-level folder has depth 2, so we need to subtract for the item
-	// to have the correct padding
-	--absolute-depth: calc(var(--depth) - 2);
+	position: relative;
+	--absolute-depth: calc(var(--depth) - 1);
 	padding-left: calc(var(--joplin-main-padding) + (var(--absolute-depth) * 16px));
 	background: none;
 	transition: 0.1s;
-
-	// Show the toggle button first, even if it's markup is included later for a better screen reader
-	// experience.
-	> .toggle {
-		order: -1;
-	}
 
 	&.-selected {
 		background: var(--joplin-selected-color2);
@@ -47,5 +40,67 @@
 	// difficult to tell whether the hovered item is selected or not.
 	&.-highlight-on-hover:not(.-selected):hover {
 		background-color: var(--joplin-background-color-hover2);
+	}
+
+	&.-dragging {
+		opacity: 0.45;
+	}
+
+	&.-drop-target {
+		background-color: var(--joplin-selected-color2);
+		box-shadow: inset 0 0 0 1px var(--joplin-color4);
+	}
+
+	&.-drop-before::after,
+	&.-drop-after::after {
+		content: '';
+		position: absolute;
+		left: calc(var(--joplin-main-padding) + (var(--absolute-depth) * 16px));
+		right: var(--joplin-main-padding);
+		z-index: 2;
+		height: 2px;
+		border-radius: 2px;
+		background-color: var(--joplin-color4);
+		pointer-events: none;
+	}
+
+	&.-drop-before::after {
+		top: 0;
+	}
+
+	&.-drop-after::after {
+		bottom: 0;
+	}
+}
+
+.sidebar-drag-preview {
+	position: fixed !important;
+	top: -10000px !important;
+	left: -10000px !important;
+	z-index: 10000;
+	box-sizing: border-box;
+	overflow: hidden;
+	background-color: var(--joplin-background-color3) !important;
+	border: 1px solid var(--joplin-divider-color);
+	border-radius: var(--joplins-radius-sm);
+	box-shadow: 0 4px 12px color-mix(in srgb, var(--joplin-color) 18%, transparent);
+	opacity: 0.96;
+	pointer-events: none;
+
+	> .sidebar-drag-count {
+		position: absolute;
+		top: 50%;
+		right: 8px;
+		transform: translateY(-50%);
+		min-width: 20px;
+		padding: 1px 5px;
+		border-radius: var(--joplins-radius-pill);
+		background-color: var(--joplin-selected-color2);
+		color: var(--joplin-color);
+		font-size: var(--joplins-type-meta);
+		font-variant-numeric: tabular-nums;
+		font-weight: 600;
+		line-height: 1.4;
+		text-align: center;
 	}
 }

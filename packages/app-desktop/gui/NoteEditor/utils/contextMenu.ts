@@ -5,18 +5,16 @@ import { copyHtmlToClipboard } from './clipboardUtils';
 import bridge from '../../../services/bridge';
 import { ContextMenuItemType, ContextMenuOptions, ContextMenuItems, resourceInfo, textToDataUri, svgUriToPng, svgDimensions, buildMenuItems, ContextMenuItem } from './contextMenuUtils';
 const Menu = bridge().Menu;
-import Resource, { resourceOcrStatusToString } from '@joplin/lib/models/Resource';
+import Resource from '@joplin/lib/models/Resource';
 import BaseItem from '@joplin/lib/models/BaseItem';
 import BaseModel, { ModelType } from '@joplin/lib/BaseModel';
-import { NoteEntity, ResourceEntity, ResourceOcrDriverId, ResourceOcrStatus } from '@joplin/lib/services/database/types';
+import { NoteEntity, ResourceEntity } from '@joplin/lib/services/database/types';
 import { TinyMceEditorEvents } from '../NoteBody/TinyMCE/utils/types';
 import { itemIsReadOnlySync, ItemSlice } from '@joplin/lib/models/utils/readOnly';
 import Setting from '@joplin/lib/models/Setting';
 import ItemChange from '@joplin/lib/models/ItemChange';
-import shim, { MessageBoxType } from '@joplin/lib/shim';
-import { openFileWithExternalEditor } from '@joplin/lib/services/ExternalEditWatcher/utils';
+import shim from '@joplin/lib/shim';
 import CommandService from '@joplin/lib/services/CommandService';
-import SyncTargetRegistry from '@joplin/lib/SyncTargetRegistry';
 import * as fs from 'fs-extra';
 import { clipboard } from 'electron';
 import { toSystemSlashes } from '@joplin/lib/path-utils';
@@ -158,68 +156,6 @@ export function menuItems(dispatch: Dispatch): ContextMenuItems {
 				bridge().showItemInFolder(resourcePath);
 			},
 			isActive: (itemType: ContextMenuItemType, options: ContextMenuOptions) => !options.textToCopy && (itemType === ContextMenuItemType.Image || itemType === ContextMenuItemType.Resource),
-		},
-		separator2: makeSeparator(),
-		recognizeHandwrittenImage: {
-			label: _('Recognize handwritten image'),
-			onAction: async (options: ContextMenuOptions) => {
-				const syncTargetId = Setting.value('sync.target');
-				if (!SyncTargetRegistry.isJoplinServerOrCloud(syncTargetId)) {
-					await shim.showMessageBox(_('This feature is only available on Joplin Cloud and Joplin Server.'), { type: MessageBoxType.Error });
-					return;
-				}
-
-				if (!Setting.value('ocr.handwrittenTextDriverEnabled')) {
-					await shim.showMessageBox(_('This feature is disabled by default, you need to manually enable it by turning on the option to \'Enable handwritten transcription\'.'), { type: MessageBoxType.Error });
-					return;
-				}
-
-				const { resource } = await resourceInfo(options);
-
-				if (!['image/png', 'image/jpg', 'image/jpeg', 'image/bmp'].includes(resource.mime)) {
-					await shim.showMessageBox(_('This image type is not supported by the recognition system.'), { type: MessageBoxType.Error });
-					return;
-				}
-
-				await Resource.save({
-					id: resource.id,
-					ocr_status: ResourceOcrStatus.Todo,
-					ocr_driver_id: ResourceOcrDriverId.HandwrittenText,
-					ocr_details: '',
-					ocr_error: '',
-					ocr_text: '',
-				});
-			},
-			isActive: (itemType: ContextMenuItemType, options: ContextMenuOptions) => {
-				return itemType === ContextMenuItemType.Resource || (itemType === ContextMenuItemType.Image && !!options.resourceId);
-			},
-		},
-		copyOcrText: {
-			label: _('View OCR text'),
-			onAction: async (options: ContextMenuOptions) => {
-				const { resource } = await resourceInfo(options);
-
-				if (resource.ocr_status === ResourceOcrStatus.Done) {
-					const tempFilePath = `${Setting.value('tempDir')}/${resource.id}_ocr.txt`;
-					await shim.fsDriver().writeFile(tempFilePath, resource.ocr_text, 'utf8');
-					await openFileWithExternalEditor(tempFilePath, bridge());
-				} else {
-					bridge().showInfoMessageBox(_('This attachment does not have OCR data (Status: %s)', resourceOcrStatusToString(resource.ocr_status)));
-				}
-			},
-			isActive: (itemType: ContextMenuItemType, options: ContextMenuOptions) => {
-				return itemType === ContextMenuItemType.Resource || (itemType === ContextMenuItemType.Image && !!options.resourceId);
-			},
-		},
-		createAccessibleDocument: {
-			label: _('Create accessible document'),
-			onAction: async (options: ContextMenuOptions) => {
-				const { resource } = await resourceInfo(options);
-				await CommandService.instance().execute('createAccessibleDocument', resource.id);
-			},
-			isActive: (itemType: ContextMenuItemType, options: ContextMenuOptions) => {
-				return itemType === ContextMenuItemType.Resource || (itemType === ContextMenuItemType.Image && !!options.resourceId);
-			},
 		},
 		separator3: makeSeparator(),
 		copyPathToClipboard: {

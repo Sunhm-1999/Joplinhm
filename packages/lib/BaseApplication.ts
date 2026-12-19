@@ -6,7 +6,7 @@ import BaseService from './services/BaseService';
 import reducer, { getNotesParent, serializeNotesParent, setStore, State } from './reducer';
 import KeychainServiceDriverNode from './services/keychain/KeychainServiceDriver.node';
 import KeychainServiceDriverElectron from './services/keychain/KeychainServiceDriver.electron';
-import { setLocale } from './locale';
+import { defaultLocale, setLocale } from './locale';
 import KvStore from './services/KvStore';
 import AiService from './services/ai/AiService';
 import { embeddingAvailability } from './services/ai/availability';
@@ -71,7 +71,6 @@ import determineProfileAndBaseDir from './determineBaseAppDirs';
 import NavService from './services/NavService';
 import getAppName from './getAppName';
 import PerformanceLogger from './PerformanceLogger';
-import Synchronizer from './Synchronizer';
 import NoteLockKey from './services/noteLock/NoteLockKey';
 import isNoteLockEnabled from './services/noteLock/isNoteLockEnabled';
 import NoteLockSession from './services/noteLock/NoteLockSession';
@@ -427,15 +426,7 @@ export default class BaseApplication {
 
 				if (this.hasGui()) {
 					void DecryptionWorker.instance().scheduleStart();
-
-					// Schedule a sync operation so that items that need to be encrypted
-					// are sent to sync target.
-					void reg.scheduleSync();
 				}
-			},
-
-			'sync.interval': async () => {
-				if (this.hasGui()) reg.setupRecurrentSync();
 			},
 
 			'ai.enabled': async () => {
@@ -489,7 +480,6 @@ export default class BaseApplication {
 		const newState = store.getState() as State;
 
 		if (this.hasGui() && ['NOTE_UPDATE_ONE', 'NOTE_DELETE', 'FOLDER_UPDATE_ONE', 'FOLDER_DELETE'].indexOf(action.type) >= 0) {
-			if (!(await reg.syncTarget().syncStarted())) void reg.scheduleSync(reg.syncAsYouTypeInterval(), { syncSteps: Synchronizer.partialSyncSteps });
 			SearchEngine.instance().scheduleSyncTables();
 		}
 
@@ -863,7 +853,6 @@ export default class BaseApplication {
 
 			if (Setting.value('env') === 'dev') {
 				Setting.setValue('showTrayIcon', false);
-				Setting.setValue('autoUpdateEnabled', false);
 				Setting.setValue('sync.interval', 3600);
 			}
 
@@ -872,7 +861,8 @@ export default class BaseApplication {
 			await Setting.applyMigrations();
 		}
 
-		setLocale(Setting.value('locale'));
+		if (Setting.value('locale') !== defaultLocale()) Setting.setValue('locale', defaultLocale());
+		setLocale(defaultLocale());
 
 		if (Setting.value('env') === Env.Dev) {
 			// Setting.setValue('sync.10.path', 'https://api.joplincloud.com');
@@ -898,15 +888,6 @@ export default class BaseApplication {
 
 		if ('welcomeDisabled' in initArgs) Setting.setValue('welcome.enabled', !initArgs.welcomeDisabled);
 		if (isSubProfile) Setting.setValue('welcome.enabled', false);
-
-		if (!Setting.value('api.token')) {
-			void EncryptionService.instance()
-				.generateApiToken()
-			// eslint-disable-next-line promise/prefer-await-to-then -- Old code before rule was applied
-				.then((token: string) => {
-					Setting.setValue('api.token', token);
-				});
-		}
 
 		time.setDateFormat(Setting.value('dateFormat'));
 		time.setTimeFormat(Setting.value('timeFormat'));

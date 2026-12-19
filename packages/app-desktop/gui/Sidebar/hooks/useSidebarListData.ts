@@ -1,18 +1,22 @@
 import { useMemo } from 'react';
 import { FolderListItem, HeaderId, HeaderListItem, ListItem, ListItemType, TagListItem } from '../types';
-import { FolderEntity, TagsWithNoteCountEntity } from '@joplin/lib/services/database/types';
-import { buildFolderTree, renderFolders, renderTags } from '@joplin/lib/components/shared/side-menu-shared';
+import { FolderEntity, NoteEntity, TagsWithNoteCountEntity } from '@joplin/lib/services/database/types';
+import { buildFolderTree, renderTags } from '@joplin/lib/components/shared/side-menu-shared';
 import { _ } from '@joplin/lib/locale';
 import toggleHeader from './utils/toggleHeader';
 import Folder from '@joplin/lib/models/Folder';
 import Tag from '@joplin/lib/models/Tag';
+import Note from '@joplin/lib/models/Note';
+import { getTrashFolderId } from '@joplin/lib/services/trash';
 
 interface Props {
 	tags: TagsWithNoteCountEntity[];
 	folders: FolderEntity[];
 	collapsedFolderIds: string[];
-	folderHeaderIsExpanded: boolean;
 	tagHeaderIsExpanded: boolean;
+	rootFolderId: string;
+	notesByFolder: Record<string, NoteEntity[]>;
+	folderNoteErrors?: Record<string, boolean>;
 }
 
 const useSidebarListData = (props: Props): ListItem[] => {
@@ -30,50 +34,66 @@ const useSidebarListData = (props: Props): ListItem[] => {
 	}, [props.tags]);
 
 	const folderTree = useMemo(() => {
-		return buildFolderTree(props.folders);
-	}, [props.folders]);
+		if (!props.rootFolderId) return buildFolderTree(props.folders);
+
+		const folders = props.folders.map(folder => {
+			if (folder.id !== props.rootFolderId && !folder.parent_id && folder.id !== getTrashFolderId()) {
+				return { ...folder, parent_id: props.rootFolderId };
+			}
+			return folder;
+		});
+		return buildFolderTree(folders);
+	}, [props.folders, props.rootFolderId]);
 
 	const folderItems = useMemo(() => {
-		const renderProps = {
-			folderTree,
-			collapsedFolderIds: props.collapsedFolderIds,
-		};
-		return renderFolders<ListItem>(renderProps, (folder, hasChildren, depth): FolderListItem => {
-			return {
+		const items: ListItem[] = [];
+
+		const addFolder = (folder: FolderEntity, depth: number) => {
+			const childFolders = folderTree.parentIdToChildren.get(folder.id) ?? [];
+			const folderNotes = props.notesByFolder[folder.id] ?? [];
+			const noteCount = (folder as FolderEntity & { note_count?: number }).note_count ?? 0;
+			// Deleted notes are excluded from note_count, so the trash must stay expandable
+			// before its notes have been loaded.
+			const hasChildren = folder.id === getTrashFolderId() || childFolders.length > 0 || folderNotes.length > 0 || noteCount > 0;
+
+			const folderItem: FolderListItem = {
 				kind: ListItemType.Folder,
-				label: Folder.displayTitle(folder),
+				label: folder.id === props.rootFolderId ? _('Notes') : Folder.displayTitle(folder),
 				folder,
 				hasChildren,
-				// The toplevel headers have depth 1, so the toplevel notebook needs
-				// depth 2.
+				// There is no section header above the folder tree, so top-level
+				// folders start at depth 1.
 				depth: depth + 1,
 				key: folder.id,
+				noteLoadError: !!props.folderNoteErrors?.[folder.id],
 			};
-		});
-	}, [folderTree, props.collapsedFolderIds]);
+			items.push(folderItem);
+
+			if (props.collapsedFolderIds.includes(folder.id)) return;
+
+			for (const childFolder of childFolders) addFolder(childFolder, depth + 1);
+
+			for (const note of folderNotes) {
+				items.push({
+					kind: ListItemType.Note,
+					label: Note.displayTitle(note),
+					note,
+					folderId: folder.id,
+					hasChildren: false,
+					depth: depth + 2,
+					key: note.id,
+				});
+			}
+		};
+
+		const rootFolders = folderTree.parentIdToChildren.get('') ?? [];
+		for (const folder of rootFolders.filter(folder => folder.id !== getTrashFolderId())) addFolder(folder, 0);
+		for (const folder of rootFolders.filter(folder => folder.id === getTrashFolderId())) addFolder(folder, 0);
+
+		return items;
+	}, [folderTree, props.collapsedFolderIds, props.notesByFolder, props.folderNoteErrors, props.rootFolderId]);
 
 	return useMemo(() => {
-		const foldersHeader: HeaderListItem = {
-			kind: ListItemType.Header,
-			label: _('Notebooks'),
-			iconName: 'icon-notebooks',
-			expanded: props.folderHeaderIsExpanded,
-			id: HeaderId.FolderHeader,
-			key: HeaderId.FolderHeader,
-			onClick: toggleHeader,
-			extraProps: {
-				['data-folder-id']: '',
-			},
-			supportsFolderDrop: true,
-			depth: 1,
-			hasChildren: folderItems.items.length > 0,
-		};
-		const foldersSectionContent: ListItem[] = props.folderHeaderIsExpanded ? [
-			{ kind: ListItemType.AllNotes, label: _('All notes'), key: 'all-notes', depth: 2, hasChildren: false },
-			...folderItems.items,
-			{ kind: ListItemType.Spacer, label: '', key: 'after-folders-spacer', depth: 1, hasChildren: false },
-		] : [];
-
 		const tagsHeader: HeaderListItem = {
 			kind: ListItemType.Header,
 			label: _('Tags'),
@@ -90,13 +110,13 @@ const useSidebarListData = (props: Props): ListItem[] => {
 		const tagsSectionContent: ListItem[] = props.tagHeaderIsExpanded ? tagItems.items : [];
 
 		const items: ListItem[] = [
-			foldersHeader,
-			...foldersSectionContent,
+			...folderItems,
+			{ kind: ListItemType.Spacer, label: '', key: 'after-folders-spacer', depth: 1, hasChildren: false },
 			tagsHeader,
 			...tagsSectionContent,
 		];
 		return items;
-	}, [tagItems, folderItems, props.folderHeaderIsExpanded, props.tagHeaderIsExpanded]);
+	}, [tagItems, folderItems, props.tagHeaderIsExpanded]);
 };
 
 export default useSidebarListData;

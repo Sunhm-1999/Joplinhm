@@ -7,6 +7,8 @@ import { createNewProfile, saveProfileConfig } from '../services/profileConfig';
 import initProfile from '../services/profileConfig/initProfile';
 import { defaultPluginSetting } from '../services/plugins/PluginService';
 import { SyncInfo } from '../services/synchronizer/syncInfoUtils';
+import getTrashFolderId from '../services/trash/getTrashFolderId';
+import { defaultLocale } from '../locale';
 
 async function loadSettingsFromFile(): Promise<Record<string, unknown>> {
 	return JSON.parse(await readFile(Setting.settingFilePath, 'utf8'));
@@ -35,6 +37,26 @@ describe('models/Setting', () => {
 	beforeEach(async () => {
 		await setupDatabaseAndSynchronizer(1);
 		await switchClient(1);
+	});
+
+	it('should only provide Simplified Chinese as a language option', () => {
+		expect(Object.keys(Setting.metadata().locale.options())).toEqual([defaultLocale()]);
+	});
+
+	it('should shrink large images by default without asking', () => {
+		expect(Setting.value('imageResizing')).toBe('alwaysResize');
+		expect(Setting.enumOptionValues('imageResizing')).not.toContain('alwaysAsk');
+	});
+
+	it('should treat the legacy alwaysAsk imageResizing value as alwaysResize', async () => {
+		const settingValues = await Setting.fileHandler.load();
+		settingValues.imageResizing = 'alwaysAsk';
+		await Setting.fileHandler.save(settingValues);
+
+		await Setting.reset();
+		await Setting.load();
+
+		expect(Setting.value('imageResizing')).toBe('alwaysResize');
 	});
 
 	it('should return only sub-values', (async () => {
@@ -314,21 +336,6 @@ describe('models/Setting', () => {
 		expect(Setting.value('style.editor.contentMaxWidth')).toBe(600); // Changed
 	}));
 
-	it('should migrate to new setting', (async () => {
-		await Setting.reset();
-
-		Setting.setValue('spellChecker.language', 'fr-FR');
-		await Setting.applyMigrations();
-		expect(Setting.value('spellChecker.languages')).toStrictEqual(['fr-FR']);
-
-		// Also double-check that if the setting is changed and the migration applied again, the new
-		// value will not be reverted back to the previous one.
-
-		Setting.setValue('spellChecker.languages', ['en-GB']);
-		await Setting.applyMigrations();
-		expect(Setting.value('spellChecker.languages')).toStrictEqual(['en-GB']);
-	}));
-
 	it('should migrate to new setting - plugins', (async () => {
 		await Setting.reset();
 
@@ -351,23 +358,6 @@ describe('models/Setting', () => {
 		Setting.setValue('markdown.plugin.abc.options', '{ scale: 3 }');
 		await Setting.applyMigrations();
 		expect(Setting.value('markdown.plugin.abc.options')).toBe('{ scale: 3 }');
-	}));
-
-	it('should not override new setting, if it already set', (async () => {
-		await Setting.reset();
-
-		Setting.setValue('spellChecker.languages', ['fr-FR', 'en-US']);
-		Setting.setValue('spellChecker.language', 'fr-FR');
-		await Setting.applyMigrations();
-		expect(Setting.value('spellChecker.languages')).toStrictEqual(['fr-FR', 'en-US']);
-	}));
-
-	it('should not set new setting, if old setting is not set', (async () => {
-		await Setting.reset();
-
-		expect(Setting.isSet('spellChecker.language')).toBe(false);
-		await Setting.applyMigrations();
-		expect(Setting.isSet('spellChecker.languages')).toBe(false);
 	}));
 
 	it('should migrate global to local settings', (async () => {
@@ -428,7 +418,7 @@ describe('models/Setting', () => {
 			value: false,
 		});
 
-		Setting.setValue('locale', 'fr_FR'); // Global setting
+		Setting.setValue('sync.maxConcurrentConnections', 12); // Global setting
 		Setting.setValue('theme', Setting.THEME_DARK); // Global setting
 		Setting.setValue('sync.target', 9); // Local setting
 		Setting.setValue('non_builtin', true); // Local setting
@@ -436,7 +426,7 @@ describe('models/Setting', () => {
 
 		await switchToSubProfileSettings();
 
-		expect(Setting.value('locale')).toBe('fr_FR'); // Should come from the root profile
+		expect(Setting.value('sync.maxConcurrentConnections')).toBe(12); // Should come from the root profile
 		expect(Setting.value('theme')).toBe(Setting.THEME_DARK); // Should come from the root profile
 		expect(Setting.value('sync.target')).toBe(0); // Should come from the local profile
 
@@ -445,27 +435,27 @@ describe('models/Setting', () => {
 
 		// Also check that the special loadOne() function works as expected
 
-		expect((await Setting.loadOne('locale')).value).toBe('fr_FR');
+		expect((await Setting.loadOne('sync.maxConcurrentConnections')).value).toBe(12);
 		expect((await Setting.loadOne('theme')).value).toBe(Setting.THEME_DARK);
 		expect((await Setting.loadOne('sync.target'))).toBe(null);
 	});
 
 	it('should save sub-profile settings', async () => {
 		await Setting.reset();
-		Setting.setValue('locale', 'fr_FR'); // Global setting
+		Setting.setValue('sync.maxConcurrentConnections', 12); // Global setting
 		Setting.setValue('theme', Setting.THEME_DARK); // Global setting
 		await Setting.saveAll();
 
 		await switchToSubProfileSettings();
 
-		Setting.setValue('locale', 'en_GB'); // Should be saved to global
+		Setting.setValue('sync.maxConcurrentConnections', 15); // Should be saved to global
 		Setting.setValue('sync.target', 8); // Should be saved to local
 
 		await Setting.saveAll();
 		await Setting.reset();
 		await Setting.load();
 
-		expect(Setting.value('locale')).toBe('en_GB');
+		expect(Setting.value('sync.maxConcurrentConnections')).toBe(15);
 		expect(Setting.value('theme')).toBe(Setting.THEME_DARK);
 		expect(Setting.value('sync.target')).toBe(8);
 
@@ -476,7 +466,7 @@ describe('models/Setting', () => {
 
 		expect(globalSettings).toEqual({
 			'$schema': 'https://joplinapp.org/schema/settings.json',
-			locale: 'en_GB',
+			'sync.maxConcurrentConnections': 15,
 			theme: 2,
 		});
 
@@ -614,5 +604,9 @@ describe('models/Setting', () => {
 			'encryption.allowUnencryptedUploads': allowed,
 		};
 		expect(Setting.settingMetadata('encryption.allowUnencryptedUploads').show(settings)).toBe(expected);
+	});
+
+	test('should collapse the trash folder by default', () => {
+		expect(Setting.settingMetadata('collapsedFolderIds').value).toEqual([getTrashFolderId()]);
 	});
 });

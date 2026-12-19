@@ -462,6 +462,153 @@ export default function(theme: RendererTheme, options: Options = null) {
 			overflow-x: auto;
 		}
 
+		.joplin-code-block {
+			margin: 1em 0;
+			border: 1px solid ${theme.codeBorderColor};
+			border-radius: 10px;
+			background-color: ${theme.codeBackgroundColor};
+			overflow: hidden;
+		}
+
+		.joplin-code-block .joplin-code-block-toolbar {
+			display: flex;
+			flex-wrap: wrap;
+			align-items: center;
+			gap: 2px 6px;
+			padding: 4px 8px;
+			border-bottom: 1px solid ${theme.dividerColor};
+			background-color: ${theme.raisedBackgroundColor};
+			color: ${theme.color};
+			font-family: ${fontFamily};
+			font-size: 0.82em;
+			line-height: 1.4;
+			user-select: none;
+		}
+
+		.joplin-code-block .joplin-code-block-badge {
+			font-family: monospace;
+			padding: 2px 4px;
+			border: 1px solid ${theme.codeBorderColor};
+			border-radius: 4px;
+			color: ${theme.urlColor};
+			font-size: 0.9em;
+		}
+
+		.joplin-code-block .joplin-code-block-button {
+			display: inline-flex;
+			align-items: center;
+			gap: 4px;
+			min-height: 24px;
+			padding: 2px 6px;
+			border: 0;
+			border-radius: 5px;
+			background: none;
+			color: inherit;
+			font: inherit;
+			line-height: 1.2;
+			cursor: pointer;
+		}
+
+		.joplin-code-block .joplin-code-block-button:hover {
+			background-color: ${theme.backgroundColorHover3};
+		}
+
+		.joplin-code-block .joplin-code-block-button:focus-visible,
+		.joplin-code-block .joplin-code-block-language:focus-visible {
+			outline: 2px solid ${theme.urlColor};
+			outline-offset: 1px;
+		}
+
+		.joplin-code-block .joplin-code-block-button svg {
+			width: 1.1em;
+			height: 1.1em;
+			flex: none;
+		}
+
+		.joplin-code-block .joplin-code-block-toggle svg {
+			transition: transform 120ms ease;
+		}
+
+		.joplin-code-block[data-joplin-code-collapsed] .joplin-code-block-toggle svg {
+			transform: rotate(-90deg);
+		}
+
+		.joplin-code-block .joplin-code-block-title {
+			font-weight: 600;
+			white-space: nowrap;
+		}
+
+		.joplin-code-block .joplin-code-block-spacer {
+			flex: 1 1 auto;
+		}
+
+		.joplin-code-block .joplin-code-block-language {
+			max-width: 12em;
+			min-height: 24px;
+			padding: 1px 2px;
+			border: 1px solid transparent;
+			border-radius: 5px;
+			background: transparent;
+			color: inherit;
+			font: inherit;
+			cursor: pointer;
+		}
+
+		.joplin-code-block .joplin-code-block-language:hover {
+			background-color: ${theme.backgroundColorHover3};
+		}
+
+		.joplin-code-block > pre.hljs {
+			margin: 0;
+			padding: 10px 0 12px;
+			overflow-x: auto;
+			background: transparent;
+			color: ${theme.codeColor};
+		}
+
+		.joplin-code-block > pre.hljs code {
+			display: block;
+			counter-reset: joplin-code-block-line;
+		}
+
+		.joplin-code-block .joplin-code-block-line {
+			display: block;
+			position: relative;
+			padding-left: 3.7em;
+			padding-right: 1em;
+			white-space: pre;
+			counter-increment: joplin-code-block-line;
+		}
+
+		.joplin-code-block .joplin-code-block-line::before {
+			content: counter(joplin-code-block-line);
+			position: absolute;
+			left: 0;
+			top: 0;
+			width: 2.5em;
+			text-align: right;
+			opacity: 0.42;
+			user-select: none;
+			pointer-events: none;
+		}
+
+		.joplin-code-block[data-joplin-code-wrap] .joplin-code-block-line {
+			white-space: pre-wrap;
+			overflow-wrap: anywhere;
+		}
+
+		.joplin-code-block[data-joplin-code-wrap] > pre.hljs {
+			overflow-x: hidden;
+		}
+
+		.joplin-code-block[data-joplin-code-collapsed] > pre.hljs {
+			display: none;
+		}
+
+		.joplin-code-block .joplin-code-block-button--copied {
+			color: ${theme.urlColor};
+		}
+
 		.joplin-table-wrapper{
 			overflow-x: auto;
 			overflow-y: hidden;

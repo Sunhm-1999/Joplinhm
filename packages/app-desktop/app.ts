@@ -9,14 +9,11 @@ import type ShimType from '@joplin/lib/shim';
 const shim: typeof ShimType = require('@joplin/lib/shim').default;
 import AlarmService from '@joplin/lib/services/AlarmService';
 import AlarmServiceDriverNode from '@joplin/lib/services/AlarmServiceDriverNode';
-import Logger, { TargetType } from '@joplin/utils/Logger';
+import { TargetType } from '@joplin/utils/Logger';
 import Setting from '@joplin/lib/models/Setting';
-import actionApi from '@joplin/lib/services/rest/actionApi.desktop';
 import BaseApplication, { StartOptions } from '@joplin/lib/BaseApplication';
 import DebugService from '@joplin/lib/debug/DebugService';
-import { _, setLocale } from '@joplin/lib/locale';
-import SpellCheckerService from '@joplin/lib/services/spellChecker/SpellCheckerService';
-import SpellCheckerServiceDriverNative from './services/spellChecker/SpellCheckerServiceDriverNative';
+import { _, setLocale, defaultLocale } from '@joplin/lib/locale';
 import bridge from './services/bridge';
 import menuCommandNames from './gui/menuCommandNames';
 import ResourceService from '@joplin/lib/services/ResourceService';
@@ -27,7 +24,6 @@ import Tag from '@joplin/lib/models/Tag';
 import { reg } from '@joplin/lib/registry';
 const packageInfo: PackageInfo = require('./packageInfo.js');
 import DecryptionWorker from '@joplin/lib/services/DecryptionWorker';
-import ClipperServer from '@joplin/lib/ClipperServer';
 import { ipcRenderer } from 'electron';
 const Menu = bridge().Menu;
 import PluginManager from '@joplin/lib/services/PluginManager';
@@ -44,25 +40,20 @@ const electronContextMenu = require('./services/electron-context-menu');
 // The runtime for these commands can be loaded when the app starts.
 
 import PerFolderSortOrderService from '@joplin/lib/services/sortOrder/PerFolderSortOrderService';
-import ShareService from '@joplin/lib/services/share/ShareService';
-import checkForUpdates from './checkForUpdates';
 import { AppState } from './app.reducer';
 import syncDebugLog from '@joplin/lib/services/synchronizer/syncDebugLog';
-import { completePendingAuthentication } from '@joplin/lib/services/joplinCloudUtils';
 import eventManager, { EventName } from '@joplin/lib/eventManager';
+import LocalVaultService from '@joplin/lib/services/localVault/LocalVaultService';
+import getTrashFolderId from '@joplin/lib/services/trash/getTrashFolderId';
 import path = require('path');
 import { afterDefaultPluginsLoaded, loadAndRunDefaultPlugins } from '@joplin/lib/services/plugins/defaultPlugins/defaultPluginsUtils';
 import userFetcher, { initializeUserFetcher } from '@joplin/lib/utils/userFetcher';
 import { parseNotesParent } from '@joplin/lib/reducer';
-import OcrService from '@joplin/lib/services/ocr/OcrService';
-import OcrDriverTesseract from '@joplin/lib/services/ocr/drivers/OcrDriverTesseract';
-import OcrDriverTranscribe from '@joplin/lib/services/ocr/drivers/OcrDriverTranscribe';
 import SearchEngine from '@joplin/lib/services/search/SearchEngine';
 import { PackageInfo } from '@joplin/lib/versionInfo';
 import { CustomContentProtocolHandler } from './utils/customProtocols/handleCustomProtocols';
 import { refreshFolders } from '@joplin/lib/folders-screen-utils';
 import initializeCommandService from './utils/initializeCommandService';
-import OcrDriverBase from '@joplin/lib/services/ocr/OcrDriverBase';
 import PerformanceLogger from '@joplin/lib/PerformanceLogger';
 import Note from '@joplin/lib/models/Note';
 import Resource from '@joplin/lib/models/Resource';
@@ -84,7 +75,6 @@ class Application extends BaseApplication {
 
 	private checkAllPluginStartedIID_: ReturnType<typeof setInterval> = null;
 	private initPluginServiceDone_ = false;
-	private ocrService_: OcrService;
 	private protocolHandler_: CustomContentProtocolHandler;
 
 	public constructor() {
@@ -114,15 +104,17 @@ class Application extends BaseApplication {
 	}
 
 	private updateLanguage() {
-		setLocale(Setting.value('locale'));
+		// The desktop app is Chinese-only, including profiles saved with another locale.
+		const locale = defaultLocale();
+		setLocale(locale);
 		// The bridge runs within the main process, with its own instance of locale.js
 		// so it needs to be set too here.
-		bridge().setLocale(Setting.value('locale'));
+		bridge().setLocale(locale);
 
 		const htmlContainer = document.querySelector('html');
 		// HTML expects the lang attribute to be in BCP47 format, with a dash rather than
 		// an underscore:
-		const htmlLang = Setting.value('locale').replace(/_/g, '-');
+		const htmlLang = locale.replace(/_/g, '-');
 		htmlContainer.setAttribute('lang', htmlLang);
 	}
 
@@ -142,10 +134,6 @@ class Application extends BaseApplication {
 			this.updateTray();
 		}
 
-		if (action.type === 'SETTING_UPDATE_ONE' && action.key === 'ocr.enabled' || action.type === 'SETTING_UPDATE_ALL') {
-			void this.setupOcrService();
-		}
-
 		if (action.type === 'SETTING_UPDATE_ONE' && action.key === 'windowContentZoomFactor' || action.type === 'SETTING_UPDATE_ALL') {
 			bridge().setZoomFactor(Setting.value('windowContentZoomFactor') / 100);
 		}
@@ -162,10 +150,6 @@ class Application extends BaseApplication {
 			await AlarmService.updateNoteNotification(action.id, action.type === 'NOTE_DELETE');
 		}
 
-		if (action.type === 'SETTING_UPDATE_ONE' && action.key === 'featureFlag.autoUpdaterServiceEnabled' || action.type === 'SETTING_UPDATE_ALL') {
-			if (Setting.value('featureFlag.autoUpdaterServiceEnabled')) this.setupAutoUpdaterService();
-		}
-
 		const result = await super.generalMiddleware(store, next, action);
 		const newState = store.getState();
 
@@ -179,6 +163,12 @@ class Application extends BaseApplication {
 
 		if (action.type === 'FOLDER_AND_NOTE_SELECT') {
 			await Folder.expandTree(newState.folders, action.folderId);
+			// Notes are displayed in the folder tree, so expand the folder containing the selected note.
+			this.dispatch({
+				type: 'FOLDER_SET_COLLAPSED',
+				id: action.folderId,
+				collapsed: false,
+			});
 		}
 
 		if (this.hasGui() && ((action.type === 'SETTING_UPDATE_ONE' && ['themeAutoDetect', 'theme', 'preferredLightTheme', 'preferredDarkTheme'].includes(action.key)) || action.type === 'SETTING_UPDATE_ALL')) {
@@ -231,22 +221,6 @@ class Application extends BaseApplication {
 	}
 
 	public setupContextMenu() {
-		// bridge().setupContextMenu((misspelledWord: string, dictionarySuggestions: string[]) => {
-		// 	let output = SpellCheckerService.instance().contextMenuItems(misspelledWord, dictionarySuggestions);
-		// 	console.info(misspelledWord, dictionarySuggestions);
-		// 	console.info(output);
-		// 	output = output.map(o => {
-		// 		delete o.click;
-		// 		return o;
-		// 	});
-		// 	return output;
-		// });
-
-
-		const MenuItem = bridge().MenuItem;
-
-		// The context menu must be setup in renderer process because that's where
-		// the spell checker service lives.
 		electronContextMenu({
 			shouldShowMenu: (_event: unknown, params: { isEditable: boolean; inputFieldType: string }) => {
 				// params.inputFieldType === 'none' when right-clicking the text editor. This is a bit of a hack to detect it because in this
@@ -255,18 +229,12 @@ class Application extends BaseApplication {
 			},
 
 			// eslint-disable-next-line @typescript-eslint/no-explicit-any -- electron-context-menu's actions/props don't have public types in this version
-			menu: (actions: any, props: any) => {
-				// eslint-disable-next-line @typescript-eslint/no-explicit-any -- contextMenuItems returns a heterogeneous menu shape that doesn't satisfy Electron's MenuItemConstructorOptions structurally
-				const spellCheckerMenuItems = SpellCheckerService.instance().contextMenuItems(props.misspelledWord, props.dictionarySuggestions).map((item: any) => new MenuItem(item));
-
-				const output = [
+			menu: (actions: any) => {
+				return [
 					actions.cut(),
 					actions.copy(),
 					actions.paste(),
-					...spellCheckerMenuItems,
 				];
-
-				return output;
 			},
 		});
 	}
@@ -364,63 +332,6 @@ class Application extends BaseApplication {
 		}, 500);
 	}
 
-	private async setupOcrService() {
-		if (Setting.value('ocr.clearLanguageDataCache')) {
-			Setting.setValue('ocr.clearLanguageDataCache', false);
-			try {
-				await OcrDriverTesseract.clearLanguageDataCache();
-			} catch (error) {
-				this.logger().warn('OCR: Failed to clear language data cache.', error);
-			}
-		}
-
-		if (Setting.value('ocr.enabled')) {
-
-			if (!this.ocrService_) {
-				// eslint-disable-next-line @typescript-eslint/no-explicit-any -- tesseract.js is loaded via <script> onto window; the published createWorker type is stricter than the runtime accepts
-				const Tesseract = (window as any).Tesseract;
-
-				const drivers: OcrDriverBase[] = [];
-				drivers.push(new OcrDriverTesseract(
-					{ createWorker: Tesseract.createWorker },
-					{
-						workerPath: `${bridge().buildDir()}/tesseract.js/worker.min.js`,
-						corePath: `${bridge().buildDir()}/tesseract.js-core`,
-						languageDataPath: Setting.value('ocr.languageDataPath') || null,
-					},
-				));
-
-				drivers.push(new OcrDriverTranscribe());
-
-				this.ocrService_ = new OcrService(drivers);
-			}
-
-			void this.ocrService_.runInBackground();
-		} else {
-			if (!this.ocrService_) return;
-			void this.ocrService_.stopRunInBackground();
-		}
-
-		const handleResourceChange = () => {
-			void this.ocrService_.maintenance();
-		};
-
-		eventManager.on(EventName.ResourceCreate, handleResourceChange);
-		eventManager.on(EventName.ResourceChange, handleResourceChange);
-	}
-
-	private setupAutoUpdaterService() {
-		this.logger().info('Setting up auto-updater service...');
-
-		if (Setting.value('featureFlag.autoUpdaterServiceEnabled')) {
-			bridge().electronApp().initializeAutoUpdaterService(
-				Logger.create('AutoUpdaterService'),
-				Setting.value('env') === 'dev',
-				Setting.value('autoUpdate.includePreReleases'),
-			);
-		}
-	}
-
 	private async setupCustomCss() {
 		const chromeCssPath = Setting.customCssFilePath(Setting.customCssFilenames.JOPLIN_APP);
 		if (await shim.fsDriver().exists(chromeCssPath)) {
@@ -470,10 +381,6 @@ class Application extends BaseApplication {
 		addTask('app/set up registry', () => {
 			reg.setDispatch(this.dispatch.bind(this));
 			reg.setShowErrorMessageBoxHandler((message: string) => { bridge().showErrorMessageBox(message); });
-		});
-
-		addTask('app/set up auto updater', () => {
-			this.setupAutoUpdaterService();
 		});
 
 		addTask('app/set up AlarmService', () => {
@@ -538,6 +445,32 @@ class Application extends BaseApplication {
 			Setting.dispatchUpdateAll();
 		});
 
+		addTask('app/create local folders', async () => {
+			const folders = [Setting.value('localVault.path'), Setting.value('localVault.exportPath')];
+			for (const folder of folders) {
+				if (!folder) continue;
+				try {
+					await shim.fsDriver().mkdir(folder);
+				} catch (error) {
+					this.logger().warn(`Could not create local folder "${folder}":`, error);
+				}
+			}
+		});
+
+		addTask('app/initialize local vault', async () => {
+			await LocalVaultService.instance().initialize();
+		});
+
+		addTask('app/prepare notes root', async () => {
+			const rootFolderId = await LocalVaultService.instance().prepareNotesRoot();
+			if (rootFolderId) {
+				this.dispatch({
+					type: 'ROOT_FOLDER_SET',
+					id: rootFolderId,
+				});
+			}
+		});
+
 		addTask('app/update folders and tags', async () => {
 			await refreshFolders((action) => this.dispatch(action), '');
 
@@ -568,6 +501,18 @@ class Application extends BaseApplication {
 						selectedItemId: Setting.value('activeFolderId'),
 					};
 				}
+				if (notesParent.type === 'Folder') {
+					const selectedFolder = notesParent.selectedItemId ? await Folder.load(notesParent.selectedItemId) : null;
+					if (!selectedFolder || selectedFolder.deleted_time) {
+						const rootFolderId = await LocalVaultService.instance().getRootFolderId();
+						if (rootFolderId) {
+							notesParent = {
+								type: 'Folder',
+								selectedItemId: rootFolderId,
+							};
+						}
+					}
+				}
 				return notesParent;
 			};
 
@@ -589,9 +534,18 @@ class Application extends BaseApplication {
 				});
 			}
 
+			const collapsedFolderIds = Setting.value('collapsedFolderIds').slice();
+			// Older profiles saved the previous empty default. Apply the new Trash
+			// default once without overriding folder choices made after this upgrade.
+			if (!Setting.value('sidebarCollapseDefaultsApplied')) {
+				if (!collapsedFolderIds.includes(getTrashFolderId())) collapsedFolderIds.push(getTrashFolderId());
+				Setting.setValue('collapsedFolderIds', collapsedFolderIds);
+				Setting.setValue('sidebarCollapseDefaultsApplied', true);
+			}
+
 			this.store().dispatch({
 				type: 'FOLDER_SET_COLLAPSED_ALL',
-				ids: Setting.value('collapsedFolderIds'),
+				ids: collapsedFolderIds,
 			});
 
 			this.store().dispatch({
@@ -615,77 +569,17 @@ class Application extends BaseApplication {
 			}
 		});
 
-		addTask('app/complete pending Joplin Cloud auth', async () => {
-			await completePendingAuthentication();
-		});
-
 		addTask('app/start maintenance tasks', () => {
-			// Always disable on Mac for now - and disable too for the few apps that may have the flag enabled.
-			// At present, it only seems to work on Windows.
-			if (shim.isMac()) {
-				Setting.setValue('featureFlag.autoUpdaterServiceEnabled', false);
-			}
-
-			// Note: Auto-update is a misnomer in the code.
-			// The code below only checks, if a new version is available.
-			// We only allow Windows and macOS users to automatically check for updates
-			if (!Setting.value('featureFlag.autoUpdaterServiceEnabled')) {
-				if (shim.isWindows() || shim.isMac()) {
-					const runAutoUpdateCheck = () => {
-						if (Setting.value('autoUpdateEnabled')) {
-							void checkForUpdates(true, bridge().mainWindow(), { includePreReleases: Setting.value('autoUpdate.includePreReleases') });
-						}
-					};
-
-					// Initial check on startup
-					shim.setTimeout(() => { runAutoUpdateCheck(); }, 5000);
-					// Then every x hours
-					shim.setInterval(() => { runAutoUpdateCheck(); }, 12 * 60 * 60 * 1000);
-				}
-			}
-
 			shim.setTimeout(() => {
 				void AlarmService.garbageCollect();
 			}, 1000 * 60 * 60);
-			void ShareService.instance().maintenance();
-
 			ResourceService.runInBackground();
 
-			if (Setting.value('env') === 'dev') {
-				void AlarmService.updateAllNotifications();
-				RevisionService.instance().runInBackground();
-			} else {
-				setTimeout(() => {
-					// Schedule sync with a delay of 0 and wrap with the desired timeout, as shim.setTimeout may not fire on first run or after an upgrade
-					// eslint-disable-next-line promise/prefer-await-to-then -- Old code before rule was applied
-					void reg.scheduleSync(0).then(() => {
-						// Wait for the first sync before updating the notifications, since synchronisation
-						// might change the notifications.
-						void AlarmService.updateAllNotifications();
-
-						void DecryptionWorker.instance().scheduleStart();
-
-						RevisionService.instance().runInBackground();
-					});
-				}, 1000);
-			}
+			void AlarmService.updateAllNotifications();
+			void DecryptionWorker.instance().scheduleStart();
+			RevisionService.instance().runInBackground();
 
 			this.startRotatingLogMaintenance(Setting.value('profileDir'));
-		});
-
-		addTask('app/set up ClipperServer', () => {
-			const clipperLogger = new Logger();
-			clipperLogger.addTarget(TargetType.File, { path: `${Setting.value('profileDir')}/log-clipper.txt` });
-			clipperLogger.addTarget(TargetType.Console);
-
-			ClipperServer.instance().initialize(actionApi);
-			ClipperServer.instance().setEnabled(!Setting.value('altInstanceId'));
-			ClipperServer.instance().setLogger(clipperLogger);
-			ClipperServer.instance().setDispatch(this.store().dispatch);
-
-			if (ClipperServer.instance().enabled() && Setting.value('clipperServer.autoStart')) {
-				void ClipperServer.instance().start();
-			}
 		});
 
 		addTask('app/set up external edit watchers', () => {
@@ -725,7 +619,6 @@ class Application extends BaseApplication {
 					Folder,
 					Resource,
 					Setting,
-					ocrService: () => this.ocrService_,
 				};
 			});
 		}
@@ -737,8 +630,9 @@ class Application extends BaseApplication {
 			});
 
 			ipcRenderer.on('window-focused', (_event, newWindowId) => {
-				const currentWindowId = this.store().getState().windowId;
-				if (newWindowId !== currentWindowId) {
+				const state = this.store().getState() as AppState;
+				const currentWindowId = state.windowId;
+				if (newWindowId !== currentWindowId && newWindowId in state.backgroundWindows) {
 					this.dispatch({
 						type: 'WINDOW_FOCUS',
 						windowId: newWindowId,
@@ -748,7 +642,12 @@ class Application extends BaseApplication {
 			});
 
 			ipcRenderer.on('secondary-window-closing', (_event, windowId: string) => {
-				this.dispatch({ type: 'WINDOW_CLOSE', windowId });
+				const state = this.store().getState() as AppState;
+				if (state.cloudFilePreviews.some(preview => preview.windowId === windowId)) {
+					this.dispatch({ type: 'CLOUD_FILE_PREVIEW_CLOSE', windowId });
+				} else {
+					this.dispatch({ type: 'WINDOW_CLOSE', windowId });
+				}
 			});
 		});
 
@@ -758,15 +657,7 @@ class Application extends BaseApplication {
 			this.setupContextMenu();
 		});
 
-		addTask('app/set up SpellCheckerService', async () => {
-			await SpellCheckerService.instance().initialize(new SpellCheckerServiceDriverNative());
-		});
-
 		addTask('app/listen for resource events', () => {
-			eventManager.on(EventName.OcrServiceResourcesProcessed, async () => {
-				await ResourceService.instance().indexNoteResources();
-			});
-
 			eventManager.on(EventName.NoteResourceIndexed, async () => {
 				SearchEngine.instance().scheduleSyncTables();
 			});
@@ -780,8 +671,6 @@ class Application extends BaseApplication {
 				});
 			});
 		});
-
-		addTask('app/setupOcrService', () => this.setupOcrService());
 
 		return tasks;
 	}
@@ -799,7 +688,6 @@ class Application extends BaseApplication {
 
 		await this.setupIntegrationTestUtils();
 
-		bridge().setLogFilePath(Logger.globalLogger.logFilePath());
 
 		// Install the local embedding provider before applySettingsSideEffects()
 		// — applyEmbeddingIndexerState() consults AiService for an active
@@ -811,14 +699,6 @@ class Application extends BaseApplication {
 		}
 
 		await this.applySettingsSideEffects();
-
-		if (Setting.value('sync.upgradeState') === Setting.SYNC_UPGRADE_STATE_MUST_DO) {
-			reg.logger().info('app.start: doing upgradeSyncTarget action');
-			bridge().mainWindow().show();
-			startupTask.onEnd();
-
-			return { action: 'upgradeSyncTarget' };
-		}
 
 		const startupTasks = this.buildStartupTasks_();
 		for (const task of startupTasks) {
@@ -849,13 +729,6 @@ class Application extends BaseApplication {
 		// 		props: {
 		// 			defaultSection: 'encryption',
 		// 		},
-		// 	});
-		// }, 2000);
-
-		// setTimeout(() => {
-		// 	this.dispatch({
-		// 		type: 'DIALOG_OPEN',
-		// 		name: 'syncWizard',
 		// 	});
 		// }, 2000);
 

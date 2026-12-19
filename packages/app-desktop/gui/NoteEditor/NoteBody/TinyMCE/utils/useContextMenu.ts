@@ -1,18 +1,17 @@
 import { MenuItemLocation } from '@joplin/lib/services/plugins/api/types';
 import { PluginStates } from '@joplin/lib/services/plugins/reducer';
-import SpellCheckerService from '@joplin/lib/services/spellChecker/SpellCheckerService';
 import { useContext, useEffect } from 'react';
 import bridge from '../../../../../services/bridge';
 import { ContextMenuOptions, ContextMenuItemType, buildMenuItems } from '../../../utils/contextMenuUtils';
 import { menuItems } from '../../../utils/contextMenu';
 import MenuUtils from '@joplin/lib/services/commands/MenuUtils';
 import CommandService from '@joplin/lib/services/CommandService';
-import type { ContextMenuParams, Event as ElectronEvent, MenuItemConstructorOptions } from 'electron';
+import type { Event as ElectronEvent, MenuItemConstructorOptions } from 'electron';
 
 import Resource from '@joplin/lib/models/Resource';
 import { TinyMceEditorEvents } from './types';
 import { HtmlToMarkdownHandler, MarkupToHtmlHandler } from '../../../utils/types';
-import { Editor } from 'tinymce';
+import { Editor } from 'hugerte';
 import { EditDialogControl } from './useEditDialog';
 import { Dispatch } from 'redux';
 import { _ } from '@joplin/lib/locale';
@@ -103,7 +102,7 @@ export default function(editor: Editor, plugins: PluginStates, dispatch: Dispatc
 			return [];
 		};
 
-		const showContextMenu = async (element: HTMLElement, misspelledWord: string|null, dictionarySuggestions: string[]) => {
+		const showContextMenu = async (element: HTMLElement) => {
 			const menu = new Menu();
 			const menuItems: MenuItemType[] = [];
 			const toMenuItems = (specs: MenuItemConstructorOptions[]) => {
@@ -112,10 +111,6 @@ export default function(editor: Editor, plugins: PluginStates, dispatch: Dispatc
 
 			menuItems.push(...makeEditableMenuItems(element));
 			menuItems.push(...(await makeMainMenuItems(element)));
-			const spellCheckerMenuItems = SpellCheckerService.instance().contextMenuItems(misspelledWord, dictionarySuggestions);
-			menuItems.push(
-				...toMenuItems(spellCheckerMenuItems),
-			);
 			menuItems.push(
 				...toMenuItems(menuUtils.pluginContextMenuItems(plugins, MenuItemLocation.EditorContextMenu)),
 			);
@@ -127,13 +122,13 @@ export default function(editor: Editor, plugins: PluginStates, dispatch: Dispatc
 		};
 
 		let lastTarget: EventTarget|null = null;
-		const onElectronContextMenu = async (event: ElectronEvent, params: ContextMenuParams) => {
+		const onElectronContextMenu = async (event: ElectronEvent) => {
 			if (!lastTarget) return;
 			const element = lastTarget as HTMLElement;
 			lastTarget = null;
 
 			event.preventDefault();
-			await showContextMenu(element, params.misspelledWord, params.dictionarySuggestions);
+			await showContextMenu(element);
 		};
 
 		const onBrowserContextMenu = async (event: PointerEvent) => {
@@ -155,7 +150,7 @@ export default function(editor: Editor, plugins: PluginStates, dispatch: Dispatc
 			const isFromPlugin = !event.isTrusted;
 			if (isFromPlugin) {
 				event.preventDefault();
-				await showContextMenu(lastTarget as HTMLElement, null, []);
+				await showContextMenu(lastTarget as HTMLElement);
 				lastTarget = null;
 			}
 		};

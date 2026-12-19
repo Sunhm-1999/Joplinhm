@@ -2164,4 +2164,4 @@
 
     Plugin();
 
-}(tinymce.PluginManager, window, tinymce.dom.RangeUtils, tinymce.dom.TreeWalker, tinymce.util.VK, tinymce.dom.DomQuery, tinymce.util.Tools, tinymce.dom.DOMUtils, tinymce.dom.BookmarkManager));
+}(hugerte.PluginManager, window, hugerte.dom.RangeUtils, hugerte.dom.TreeWalker, hugerte.util.VK, hugerte.dom.DomQuery, hugerte.util.Tools, hugerte.dom.DOMUtils, hugerte.dom.BookmarkManager));

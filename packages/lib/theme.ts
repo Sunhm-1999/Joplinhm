@@ -35,8 +35,11 @@ const globalStyle = (() => {
 
 	const margin = 15; // No text and no interactive component should be within this margin
 	const fontFamily = '-apple-system, BlinkMacSystemFont, \'SF Pro Text\', \'Segoe UI\', \'PingFang SC\', \'Hiragino Sans GB\', \'Microsoft YaHei\', \'Noto Sans CJK SC\', Roboto, sans-serif';
+	// Kept in sync with --joplins-font-title in app-desktop/gui/styles/joplins.scss.
+	const titleFontFamily = '\'Avenir Next\', \'Avenir\', \'Segoe UI Variable Display\', \'Segoe UI\', \'PingFang SC\', \'Hiragino Sans GB\', \'Microsoft YaHei\', \'Noto Sans CJK SC\', sans-serif';
 	return {
 		fontFamily: fontFamily,
+		titleFontFamily,
 		itemMarginTop: 10,
 		itemMarginBottom: 10,
 		disabledOpacity: 0.3,
@@ -76,7 +79,7 @@ const globalStyle = (() => {
 			maxHeight: 24,
 			paddingLeft: 5,
 			paddingRight: 5,
-			borderRadius: 6,
+			borderRadius: 8,
 			boxSizing: literal('border-box'),
 		},
 		containerStyle: {
@@ -236,15 +239,20 @@ export function extraStyles(theme: ThemeAndDerivedColors) {
 	const h1Style = {
 		...textStyle,
 		color: theme.color,
-		fontSize: textStyle.fontSize * 1.5,
-		fontWeight: literal('bold'),
+		fontFamily: globalStyle.titleFontFamily,
+		fontSize: Math.round(textStyle.fontSize * 1.8461538),
+		fontWeight: 700,
+		lineHeight: '1.25em',
+		letterSpacing: '-0.02em',
 	};
 
 	const h2Style = {
 		...textStyle,
 		color: theme.color,
-		fontSize: textStyle.fontSize * 1.3,
-		fontWeight: literal('bold'),
+		fontFamily: globalStyle.titleFontFamily,
+		fontSize: Math.round(textStyle.fontSize * 1.2307692),
+		fontWeight: 600,
+		lineHeight: '1.25em',
 	};
 
 	return {

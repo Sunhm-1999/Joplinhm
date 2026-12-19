@@ -1,10 +1,7 @@
 import * as React from 'react';
 import PromptDialog from '../PromptDialog';
-import ShareFolderDialog from '../ShareFolderDialog/ShareFolderDialog';
 import NotePropertiesDialog from '../NotePropertiesDialog';
 import NoteContentPropertiesDialog from '../NoteContentPropertiesDialog';
-import ShareNoteDialog from '../ShareNoteDialog';
-import PublishFolderDialog from '../PublishFolderDialog';
 import { PluginHtmlContents, PluginStates } from '@joplin/lib/services/plugins/reducer';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { DialogState } from './types';
@@ -20,7 +17,6 @@ import PluginDialogs from './PluginDialogs';
 import useSyncDialogState from './utils/useSyncDialogState';
 import AppDialogs from './AppDialogs';
 import PopupNotificationList from '../PopupNotification/PopupNotificationList';
-import CloudDirectoryDialog from '../CloudDirectoryDialog/CloudDirectoryDialog';
 import FocusTooltip from '../FocusTooltip/FocusTooltip';
 
 import PluginManager from '@joplin/lib/services/PluginManager';
@@ -43,19 +39,7 @@ const defaultDialogState: DialogState = {
 	noteContentPropertiesDialogOptions: {
 		visible: false,
 	},
-	shareNoteDialogOptions: {
-		visible: false,
-	},
 	notePropertiesDialogOptions: {
-		visible: false,
-	},
-	shareFolderDialogOptions: {
-		visible: false,
-	},
-	publishFolderDialogOptions: {
-		visible: false,
-	},
-	cloudDirectoryDialogOptions: {
 		visible: false,
 	},
 	promptOptions: null,
@@ -125,7 +109,7 @@ const WindowCommandsAndDialogs: React.FC<Props> = props => {
 	const pluginDialog = !dialogInfo || !Dialog ? null : <Dialog {...dialogInfo.props} />;
 
 	const {
-		noteContentPropertiesDialogOptions, notePropertiesDialogOptions, shareNoteDialogOptions, shareFolderDialogOptions, publishFolderDialogOptions, cloudDirectoryDialogOptions, promptOptions,
+		noteContentPropertiesDialogOptions, notePropertiesDialogOptions, promptOptions,
 	} = dialogState;
 
 
@@ -161,33 +145,6 @@ const WindowCommandsAndDialogs: React.FC<Props> = props => {
 				onRevisionLinkClick={notePropertiesDialogOptions.onRevisionLinkClick}
 			/>
 		)}
-		{shareNoteDialogOptions.visible && (
-			<ShareNoteDialog
-				themeId={props.themeId}
-				noteIds={shareNoteDialogOptions.noteIds}
-				onClose={onDialogHideCallbacks.shareNoteDialogOptions}
-			/>
-		)}
-		{shareFolderDialogOptions.visible && (
-			<ShareFolderDialog
-				themeId={props.themeId}
-				folderId={shareFolderDialogOptions.folderId}
-				onClose={onDialogHideCallbacks.shareFolderDialogOptions}
-			/>
-		)}
-		{publishFolderDialogOptions.visible && (
-			<PublishFolderDialog
-				themeId={props.themeId}
-				folderId={publishFolderDialogOptions.folderId}
-				onClose={onDialogHideCallbacks.publishFolderDialogOptions}
-			/>
-		)}
-		{cloudDirectoryDialogOptions.visible && (
-			<CloudDirectoryDialog
-				onClose={onDialogHideCallbacks.cloudDirectoryDialogOptions}
-			/>
-		)}
-
 		<PromptDialog
 			autocomplete={promptOptions && 'autocomplete' in promptOptions ? promptOptions.autocomplete : null}
 			defaultValue={promptOptions && promptOptions.value ? promptOptions.value : ''}

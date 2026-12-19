@@ -1,0 +1,226 @@
+.drawnix-editor {
+	display: flex;
+	flex-direction: row;
+	flex: 1;
+	min-height: 0;
+	width: 100%;
+	overflow: hidden;
+
+	> .error {
+		display: flex;
+		flex-direction: column;
+		flex: 1;
+		min-height: 0;
+		padding: 24px;
+		overflow: auto;
+
+		> .panel {
+			background-color: var(--joplin-warning-background-color);
+			color: var(--joplin-color);
+			padding: 16px;
+			border-radius: 4px;
+			display: flex;
+			flex-direction: column;
+			gap: 12px;
+
+			> .title { font-weight: 600; }
+			> .detail { white-space: pre-wrap; font-family: monospace; font-size: 12px; }
+		}
+	}
+}
+
+.drawnix-editor-board {
+	display: flex;
+	flex: 1;
+	min-width: 0;
+	min-height: 0;
+	overflow: hidden;
+
+	> .drawnix {
+		flex: 1;
+		min-width: 0;
+		min-height: 0;
+		width: 100%;
+	}
+
+	// The fixed properties panel replaces Drawnix's small corner theme picker.
+	.drawnix .theme-toolbar {
+		display: none;
+	}
+}
+
+.drawnix-properties-panel {
+	box-sizing: border-box;
+	flex: 0 0 280px;
+	width: 280px;
+	height: 100%;
+	min-height: 0;
+	overflow-x: hidden;
+	overflow-y: auto;
+	padding: 16px 14px 24px;
+	border-left: 1px solid var(--joplin-divider-color);
+	background-color: var(--joplin-background-color);
+	color: var(--joplin-color);
+	font-size: 12px;
+	line-height: 1.4;
+	user-select: none;
+
+	.panel-title {
+		margin-bottom: 14px;
+		font-size: 16px;
+		font-weight: 700;
+	}
+
+	.panel-section {
+		margin-bottom: 18px;
+	}
+
+	.section-title {
+		margin-bottom: 8px;
+		color: var(--joplin-color-faded);
+		font-size: 11px;
+		font-weight: 700;
+		letter-spacing: 0.04em;
+	}
+
+	.theme-grid {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 8px;
+	}
+
+	.theme-card {
+		display: flex;
+		flex-direction: column;
+		gap: 5px;
+		align-items: stretch;
+		min-width: 0;
+		padding: 5px;
+		border: 1px solid var(--joplin-divider-color);
+		border-radius: 6px;
+		background: transparent;
+		color: var(--joplin-color);
+		cursor: pointer;
+		font: inherit;
+		text-align: left;
+
+		&:hover {
+			background-color: var(--joplin-background-color-hover2);
+		}
+
+		&.-active {
+			border-color: var(--joplin-focus-outline-color);
+			box-shadow: 0 0 0 1px var(--joplin-focus-outline-color);
+		}
+	}
+
+	.theme-preview {
+		display: flex;
+		flex-direction: column;
+		justify-content: center;
+		gap: 3px;
+		height: 28px;
+		padding: 0 6px;
+		border: 1px solid var(--joplin-divider-color);
+		border-radius: 4px;
+		box-sizing: border-box;
+	}
+
+	.theme-swatch {
+		display: block;
+		width: 100%;
+		height: 3px;
+		border-radius: 2px;
+	}
+
+	.theme-label {
+		overflow: hidden;
+		font-size: 12px;
+		line-height: 16px;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	.empty-hint {
+		padding: 10px;
+		border: 1px dashed var(--joplin-divider-color);
+		border-radius: 6px;
+		color: var(--joplin-color-faded);
+		font-size: 12px;
+		line-height: 1.5;
+	}
+
+	.node-properties {
+		display: flex;
+		flex-direction: column;
+		gap: 3px;
+	}
+
+	.property-row {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 8px;
+		min-height: 30px;
+
+		> span {
+			font-size: 12px;
+		}
+
+		input[type='color'] {
+			width: 36px;
+			height: 24px;
+			padding: 0;
+			border: 1px solid var(--joplin-divider-color);
+			border-radius: 4px;
+			background: transparent;
+			cursor: pointer;
+		}
+
+		input[type='number'],
+		select {
+			width: 76px;
+			height: 26px;
+			box-sizing: border-box;
+			border: 1px solid var(--joplin-divider-color);
+			border-radius: 4px;
+			background-color: var(--joplin-background-color3);
+			color: var(--joplin-color);
+			font: inherit;
+		}
+	}
+
+	.segmented-control {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: flex-end;
+		gap: 4px;
+
+		button {
+			padding: 3px 7px;
+			border: 1px solid var(--joplin-divider-color);
+			border-radius: 4px;
+			background: transparent;
+			color: var(--joplin-color);
+			cursor: pointer;
+			font: inherit;
+
+			&:hover {
+				background-color: var(--joplin-background-color-hover2);
+			}
+
+			&.-active {
+				border-color: var(--joplin-focus-outline-color);
+				background-color: var(--joplin-selected-color2);
+			}
+		}
+	}
+
+	.panel-hint {
+		padding-top: 10px;
+		border-top: 1px solid var(--joplin-divider-color);
+		color: var(--joplin-color-faded);
+		font-size: 11px;
+		line-height: 1.5;
+	}
+}

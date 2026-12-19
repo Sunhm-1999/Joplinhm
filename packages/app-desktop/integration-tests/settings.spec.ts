@@ -34,21 +34,15 @@ test.describe('settings', () => {
 		await expect(sortOrderLocator).not.toBeVisible();
 	});
 
-	test('clicking the sync wizard button in settings should open a dialog', async ({ electronApp, mainWindow }) => {
+	test('should not list synchronisation settings', async ({ electronApp, mainWindow }) => {
 		const mainScreen = await new MainScreen(mainWindow).setup();
 		await mainScreen.waitFor();
 		await mainScreen.openSettings(electronApp);
 
 		const settingsScreen = new SettingsScreen(mainWindow);
-		const generalTab = settingsScreen.getTabLocator('Synchronisation');
-		await generalTab.click();
+		await settingsScreen.waitFor();
 
-		await expect(mainScreen.dialog).not.toBeVisible();
-
-		const syncWizardButton = mainWindow.getByRole('button', { name: 'Open Sync Wizard' });
-		await syncWizardButton.click();
-
-		await expect(mainScreen.dialog).toBeVisible();
+		await expect(settingsScreen.getTabLocator('Synchronisation')).toHaveCount(0);
 	});
 
 	test('should be possible to navigate settings screen tabs with the arrow keys', async ({ electronApp, mainWindow, startupPluginsLoaded }) => {

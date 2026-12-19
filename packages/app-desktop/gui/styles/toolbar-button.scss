@@ -14,7 +14,7 @@
 	align-items: center;
 	justify-content: center;
 	cursor: default;
-	border-radius: 3px;
+	border-radius: var(--joplins-radius-sm);
 	box-sizing: border-box;
 	color: var(--joplin-color3);
 	font-size: calc(var(--joplin-toolbar-icon-size) * 0.8);
@@ -35,6 +35,11 @@
 
 	&:disabled {
 		opacity: 0.3;
+	}
+
+	&.-active {
+		background-color: var(--joplin-selected-color2);
+		color: var(--joplin-color);
 	}
 
 	&:not(:disabled) {

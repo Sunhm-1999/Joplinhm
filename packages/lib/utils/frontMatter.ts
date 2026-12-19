@@ -61,6 +61,8 @@ export const noteToFrontMatter = (note: NoteEntity, tagTitles: string[]) => {
 	// title
 	if (note.title) { md['title'] = note.title; }
 
+	if (note.id) { md['id'] = note.id; }
+
 	// source, author
 	if (note.source_url) { md['source'] = note.source_url; }
 	if (note.author) { md['author'] = note.author; }

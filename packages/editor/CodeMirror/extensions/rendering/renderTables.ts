@@ -254,7 +254,6 @@ class TableWidget extends WidgetType {
 			const textDiv = doc.createElement('div');
 			textDiv.classList.add('cm-tw-text');
 			textDiv.contentEditable = this.readOnly ? 'false' : 'true';
-			textDiv.spellcheck = false;
 			// When not focused, show rendered inline markdown. On focus we
 			// swap to the raw source so the user edits the markdown text.
 			renderInlineMarkdown(textDiv, text);

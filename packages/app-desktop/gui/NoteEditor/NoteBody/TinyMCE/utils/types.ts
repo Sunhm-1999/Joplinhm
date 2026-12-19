@@ -1,4 +1,4 @@
-import type { Editor } from 'tinymce';
+import type { Editor } from 'hugerte';
 
 // eslint-disable-next-line import/prefer-default-export
 export enum TinyMceEditorEvents {

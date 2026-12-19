@@ -127,7 +127,7 @@ const createEditor = async (
 	};
 	let lastSelectionFormatting = defaultSelectionFormatting;
 	const onUpdateSelection = (newState: EditorState) => {
-		const selectionFormatting = computeSelectionFormatting(newState, settings);
+		const selectionFormatting = computeSelectionFormatting(newState);
 		if (!selectionFormattingEqual(lastSelectionFormatting, selectionFormatting)) {
 			lastSelectionFormatting = selectionFormatting;
 			props.onEvent({
@@ -166,6 +166,7 @@ const createEditor = async (
 		attributes: {
 			'aria-label': settings.editorLabel,
 			class: 'prosemirror-editor',
+			spellcheck: 'false',
 		},
 		handleDOMEvents: {
 			paste: (_view, event) => {

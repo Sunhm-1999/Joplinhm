@@ -1,0 +1,50 @@
+.sidebar-note-item {
+	&.sidebar-note-item-draggable > .list-item {
+		cursor: grab;
+
+		&:active {
+			cursor: grabbing;
+		}
+	}
+
+	> .list-item {
+		> .sidebar-note-icon {
+			display: inline-flex;
+			flex: 0 0 20px;
+			align-items: center;
+			justify-content: center;
+			margin-right: 7px;
+			font-size: var(--joplins-icon-tree);
+			opacity: 0.7;
+		}
+
+		> .title {
+			flex: 1;
+			min-width: 0;
+			overflow: hidden;
+			text-overflow: ellipsis;
+			white-space: nowrap;
+		}
+	}
+}
+
+.sidebar-note-load-error {
+	display: inline-flex;
+	flex: 0 0 auto;
+	align-items: center;
+	justify-content: center;
+	width: 24px;
+	height: 24px;
+	padding: 0;
+	border: none;
+	border-radius: var(--joplins-radius-sm);
+	background: none;
+	color: var(--joplin-color-error2);
+	font-size: 12px;
+	cursor: pointer;
+
+	&:hover,
+	&:focus-visible {
+		background-color: var(--joplin-background-color-hover2);
+	}
+}

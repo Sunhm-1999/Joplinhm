@@ -1,20 +1,18 @@
 import { CommandRuntime, CommandDeclaration } from '@joplin/lib/services/CommandService';
 import { _ } from '@joplin/lib/locale';
-import { WindowControl } from '../utils/useWindowControl';
 
 export const declaration: CommandDeclaration = {
 	name: 'showCloudDirectory',
-	label: () => _('Cloud directory'),
+	label: () => _('Cloud drive'),
 	iconName: 'fas fa-cloud',
 };
 
-export const runtime = (comp: WindowControl): CommandRuntime => {
+export const runtime = (): CommandRuntime => {
 	return {
-		execute: async () => {
-			comp.setState({
-				cloudDirectoryDialogOptions: {
-					visible: true,
-				},
+		execute: async (context) => {
+			context.dispatch({
+				type: 'CLOUD_DIRECTORY_OPEN',
+				prefix: '',
 			});
 		},
 	};

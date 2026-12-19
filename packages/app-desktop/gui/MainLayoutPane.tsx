@@ -7,14 +7,16 @@ import { WindowIdContext } from './NewWindowOrIFrame';
 import { NoteListColumns } from '@joplin/lib/services/plugins/api/noteListType';
 import NoteEditor from './NoteEditor/NoteEditor';
 import ChatPanel from './ChatPanel/ChatPanel';
+import HomePage from './HomePage/HomePage';
+import CloudDirectoryPage from './CloudDirectoryPage/CloudDirectoryPage';
 import { PluginHtmlContents, PluginStates, utils as pluginUtils } from '@joplin/lib/services/plugins/reducer';
 import { _ } from '@joplin/lib/locale';
 import UserWebview from '../services/plugins/UserWebview';
 import removeItem from './ResizableLayout/utils/removeItem';
 import { LayoutItem } from './ResizableLayout/utils/types';
-import { AppState } from '../app.reducer';
+import { AppState, MainView } from '../app.reducer';
 import { connect } from 'react-redux';
-import { stateUtils } from '@joplin/lib/reducer';
+import { defaultWindowId, stateUtils } from '@joplin/lib/reducer';
 import validateColumns from './NoteListHeader/utils/validateColumns';
 
 interface Props {
@@ -27,6 +29,7 @@ interface Props {
 	notesSortOrderReverse: boolean;
 	plugins: PluginStates;
 	pluginHtmlContents: PluginHtmlContents;
+	mainView: MainView;
 
 	contentKey: string;
 	event: RenderItemEvent;
@@ -76,6 +79,12 @@ const MainLayoutPane: React.FC<Props> = (props) => {
 		},
 
 		editor: () => {
+			if (props.mainView === 'home') {
+				return <div className='main-view-wrapper' role='main'><HomePage /></div>;
+			}
+			if (props.mainView === 'cloud') {
+				return <div className='main-view-wrapper' role='main'><CloudDirectoryPage /></div>;
+			}
 			return <div className='note-editor-wrapper' role='main' aria-label={_('Note')}>
 				<NoteEditor
 					windowId={windowId}
@@ -169,5 +178,6 @@ export default connect((state: AppState, ownProps: OwnProps) => {
 		notesSortOrderField: state.settings['notes.sortOrder.field'],
 		notesSortOrderReverse: state.settings['notes.sortOrder.reverse'],
 		notesColumns: validateColumns(state.settings['notes.columns']),
+		mainView: ownProps.windowId === defaultWindowId ? state.mainView : 'notes',
 	};
 })(MainLayoutPane);

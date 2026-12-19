@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef } from 'react';
-import { Bookmark, Editor } from 'tinymce';
+import { Bookmark, Editor } from 'hugerte';
 import { OnCursorMotion } from '../../../utils/types';
 
 interface Props {

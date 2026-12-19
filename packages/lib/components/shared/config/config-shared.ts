@@ -5,7 +5,6 @@ import { createSelector } from 'reselect';
 import Logger from '@joplin/utils/Logger';
 
 import { type ReactNode } from 'react';
-import { type Registry } from '../../../registry';
 import settingValidations from '../../../models/settings/settingValidations';
 import { convertValuesToFunctions } from '../../../ObjectUtils';
 import aiSettingsTransition from '../../../services/ai/aiSettingsTransition';
@@ -44,31 +43,6 @@ interface ConfigScreenComponent {
 	// eslint-disable-next-line @typescript-eslint/no-explicit-any -- Mirrors React.Component.setState signature (Pick<S, K> etc.); a narrower local type breaks subclass assignment of `this` to ConfigScreenComponent
 	setState(callbackOrNew: any, callback?: ()=> void): void;
 }
-
-interface SettingsSavedEvent {
-	savedSettingKeys: string[];
-}
-
-type OnSettingsSavedCallback = (event: SettingsSavedEvent)=> void;
-
-let onSettingsSaved: OnSettingsSavedCallback = () => {};
-
-export const init = (reg: Registry) => {
-	onSettingsSaved = (event) => {
-		const savedSettingKeys = event.savedSettingKeys;
-
-		// After changing the sync settings we immediately trigger a sync
-		// operation. This will ensure that the client gets the sync info as
-		// early as possible, in particular the encryption state (encryption
-		// keys, whether it's enabled, etc.). This should prevent situations
-		// where the user tried to setup E2EE on the client even though it's
-		// already been done on another client.
-		if (savedSettingKeys.find(s => s.startsWith('sync.'))) {
-			logger.info('Sync settings have been changed - scheduling a sync');
-			void reg.scheduleSync();
-		}
-	};
-};
 
 export const advancedSettingsButton_click = (comp: ConfigScreenComponent) => {
 	comp.setState((state: ConfigScreenState) => {
@@ -249,8 +223,6 @@ export const saveSettings = async (comp: ConfigScreenComponent) => {
 
 	comp.setState({ changedSettingKeys: [] });
 
-	onSettingsSaved({ savedSettingKeys });
-
 	return true;
 };
 
@@ -294,17 +266,16 @@ export const settingsSections = createSelector(
 			metadatas.push(md);
 		}
 
-		const output = Setting.groupMetadatasBySections(metadatas);
+		let output = Setting.groupMetadatasBySections(metadatas);
+
+		// Joplin Cloud sync is not part of the local desktop app.
+		if (device === AppType.Desktop) {
+			output = output.filter(section => section.name !== 'sync');
+		}
 
 		if (device === AppType.Desktop || device === AppType.Cli) {
 			output.push({
 				name: 'encryption',
-				metadatas: [],
-				isScreen: true,
-			});
-
-			output.push({
-				name: 'server',
 				metadatas: [],
 				isScreen: true,
 			});
@@ -328,7 +299,7 @@ export const settingsSections = createSelector(
 		// Ideally we would also check if the user was able to synchronize
 		// but we don't have a way of doing that besides making a request to Joplin Cloud
 		const syncTargetIsJoplinCloud = settings['sync.target'] === SyncTargetRegistry.nameToId('joplinCloud');
-		if (syncTargetIsJoplinCloud) {
+		if (device !== AppType.Desktop && syncTargetIsJoplinCloud) {
 			output.push({
 				name: 'joplinCloud',
 				metadatas: [],

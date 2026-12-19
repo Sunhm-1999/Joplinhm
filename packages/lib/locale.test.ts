@@ -1,6 +1,10 @@
-import { closestSupportedLocale, setLocale, _n, toIso639Alpha3, languageName } from './locale';
+import { closestSupportedLocale, defaultLocale, setLocale, _n, toIso639Alpha3, languageName } from './locale';
 
 describe('locale', () => {
+
+	it('should default to Simplified Chinese', () => {
+		expect(defaultLocale()).toBe('zh_CN');
+	});
 
 	it('should find the closest matching locale', () => {
 		const testCases: [string, string[], string][] = [

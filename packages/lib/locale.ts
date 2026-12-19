@@ -469,7 +469,7 @@ const loadedLocales_: Record<string, Record<string, string[]>> = {};
 type ParsePluralFormFunction = (n: number)=> number;
 const pluralFunctions_: Record<string, ParsePluralFormFunction> = {};
 
-const defaultLocale_ = 'en_GB';
+const defaultLocale_ = 'zh_CN';
 
 let currentLocale_ = defaultLocale_;
 

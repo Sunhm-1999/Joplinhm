@@ -63,6 +63,7 @@ type ReactButtonProps = React.ButtonHTMLAttributes<HTMLButtonElement>;
 interface Props extends Omit<ReactButtonProps, 'onClick'>, SpaceProps {
 	title?: string;
 	iconName?: string;
+	icon?: React.ReactNode;
 	level?: ButtonLevel;
 	iconLabel?: string;
 	onClick?: ()=> void;
@@ -103,7 +104,7 @@ const StyledButtonBase = styled.button`
 	${(props: Props) => !isSquare(props) ? 'min-width: 100px;' : ''}
 	${(props: Props) => isSquare(props) ? `max-width: ${buttonSizePx(props)}px;` : ''}
 	box-sizing: border-box;
-	border-radius: 3px;
+	border-radius: var(--joplins-radius-sm);
 	border-style: solid;
 	border-width: 1px;
 	padding: 0 ${(props: Props) => isSquare(props) ? 4 : 14}px;
@@ -252,23 +253,25 @@ function buttonClass(level: ButtonLevel) {
 }
 
 const Button = React.forwardRef(({
-	iconName, iconLabel, iconAnimation, color, title, level, fontSize, isSquare, tooltip, disabled, onClick: propsOnClick, ...unusedProps
+	iconName, icon, iconLabel, iconAnimation, color, title, level, fontSize, isSquare, tooltip, disabled, onClick: propsOnClick, ...unusedProps
 }: Props, ref: React.Ref<HTMLButtonElement>) => {
-	const iconOnly = iconName && !title;
+	const iconOnly = (iconName || icon) && !title;
 
 	const StyledButton = buttonClass(level);
 
 	function renderIcon() {
-		if (!iconName) return null;
+		if (!iconName && !icon) return null;
 		return <StyledIcon
 			aria-label={iconLabel ?? undefined}
 			aria-hidden={!iconLabel}
 			animation={iconAnimation}
 			mr={iconOnly ? '0' : '6px'}
 			color={color}
-			className={`${iconName} icon`}
+			className={iconName ? `${iconName} icon` : 'icon'}
 			role='img'
-		/>;
+		>
+			{icon}
+		</StyledIcon>;
 	}
 
 	function renderTitle() {

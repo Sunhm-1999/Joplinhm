@@ -60,9 +60,9 @@ describe('noteChat', () => {
 	test('systemPrompt advertises Joplin-specific Markdown features', () => {
 		const prompt = _internal.systemPrompt({ title: 'n', body: 'b', noteId: '', folderId: '', selection: null });
 		// The fence tags are the load-bearing strings — the model knows the
-		// syntax inside (JSONCanvas, Mermaid, KaTeX) but needs the Joplin
+		// syntax inside (Drawnix, Mermaid, KaTeX) but needs the Joplin
 		// fence tag to wrap it correctly.
-		expect(prompt).toContain('jsoncanvas');
+		expect(prompt).toContain('drawnix');
 		expect(prompt).toContain('mermaid');
 		expect(prompt).toContain('KaTeX');
 		// Don't-invent-IDs guidance for note + resource links.
@@ -132,7 +132,7 @@ describe('noteChat', () => {
 		const tools = new ToolIndex({ note: context, commands }).getTools();
 		const toolDefinition = tools.find(tool => tool.id === 'editor_replaceFencedBlock');
 		expect(toolDefinition).toBeTruthy();
-		expect(toolDefinition.description).toContain('jsoncanvas');
+		expect(toolDefinition.description).toContain('drawnix');
 		// Guidance to use the op for structured blocks, appendToNote for creation.
 		expect(toolDefinition.description).toContain('"text" is the new content inside the fence (no fence markers)');
 		expect(toolDefinition.description).toContain('Use appendToNote');

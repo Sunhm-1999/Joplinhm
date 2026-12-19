@@ -23,6 +23,7 @@ const { sprintf } = require('sprintf-js');
 import moment = require('moment');
 import { ErrorCode } from '../errors';
 import mustConfirmPlaintextUploads from '../services/synchronizer/utils/mustConfirmPlaintextUploads';
+import eventManager, { EventName } from '../eventManager';
 
 export interface ItemsThatNeedDecryptionResult {
 	hasMore: boolean;
@@ -351,6 +352,14 @@ export default class BaseItem extends BaseModel {
 		}
 
 		await super.batchDelete(ids, options);
+
+		for (const id of ids) {
+			eventManager.emit(EventName.LocalVaultItemChange, {
+				itemType: this.modelType(),
+				itemId: id,
+				eventType: 'delete',
+			});
+		}
 
 		if (trackDeleted) {
 			const syncTargetIds = Setting.enumOptionValues('sync.target');
@@ -1146,7 +1155,13 @@ export default class BaseItem extends BaseModel {
 			}
 		}
 
-		return super.save(o, options);
+		const output = await super.save(o, options);
+		eventManager.emit(EventName.LocalVaultItemChange, {
+			itemType: this.modelType(),
+			itemId: output.id,
+			eventType: 'save',
+		});
+		return output;
 	}
 
 	public static markdownTag(itemOrId: string | { id?: string; title?: string }) {

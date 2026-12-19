@@ -15,11 +15,9 @@ import InteropServiceHelper from '../InteropServiceHelper';
 import { _ } from '@joplin/lib/locale';
 import isNoteLockEnabled from '@joplin/lib/services/noteLock/isNoteLockEnabled';
 import { isContextMenuItemLocation, MenuItem, MenuItemLocation } from '@joplin/lib/services/plugins/api/types';
-import SpellCheckerService from '@joplin/lib/services/spellChecker/SpellCheckerService';
 import menuCommandNames from './menuCommandNames';
 import stateToWhenClauseContext from '../services/commands/stateToWhenClauseContext';
 import bridge from '../services/bridge';
-import checkForUpdates from '../checkForUpdates';
 import { connect } from 'react-redux';
 import { reg } from '@joplin/lib/registry';
 import { ProfileConfig } from '@joplin/lib/services/profileConfig/types';
@@ -27,7 +25,6 @@ import PluginService, { PluginSettings } from '@joplin/lib/services/plugins/Plug
 import { getListRendererById, getListRendererIds } from '@joplin/lib/services/noteList/renderers';
 import useAsyncEffect from '@joplin/lib/hooks/useAsyncEffect';
 import { EventName } from '@joplin/lib/eventManager';
-import { ipcRenderer } from 'electron';
 import NavService from '@joplin/lib/services/NavService';
 import Logger from '@joplin/utils/Logger';
 import { ImportCommandOptions } from './WindowCommandsAndDialogs/commands/importFrom';
@@ -159,7 +156,6 @@ interface Props {
 	menuItemProps: any;
 	mainScreenVisible: boolean;
 	selectedFolderId: string;
-	layoutButtonSequence: number;
 	['notes.sortOrder.field']: string;
 	['folders.sortOrder.field']: string;
 	['notes.sortOrder.reverse']: boolean;
@@ -172,8 +168,6 @@ interface Props {
 	pluginMenuItems: any[];
 	// eslint-disable-next-line @typescript-eslint/no-explicit-any -- Electron MenuItemConstructorOptions has heterogeneous shapes (submenu/role/type/click vary by item kind); the menu structure is built dynamically
 	pluginMenus: any[];
-	['spellChecker.enabled']: boolean;
-	['spellChecker.languages']: string[];
 	markdownEditorVisible: boolean;
 	plugins: PluginStates;
 	customCss: string;
@@ -238,11 +232,6 @@ function useMenuStates(menu: any, props: Props) {
 				menuItemSetEnabled(commandName, enabled);
 			}
 
-			const layoutButtonSequenceOptions = Setting.enumOptions('layoutButtonSequence');
-			for (const value in layoutButtonSequenceOptions) {
-				menuItemSetChecked(`layoutButtonSequence_${value}`, props.layoutButtonSequence === Number(value));
-			}
-
 			const listRendererIds = getListRendererIds();
 			for (const id of listRendererIds) {
 				menuItemSetChecked(`noteListRenderer_${id}`, props.noteListRendererId === id);
@@ -279,7 +268,6 @@ function useMenuStates(menu: any, props: Props) {
 		// eslint-disable-next-line @seiyab/react-hooks/exhaustive-deps -- Old code before rule was applied
 	}, [
 		props.menuItemProps,
-		props.layoutButtonSequence,
 		// eslint-disable-next-line @seiyab/react-hooks/exhaustive-deps -- Old code before rule was applied
 		props['notes.sortOrder.field'],
 		// eslint-disable-next-line @seiyab/react-hooks/exhaustive-deps -- Old code before rule was applied
@@ -484,13 +472,6 @@ function useMenu(props: Props) {
 				visible: false,
 			};
 
-			const syncStatusItem = {
-				label: _('Synchronisation Status'),
-				click: () => {
-					navigateTo('Status');
-				},
-			};
-
 			const separator = () => {
 				return {
 					type: 'separator',
@@ -533,8 +514,7 @@ function useMenu(props: Props) {
 
 			// the following menu items will be available for all OS under Tools
 			const toolsItemsAll = [
-				menuItemDic.newWhiteboard,
-				menuItemDic.addNoteToWhiteboard,
+				menuItemDic.newDrawnix,
 				separator(),
 				{
 					label: _('Note attachments...'),
@@ -549,17 +529,6 @@ function useMenu(props: Props) {
 				toolsItems = toolsItems.concat(toolsItemsWindowsLinux);
 			}
 			toolsItems = toolsItems.concat(toolsItemsAll);
-
-			toolsItems.push(SpellCheckerService.instance().spellCheckerConfigMenuItem(props['spellChecker.languages'], props['spellChecker.enabled']));
-
-			function _checkForUpdates() {
-				if (Setting.value('featureFlag.autoUpdaterServiceEnabled')) {
-					ipcRenderer.send('check-for-updates');
-				} else {
-					void checkForUpdates(false, bridge().mainWindow(), { includePreReleases: Setting.value('autoUpdate.includePreReleases') });
-				}
-
-			}
 
 			function _showAbout() {
 				const v = versionInfo(packageInfo, PluginService.instance().enabledPlugins(props.pluginSettings));
@@ -599,10 +568,6 @@ function useMenu(props: Props) {
 						navigateTo('Config');
 					},
 				}, {
-					label: _('Check for updates...'),
-					visible: !!shim.isMac(),
-					click: () => _checkForUpdates(),
-				}, {
 					type: 'separator',
 					visible: !!shim.isMac(),
 				},
@@ -622,10 +587,14 @@ function useMenu(props: Props) {
 					visible: !shim.isMac(),
 					submenu: exportItems,
 				}, {
+					label: _('Settings...'),
+					visible: !shim.isMac(),
+					click: () => {
+						navigateTo('LocalVaultSettings');
+					},
+				}, {
 					type: 'separator',
 				},
-
-				menuItemDic.synchronize,
 
 				shim.isMac() ? noItem : printItem, {
 					type: 'separator',
@@ -655,10 +624,12 @@ function useMenu(props: Props) {
 
 				shim.isMac() ? {
 					role: 'hideothers',
+					label: _('Hide Others'),
 				} : noItem,
 
 				shim.isMac() ? {
 					role: 'unhide',
+					label: _('Show All'),
 				} : noItem,
 
 				{
@@ -689,6 +660,11 @@ function useMenu(props: Props) {
 						label: _('Export all'),
 						submenu: exportItems,
 					}, {
+						label: _('Settings...'),
+						click: () => {
+							navigateTo('LocalVaultSettings');
+						},
+					}, {
 						type: 'separator',
 					},
 					printItem, {
@@ -697,20 +673,6 @@ function useMenu(props: Props) {
 					...profilesAndAppInstancesItems,
 				],
 			};
-
-			const layoutButtonSequenceOptions = Setting.enumOptions('layoutButtonSequence');
-			const layoutButtonSequenceMenuItems = [];
-
-			for (const value in layoutButtonSequenceOptions) {
-				layoutButtonSequenceMenuItems.push({
-					id: `layoutButtonSequence_${value}`,
-					label: layoutButtonSequenceOptions[value],
-					type: 'checkbox',
-					click: () => {
-						Setting.setValue('layoutButtonSequence', Number(value));
-					},
-				});
-			}
 
 			// eslint-disable-next-line @typescript-eslint/no-explicit-any -- Electron MenuItemConstructorOptions has heterogeneous shapes (submenu/role/type/click vary by item kind); the menu structure is built dynamically
 			const rootMenus: any = {
@@ -759,13 +721,7 @@ function useMenu(props: Props) {
 						shim.isMac() ? noItem : menuItemDic.toggleMenuBar,
 						menuItemDic.toggleNoteList,
 						{ ...menuItemDic.toggleAiChat, visible: props.showAiChatMenuItem },
-						menuItemDic.toggleVisiblePanes,
 						menuItemDic.toggleEditorPlugin,
-						menuItemDic.toggleEditors,
-						{
-							label: _('Layout button sequence'),
-							submenu: layoutButtonSequenceMenuItems,
-						},
 						{
 							label: _('Note list style'),
 							submenu: noteListMenuItems,
@@ -842,6 +798,7 @@ function useMenu(props: Props) {
 							visible: shim.isMac(),
 						}, {
 							role: 'togglefullscreen',
+							label: _('Toggle Full Screen'),
 							visible: shim.isMac(),
 						}],
 				},
@@ -857,12 +814,6 @@ function useMenu(props: Props) {
 						},
 					],
 				},
-				folder: {
-					label: _('Note&book'),
-					submenu: [
-						menuItemDic.showShareFolderDialog,
-					],
-				},
 				note: {
 					label: _('&Note'),
 					submenu: [
@@ -871,7 +822,6 @@ function useMenu(props: Props) {
 						separator(),
 						menuItemDic.linkToNote,
 						menuItemDic.setTags,
-						menuItemDic.showShareNoteDialog,
 						menuItemDic.convertNoteToMarkdown,
 						...(isNoteLockEnabled() ? [
 							separator(),
@@ -904,6 +854,7 @@ function useMenu(props: Props) {
 					submenu: [
 						{
 							role: 'minimize',
+							label: _('Minimize'),
 							accelerator: shim.isMac() && keymapService.getAccelerator('minimizeWindow'),
 						},
 					],
@@ -924,13 +875,7 @@ function useMenu(props: Props) {
 					}, {
 						label: _('Make a donation'),
 						click() { void bridge().openExternal('https://joplinapp.org/donate/'); },
-					}, {
-						label: _('Check for updates...'),
-						visible: !shim.isMac(),
-						click: () => _checkForUpdates(),
 					},
-					separator(),
-					syncStatusItem,
 					separator(),
 					menuItemDic.exportDeletionLog,
 					{
@@ -1018,7 +963,6 @@ function useMenu(props: Props) {
 				rootMenus.edit,
 				rootMenus.view,
 				rootMenus.go,
-				rootMenus.folder,
 				rootMenus.note,
 				rootMenus.tools,
 				shim.isMac() ? rootMenus.window : null,
@@ -1061,10 +1005,6 @@ function useMenu(props: Props) {
 		props.pluginMenus,
 		keymapLastChangeTime,
 		modulesLastChangeTime,
-		// eslint-disable-next-line @seiyab/react-hooks/exhaustive-deps -- Old code before rule was applied
-		props['spellChecker.languages'],
-		// eslint-disable-next-line @seiyab/react-hooks/exhaustive-deps -- Old code before rule was applied
-		props['spellChecker.enabled'],
 		noteListMenuItems,
 		props.pluginSettings,
 		props.customCss,
@@ -1139,7 +1079,6 @@ const mapStateToProps = (state: AppState): Partial<Props> => {
 		mainScreenVisible: state.route.routeName === 'Main' || secondaryWindowFocused,
 
 		selectedFolderId: state.selectedFolderId,
-		layoutButtonSequence: state.settings.layoutButtonSequence,
 		['notes.sortOrder.field']: state.settings['notes.sortOrder.field'],
 		['folders.sortOrder.field']: state.settings['folders.sortOrder.field'],
 		['notes.sortOrder.reverse']: state.settings['notes.sortOrder.reverse'],
@@ -1151,8 +1090,6 @@ const mapStateToProps = (state: AppState): Partial<Props> => {
 		showCompletedTodos: state.settings.showCompletedTodos,
 		pluginMenuItems: stateUtils.selectArrayShallow({ array: pluginUtils.viewsByType(state.pluginService.plugins, 'menuItem') }, 'menuBar.pluginMenuItems'),
 		pluginMenus: stateUtils.selectArrayShallow({ array: pluginUtils.viewsByType(state.pluginService.plugins, 'menu') }, 'menuBar.pluginMenus'),
-		['spellChecker.languages']: state.settings['spellChecker.languages'],
-		['spellChecker.enabled']: state.settings['spellChecker.enabled'],
 		markdownEditorVisible: whenClauseContext.markdownEditorVisible,
 		plugins: state.pluginService.plugins,
 		customCss: state.customViewerCss,

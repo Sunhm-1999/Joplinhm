@@ -2,15 +2,13 @@ import { MarkType } from 'prosemirror-model';
 import { EditorState } from 'prosemirror-state';
 import SelectionFormatting, { MutableSelectionFormatting, defaultSelectionFormatting } from '../../SelectionFormatting';
 import schema from '../schema';
-import { EditorSettings } from '../../types';
 
-const computeSelectionFormatting = (state: EditorState, settings: EditorSettings): SelectionFormatting => {
+const computeSelectionFormatting = (state: EditorState): SelectionFormatting => {
 	const doc = state.doc;
 	const selection = state.selection;
 	const formatting: MutableSelectionFormatting = {
 		...defaultSelectionFormatting,
 		selectedText: doc.textBetween(selection.from, selection.to),
-		spellChecking: settings.spellcheckEnabled,
 	};
 
 	doc.nodesBetween(selection.from, selection.to, (node) => {
@@ -60,15 +58,8 @@ const computeSelectionFormatting = (state: EditorState, settings: EditorSettings
 	};
 
 	formatting.inCode ||= hasMark(schema.marks.code);
-	if (formatting.inCode) {
-		formatting.unspellCheckableRegion = true;
-	}
 	formatting.italicized = hasMark(schema.marks.emphasis);
 	formatting.bolded = hasMark(schema.marks.strong);
-
-	if (formatting.unspellCheckableRegion) {
-		formatting.spellChecking = false;
-	}
 
 	return formatting;
 };

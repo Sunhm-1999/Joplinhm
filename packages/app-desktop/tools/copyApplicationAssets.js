@@ -65,24 +65,22 @@ async function main() {
 	const buildDir = resolve(__dirname, '../build');
 
 	const dirs = [
-		'tinymce',
+		'hugerte',
 		'@fortawesome/fontawesome-free/webfonts',
 		'roboto-fontface/fonts',
 		'codemirror/theme',
 		{
 			src: langSourceDir,
-			dest: `${buildLibDir}/tinymce/langs`,
-		},
-		{
-			src: `${nodeModulesDir}/tesseract.js-core`,
-			dest: `${buildDir}/tesseract.js-core`,
+			dest: `${buildLibDir}/hugerte/langs`,
 		},
 	];
 
 	const files = [
 		'@fortawesome/fontawesome-free/css/all.min.css',
 		'@joeattardi/emoji-button/dist/index.js',
-		'@xyflow/react/dist/style.css',
+		'@drawnix/drawnix/index.css',
+		'@plait-board/react-board/index.css',
+		'@plait-board/react-text/index.css',
 		'codemirror/addon/',
 		'codemirror/lib/codemirror.css',
 		'mark.js/dist/mark.min.js',
@@ -91,7 +89,6 @@ async function main() {
 		'smalltalk/dist/smalltalk.min.js',
 		'smalltalk/img/IDR_CLOSE_DIALOG_H.png',
 		'smalltalk/img/IDR_CLOSE_DIALOG.png',
-		'tesseract.js/dist/tesseract.min.js',
 		{
 			src: resolve(__dirname, '../../lib/services/plugins/sandboxProxy.js'),
 			dest: `${buildLibDir}/@joplin/lib/services/plugins/sandboxProxy.js`,
@@ -99,10 +96,6 @@ async function main() {
 		{
 			src: `${nodeModulesDir}/pdfjs-dist/build/pdf.worker.min.js`,
 			dest: `${buildDir}/pdf.worker.min.js`,
-		},
-		{
-			src: `${nodeModulesDir}/tesseract.js/dist/worker.min.js`,
-			dest: `${buildDir}/tesseract.js/worker.min.js`,
 		},
 	];
 

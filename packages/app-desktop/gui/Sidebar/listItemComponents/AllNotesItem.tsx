@@ -8,7 +8,6 @@ import MenuUtils from '@joplin/lib/services/commands/MenuUtils';
 import CommandService from '@joplin/lib/services/CommandService';
 import PerFolderSortOrderService from '@joplin/lib/services/sortOrder/PerFolderSortOrderService';
 import { connect } from 'react-redux';
-import EmptyExpandLink from './EmptyExpandLink';
 import ListItemWrapper, { ItemSelectionState, ListItemRef } from './ListItemWrapper';
 import { ListItem } from '../types';
 import { ALL_NOTES_FILTER_ID } from '@joplin/lib/reserved-ids';
@@ -60,7 +59,6 @@ const AllNotesItem: React.FC<Props> = props => {
 			itemIndex={props.index}
 			itemCount={props.itemCount}
 		>
-			<EmptyExpandLink/>
 			<StyledAllNotesIcon aria-hidden='true' role='img' className='icon-notes'/>
 			<StyledListItemAnchor
 				className="list-item"

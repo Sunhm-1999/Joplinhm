@@ -9,6 +9,7 @@ interface StyleProps {
 		backgroundColorHover2: string;
 		color2: string;
 		color4: string;
+		colorFaded: string;
 		colorError2: string;
 		colorFaded2: string;
 		colorPublished2: string;
@@ -36,17 +37,13 @@ export const StyledRoot = styled.div`
 `;
 
 export const StyledHeader = styled.div`
-	//height: ${(props: StyleProps) => props.theme.topRowHeight}px;
-	//text-decoration: none;
+	height: 100%;
 	flex: 1;
 	box-sizing: border-box;
-	padding: ${(props: StyleProps) => props.theme.mainPadding}px;
-	padding-bottom: ${(props: StyleProps) => props.theme.mainPadding / 2}px;
+	padding: 0 ${(props: StyleProps) => props.theme.mainPadding}px;
 	display: flex;
 	align-items: center;
 	user-select: none;
-	text-transform: uppercase;
-	//cursor: pointer;
 	cursor: default;
 	transition: background 0.2s;
 	&:hover {
@@ -55,9 +52,9 @@ export const StyledHeader = styled.div`
 `;
 
 export const StyledHeaderIcon = styled.i`
-	font-size: ${(props: StyleProps) => props.theme.toolbarIconSize}px;
-	color: ${(props: StyleProps) => props.theme.color2};
-	margin-right: 8px;
+	font-size: ${(props: StyleProps) => Math.round(props.theme.toolbarIconSize * 0.78)}px;
+	color: ${(props: StyleProps) => props.theme.colorFaded};
+	margin-right: 6px;
 `;
 
 export const StyledAllNotesIcon = styled(StyledHeaderIcon)`
@@ -68,9 +65,10 @@ export const StyledAllNotesIcon = styled(StyledHeaderIcon)`
 
 export const StyledHeaderLabel = styled.span`
 	flex: 1;
-	color: ${(props: StyleProps) => props.theme.color2};
-	font-size: ${(props: StyleProps) => Math.round(props.theme.fontSize * 1.1)}px;
-	font-weight: bold;
+	color: ${(props: StyleProps) => props.theme.colorFaded};
+	font-family: var(--joplins-font-title);
+	font-size: ${(props: StyleProps) => Math.round(props.theme.fontSize * 0.923)}px;
+	font-weight: 600;
 `;
 
 function listItemTextColor(props: StyleProps) {
@@ -110,32 +108,10 @@ export const StyledShareIcon = styled.i`
 	margin-left: 8px;
 `;
 
-export const StyledSynchronizeButton = styled(Button)`
-	width: 100%;
-`;
-
 export const StyledAddButton = styled(Button)`
 	border: none;
 	padding-right: 15px;
 	padding-top: 4px;
-`;
-
-export const StyledSyncReport = styled.div`
-	font-size: ${(props: StyleProps) => Math.round(props.theme.fontSize * 0.9)}px;
-	color: ${(props: StyleProps) => props.theme.color2};
-	opacity: 0.5;
-	display: flex;
-	flex-direction: column;
-	margin-left: 5px;
-	margin-right: 5px;
-	margin-bottom: 10px;
-	word-wrap: break-word;
-`;
-
-export const StyledSyncReportText = styled.div`
-	color: ${(props: StyleProps) => props.theme.color2};
-	word-wrap: break-word;
-	width: 100%;
 `;
 
 // Workaround sidebar rendering bug on Linux Intel GPU.

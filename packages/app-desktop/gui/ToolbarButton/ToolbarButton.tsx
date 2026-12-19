@@ -11,6 +11,7 @@ interface Props {
 	readonly disabled?: boolean;
 	readonly backgroundHover?: boolean;
 	readonly tabIndex?: number;
+	readonly active?: boolean;
 
 	buttonRef?: React.Ref<HTMLButtonElement>;
 }
@@ -50,6 +51,8 @@ export default function ToolbarButton(props: Props) {
 	const classes = ['button', 'toolbar-button'];
 	if (!isEnabled) classes.push('disabled');
 	if (title) classes.push('-has-title');
+	const active = getProp(props, 'active', null) as boolean|null;
+	if (active) classes.push('-active');
 
 	const onClick = getProp(props, 'onClick') as (()=> void) | undefined;
 	const style: React.CSSProperties = {
@@ -72,6 +75,7 @@ export default function ToolbarButton(props: Props) {
 			disabled={disabled}
 			aria-label={accessibleLabel}
 			aria-disabled={!isEnabled}
+			aria-pressed={active === null ? undefined : active}
 			tabIndex={props.tabIndex}
 		>
 			{icon}

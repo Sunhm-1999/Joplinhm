@@ -2,6 +2,7 @@ import { MarkupLanguage } from '@joplin/renderer';
 import Note from '@joplin/lib/models/Note';
 import { _ } from '@joplin/lib/locale';
 import shim, { ToastType } from '@joplin/lib/shim';
+import { utils } from '@joplin/lib/services/CommandService';
 import bridge from '../bridge';
 import { cloudSafeFileName } from './CloudPathUtils';
 
@@ -28,6 +29,7 @@ export default async function uploadNotesToCloud(noteIds: string[]) {
 			}
 
 			await bridge().cloudUploadText(fileName, note.body ?? '', contentType);
+			utils.store.dispatch({ type: 'CLOUD_DIRECTORY_VERSION_BUMP' });
 			void shim.showToast(_('Uploaded "%s" to cloud directory', fileName), { type: ToastType.Success });
 		} catch (error) {
 			await shim.showErrorDialog(_('Failed to upload "%s" to cloud: %s', fileName, error.message));

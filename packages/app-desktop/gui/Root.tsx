@@ -4,9 +4,6 @@ import app from '../app';
 import { AppState, AppStateDialog } from '../app.reducer';
 import MainScreen from './MainScreen';
 import ConfigScreen from './ConfigScreen/ConfigScreen';
-import StatusScreen from './StatusScreen/StatusScreen';
-import OneDriveLoginScreen from './OneDriveLoginScreen';
-import DropboxLoginScreen from './DropboxLoginScreen';
 import ErrorBoundary from './ErrorBoundary';
 import { themeStyle } from '@joplin/lib/theme';
 import MenuBar from './MenuBar';
@@ -14,26 +11,20 @@ import { _ } from '@joplin/lib/locale';
 import { createRoot } from 'react-dom/client';
 import { connect, Provider } from 'react-redux';
 import Setting from '@joplin/lib/models/Setting';
-import ClipperServer from '@joplin/lib/ClipperServer';
-import DialogTitle from './DialogTitle';
-import DialogButtonRow, { ButtonSpec, ClickEvent, ClickEventHandler } from './DialogButtonRow';
-import Dialog from '@joplin/lib/components/Dialog';
 import StyleSheetContainer from './StyleSheets/StyleSheetContainer';
 import ImportScreen from './ImportScreen';
 import ResourceScreen from './ResourceScreen';
 import ProfileEditor from './ProfileEditor';
+import LocalVaultSettingsScreen from './LocalVaultSettings/LocalVaultSettingsScreen';
 import Navigator from './Navigator';
 import WelcomeUtils from '@joplin/lib/WelcomeUtils';
-import JoplinCloudLoginScreen from './JoplinCloudLoginScreen';
 import InteropService from '@joplin/lib/services/interop/InteropService';
 import WindowCommandsAndDialogs from './WindowCommandsAndDialogs/WindowCommandsAndDialogs';
 import { defaultWindowId, stateUtils, WindowState } from '@joplin/lib/reducer';
 import EditorWindow from './NoteEditor/EditorWindow';
-import SsoLoginScreen from './SsoLoginScreen/SsoLoginScreen';
-import SamlShared from '@joplin/lib/components/shared/SamlShared';
+import CloudFilePreviewWindow from './CloudFilePreview/CloudFilePreviewWindow';
 import PopupNotificationProvider from './PopupNotification/PopupNotificationProvider';
 import { ThemeProvider, StyleSheetManager, createGlobalStyle } from 'styled-components';
-import QuitSyncDialog from './QuitSyncDialog';
 
 interface Props {
 	themeId: number;
@@ -41,18 +32,10 @@ interface Props {
 	profileConfigCurrentProfileId: string;
 	dispatch: Dispatch;
 	zoomFactor: number;
-	needApiAuth: boolean;
 	dialogs: AppStateDialog[];
 	secondaryWindowStates: WindowState[];
+	cloudFilePreviews: AppState['cloudFilePreviews'];
 }
-
-interface ModalDialogProps {
-	themeId: number;
-	message: string;
-	buttonSpecs: ButtonSpec[];
-	onClick: ClickEventHandler;
-}
-
 
 const GlobalStyle = createGlobalStyle`
 	* {
@@ -63,14 +46,18 @@ const GlobalStyle = createGlobalStyle`
 const navigatorStyle = { width: '100vw', height: '100vh' };
 
 async function initialize() {
+	// Split view has been removed, so legacy layouts start in edit mode.
+	const savedPanes = Setting.value('noteVisiblePanes');
+	const noteVisiblePanes = savedPanes.length === 1 ? savedPanes : ['editor'];
+
 	store.dispatch({
 		type: 'EDITOR_CODE_VIEW_CHANGE',
-		value: Setting.value('editor.codeView'),
+		value: noteVisiblePanes[0] === 'viewer',
 	});
 
 	store.dispatch({
 		type: 'NOTE_VISIBLE_PANES_SET',
-		panes: Setting.value('noteVisiblePanes'),
+		panes: noteVisiblePanes,
 	});
 
 	InteropService.instance().domParser = new DOMParser();
@@ -97,54 +84,6 @@ class RootComponent extends React.Component<Props, any> {
 		await WelcomeUtils.install(Setting.value('locale'), this.props.dispatch);
 	}
 
-	private renderModalMessage(props: ModalDialogProps) {
-		if (!props) return null;
-
-		const renderContent = () => {
-			return (
-				<div>
-					<DialogTitle title={_('Confirmation')}/>
-					<p>{props.message}</p>
-					<DialogButtonRow
-						themeId={props.themeId}
-						onClick={props.onClick}
-						okButtonShow={false}
-						cancelButtonShow={false}
-						customButtons={props.buttonSpecs}
-					/>
-				</div>
-			);
-		};
-
-		return <Dialog>{renderContent()}</Dialog>;
-	}
-
-	private modalDialogProps(): ModalDialogProps {
-		if (!this.props.needApiAuth) return null;
-
-		let message = '';
-		const buttonSpecs: ButtonSpec[] = [];
-		let onClick: ClickEventHandler = null;
-
-		if (this.props.needApiAuth) {
-			message = _('The Web Clipper needs your authorisation to access your data.');
-			buttonSpecs.push({ name: 'ok', label: _('Grant authorisation') });
-			buttonSpecs.push({ name: 'cancel', label: _('Reject') });
-			onClick = (event: ClickEvent) => {
-				ClipperServer.instance().api.acceptAuthToken(event.buttonName === 'ok');
-			};
-		} else {
-			return null;
-		}
-
-		return {
-			themeId: this.props.themeId,
-			buttonSpecs,
-			message,
-			onClick,
-		};
-	}
-
 	private renderSecondaryWindows() {
 		return this.props.secondaryWindowStates.map((windowState: WindowState) => {
 			return <EditorWindow
@@ -155,20 +94,27 @@ class RootComponent extends React.Component<Props, any> {
 		});
 	}
 
+	private renderCloudFilePreviews() {
+		return this.props.cloudFilePreviews.map(preview => {
+			return <CloudFilePreviewWindow
+				key={`cloud-file-preview-${preview.windowId}`}
+				windowId={preview.windowId}
+				fileKey={preview.fileKey}
+				fileName={preview.fileName}
+			/>;
+		});
+	}
+
 	public render() {
 		const theme = themeStyle(this.props.themeId);
 
 		const screens = {
 			Main: { screen: MainScreen },
-			OneDriveLogin: { screen: OneDriveLoginScreen, title: () => _('OneDrive Login') },
-			DropboxLogin: { screen: DropboxLoginScreen, title: () => _('Dropbox Login') },
-			JoplinCloudLogin: { screen: JoplinCloudLoginScreen, title: () => _('Joplin Cloud Login') },
-			JoplinServerSamlLogin: { screen: SsoLoginScreen(new SamlShared()), title: () => _('Joplin Server Login') },
 			Import: { screen: ImportScreen, title: () => _('Import') },
 			Config: { screen: ConfigScreen, title: () => _('Options') },
 			Resources: { screen: ResourceScreen, title: () => _('Note attachments') },
 			ProfileEditor: { screen: ProfileEditor, title: () => _('Manage profiles') },
-			Status: { screen: StatusScreen, title: () => _('Synchronisation Status') },
+			LocalVaultSettings: { screen: LocalVaultSettingsScreen, title: () => _('Local storage settings') },
 		};
 
 		return (
@@ -179,10 +125,9 @@ class RootComponent extends React.Component<Props, any> {
 						<MenuBar/>
 						<GlobalStyle/>
 						<WindowCommandsAndDialogs windowId={defaultWindowId} />
-						<QuitSyncDialog themeId={this.props.themeId} />
 						<Navigator style={navigatorStyle} screens={screens} className={`profile-${this.props.profileConfigCurrentProfileId}`} />
 						{this.renderSecondaryWindows()}
-						{this.renderModalMessage(this.modalDialogProps())}
+						{this.renderCloudFilePreviews()}
 					</PopupNotificationProvider>
 				</ThemeProvider>
 			</StyleSheetManager>
@@ -195,10 +140,10 @@ const mapStateToProps = (state: AppState) => {
 		zoomFactor: state.settings.windowContentZoomFactor / 100,
 		appState: state.appState,
 		themeId: state.settings.theme,
-		needApiAuth: state.needApiAuth,
 		dialogs: state.dialogs,
 		profileConfigCurrentProfileId: state.profileConfig.currentProfileId,
 		secondaryWindowStates: stateUtils.secondaryWindowStates(state),
+		cloudFilePreviews: state.cloudFilePreviews,
 	};
 };
 

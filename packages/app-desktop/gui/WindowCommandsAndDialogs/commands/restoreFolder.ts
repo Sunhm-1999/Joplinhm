@@ -6,7 +6,7 @@ import { ModelType } from '@joplin/lib/BaseModel';
 
 export const declaration: CommandDeclaration = {
 	name: 'restoreFolder',
-	label: () => _('Restore notebook'),
+	label: () => _('Restore directory'),
 	iconName: 'fas fa-trash-restore',
 };
 

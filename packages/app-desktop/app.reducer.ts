@@ -46,7 +46,6 @@ export interface AppStateRoute {
 }
 
 export enum AppStateDialogName {
-	SyncWizard = 'syncWizard',
 	MasterPassword = 'masterPassword',
 }
 
@@ -71,13 +70,13 @@ export interface AppWindowState extends WindowState {
 	devToolsVisible: boolean;
 	watchedResources: Record<string, unknown>;
 	// Note IDs for which the user has chosen to view the underlying Markdown
-	// instead of the Whiteboard editor. Per-window, in-memory only.
-	whiteboardForceMarkdown: Record<string, boolean>;
-	// Whether the currently-active note in this window contains a whiteboard
+	// instead of the Drawnix editor. Per-window, in-memory only.
+	drawnixForceMarkdown: Record<string, boolean>;
+	// Whether the currently-active note in this window contains a Drawnix
 	// fence. Set by the NoteEditor when it loads / saves the body, used by
 	// the toolbar to show the editor toggle button. (We can't compute this
 	// from the redux note list because `body` isn't in the preview fields.)
-	activeNoteIsWhiteboard: boolean;
+	activeNoteIsDrawnix: boolean;
 	// In window state so the conversation survives panel hide/show (the
 	// layout container can swap component types and unmount the panel).
 	aiChatMessages: AiChatMessage[];
@@ -88,6 +87,12 @@ export interface AppWindowState extends WindowState {
 
 interface BackgroundWindowStates {
 	[windowId: string]: AppWindowState;
+}
+
+export interface CloudFilePreview {
+	windowId: string;
+	fileKey: string;
+	fileName: string;
 }
 
 export interface AppState extends State, AppWindowState {
@@ -105,19 +110,26 @@ export interface AppState extends State, AppWindowState {
 	mainLayout: LayoutItem;
 	isResettingLayout: boolean;
 	aiStatus: AiStatus;
+	mainView: MainView;
+	cloudDirectoryPrefix: string;
+	cloudDirectoryVersion: number;
+	rootFolderId: string;
+	cloudFilePreviews: CloudFilePreview[];
 }
+
+export type MainView = 'home'|'cloud'|'notes';
 
 export const createAppDefaultWindowState = (): AppWindowState => {
 	return {
 		...defaultWindowState,
 		visibleDialogs: {},
 		dialogs: [],
-		noteVisiblePanes: ['editor', 'viewer'],
-		editorCodeView: true,
+		noteVisiblePanes: ['editor'],
+		editorCodeView: false,
 		devToolsVisible: false,
 		watchedResources: {},
-		whiteboardForceMarkdown: {},
-		activeNoteIsWhiteboard: false,
+		drawnixForceMarkdown: {},
+		activeNoteIsDrawnix: false,
 		aiChatMessages: [],
 		aiChatConversationId: null,
 		secondaryWindowLayout: null,
@@ -144,6 +156,11 @@ export function createAppDefaultState(resourceEditWatcherDefaultState: Partial<A
 		isResettingLayout: false,
 		modalOverlayMessage: null,
 		aiStatus: defaultAiStatus(),
+		mainView: 'home',
+		cloudDirectoryPrefix: '',
+		cloudDirectoryVersion: 0,
+		rootFolderId: '',
+		cloudFilePreviews: [],
 		...resourceEditWatcherDefaultState,
 	};
 }
@@ -199,6 +216,47 @@ export default function(state: AppState, action: any) {
 
 	try {
 		switch (action.type) {
+
+		case 'MAIN_VIEW_SET':
+			newState = { ...state, mainView: action.view };
+			break;
+
+		case 'CLOUD_DIRECTORY_OPEN':
+			newState = {
+				...state,
+				mainView: 'cloud',
+				cloudDirectoryPrefix: action.prefix || '',
+			};
+			break;
+
+		case 'CLOUD_DIRECTORY_VERSION_BUMP':
+			newState = { ...state, cloudDirectoryVersion: state.cloudDirectoryVersion + 1 };
+			break;
+
+		case 'ROOT_FOLDER_SET':
+			newState = { ...state, rootFolderId: action.id };
+			break;
+
+		case 'CLOUD_FILE_PREVIEW_OPEN':
+			newState = {
+				...state,
+				cloudFilePreviews: [
+					...state.cloudFilePreviews,
+					{
+						windowId: action.windowId,
+						fileKey: action.fileKey,
+						fileName: action.fileName,
+					},
+				],
+			};
+			break;
+
+		case 'CLOUD_FILE_PREVIEW_CLOSE':
+			newState = {
+				...state,
+				cloudFilePreviews: state.cloudFilePreviews.filter(preview => preview.windowId !== action.windowId),
+			};
+			break;
 
 		case 'NAV_BACK':
 		case 'NAV_GO':
@@ -290,22 +348,22 @@ export default function(state: AppState, action: any) {
 			};
 			break;
 
-		case 'WHITEBOARD_FORCE_MARKDOWN_TOGGLE': {
+		case 'DRAWNIX_FORCE_MARKDOWN_TOGGLE': {
 			const id: unknown = action.noteId;
 			// Guard against dispatchers forgetting to pass a noteId — writing
 			// an `undefined` key into the map would persist a junk entry.
 			if (typeof id !== 'string' || !id) break;
-			const current = !!state.whiteboardForceMarkdown?.[id];
+			const current = !!state.drawnixForceMarkdown?.[id];
 			newState = {
 				...state,
-				whiteboardForceMarkdown: { ...(state.whiteboardForceMarkdown || {}), [id]: !current },
+				drawnixForceMarkdown: { ...(state.drawnixForceMarkdown || {}), [id]: !current },
 			};
 			break;
 		}
 
-		case 'WHITEBOARD_ACTIVE_NOTE_SET':
+		case 'DRAWNIX_ACTIVE_NOTE_SET':
 			newState = withWindowStateUpdated(
-				state, action.windowId, 'activeNoteIsWhiteboard', () => !!action.value,
+				state, action.windowId, 'activeNoteIsDrawnix', () => !!action.value,
 			);
 			break;
 

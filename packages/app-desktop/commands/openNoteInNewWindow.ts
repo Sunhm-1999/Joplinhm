@@ -19,6 +19,7 @@ export const runtime = (): CommandRuntime => {
 			noteId = noteId || stateUtils.selectedNoteId(context.state);
 
 			const note = await Note.load(noteId, { fields: ['parent_id'] });
+			const noteVisiblePanes = Setting.value('noteVisiblePanes');
 			context.dispatch({
 				type: 'WINDOW_OPEN',
 				noteId,
@@ -26,8 +27,8 @@ export const runtime = (): CommandRuntime => {
 				windowId: `window-${noteId}-${idCounter++}`,
 				defaultAppWindowState: {
 					...createAppDefaultWindowState(),
-					noteVisiblePanes: Setting.value('noteVisiblePanes'),
-					editorCodeView: Setting.value('editor.codeView'),
+					noteVisiblePanes,
+					editorCodeView: noteVisiblePanes[0] === 'viewer',
 				},
 			});
 		},

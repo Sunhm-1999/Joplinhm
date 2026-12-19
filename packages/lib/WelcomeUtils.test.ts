@@ -25,20 +25,12 @@ describe('WelcomeUtils', () => {
 	});
 
 
-	it.each([
-		WelcomeAssetPlatform.Web, WelcomeAssetPlatform.Desktop,
-	])('should create web welcome notes only on web (testing platform: %s)', async (platform) => {
-		const result = await WelcomeUtils.createWelcomeItems('en_GB', platform);
-
+	it('should create Chinese welcome notes when the locale is zh_CN', async () => {
+		const result = await WelcomeUtils.createWelcomeItems('zh_CN', WelcomeAssetPlatform.Desktop);
 		const notes = await Note.previews(result.defaultFolderId);
+		expect(notes.map(note => note.title)).toContain('1. 欢迎使用 Joplins');
 
-		const webAppNoteTitle = '0. About the web app';
-		const noteTitles = notes.map(note => note.title);
-
-		if (platform === WelcomeAssetPlatform.Web) {
-			expect(noteTitles).toContain(webAppNoteTitle);
-		} else {
-			expect(noteTitles).not.toContain(webAppNoteTitle);
-		}
+		const welcomeNote = (await Note.all()).find(note => note.title === '1. 欢迎使用 Joplins');
+		expect(welcomeNote.body).toContain('本地优先');
 	});
 });

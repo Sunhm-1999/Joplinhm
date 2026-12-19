@@ -1,4 +1,4 @@
-import type { Editor } from 'tinymce';
+import type { Editor } from 'hugerte';
 import { useCallback, useEffect } from 'react';
 import { _ } from '@joplin/lib/locale';
 import shim from '@joplin/lib/shim';

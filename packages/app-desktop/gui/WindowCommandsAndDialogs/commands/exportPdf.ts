@@ -3,6 +3,7 @@ import shim from '@joplin/lib/shim';
 import InteropServiceHelper from '../../../InteropServiceHelper';
 import { _ } from '@joplin/lib/locale';
 import Note from '@joplin/lib/models/Note';
+import Setting from '@joplin/lib/models/Setting';
 import bridge from '../../../services/bridge';
 import { WindowControl } from '../utils/useWindowControl';
 
@@ -19,15 +20,26 @@ export const runtime = (comp: WindowControl): CommandRuntime => {
 
 				if (!noteIds.length) throw new Error('No notes selected for pdf export');
 
+				const defaultExportPath = Setting.value('localVault.exportPath');
+				if (defaultExportPath) {
+					try {
+						await shim.fsDriver().mkdir(defaultExportPath);
+					} catch (error) {
+						console.warn('Could not create default export path:', error);
+					}
+				}
+
 				let path = null;
 				if (noteIds.length === 1) {
+					const defaultFilename = await InteropServiceHelper.defaultFilename(noteIds[0], 'pdf');
 					path = await bridge().showSaveDialog({
 						filters: [{ name: _('PDF File'), extensions: ['pdf'] }],
-						defaultPath: await InteropServiceHelper.defaultFilename(noteIds[0], 'pdf'),
+						defaultPath: defaultExportPath ? `${defaultExportPath}/${defaultFilename}` : defaultFilename,
 					});
 				} else {
 					path = await bridge().showOpenDialog({
 						properties: ['openDirectory', 'createDirectory'],
+						defaultPath: defaultExportPath || undefined,
 					});
 				}
 

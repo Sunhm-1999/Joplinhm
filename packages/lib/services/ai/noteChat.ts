@@ -22,7 +22,7 @@ export interface ChatReply {
 }
 
 // ~250 tokens, always on. Without this the model defaults to plain CommonMark
-// and invents syntax for Joplin extras (whiteboards, note links) that don't
+// and invents syntax for Joplin extras (Drawnix boards, note links) that don't
 // render.
 const joplinMarkdownNotes = [
 	'This note uses Joplin Markdown — CommonMark plus the following extras:',
@@ -33,7 +33,7 @@ const joplinMarkdownNotes = [
 	'- Mermaid diagrams: ```` ```mermaid ```` fenced blocks.',
 	'- ABC musical notation: ```` ```abc ```` fenced blocks.',
 	'- Fountain screenplays: ```` ```fountain ```` fenced blocks.',
-	'- Whiteboards (canvas): ```` ```jsoncanvas ```` fenced blocks containing JSONCanvas 1.0 — the open spec at jsoncanvas.org. Use this when the user asks for a whiteboard, canvas, mind map, sticky notes, or similar spatial layout. A note that already contains a `jsoncanvas` block is a whiteboard; modifying its prose without preserving the block will break the whiteboard.',
+	'- Drawnix boards: ```` ```drawnix ```` fenced blocks containing a Drawnix document — a JSON object with `type: "drawnix"`, `version`, `source`, `elements`, and `viewport`. Use this when the user asks for a whiteboard, canvas, mind map, flowchart, sticky notes, or similar spatial layout. A note that already contains a `drawnix` block is a board; modifying its prose without preserving the block will break the board.',
 	'- HTML is allowed for features without a Markdown equivalent (e.g. `<s>strikethrough</s>`).',
 ].join('\n');
 

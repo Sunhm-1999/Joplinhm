@@ -1,27 +1,20 @@
 import * as React from 'react';
 import Sidebar from './Sidebar';
 import ButtonBar from './ButtonBar';
-import Button, { ButtonLevel } from '../Button/Button';
 import { _ } from '@joplin/lib/locale';
 import bridge from '../../services/bridge';
-import Setting, { AppType, SettingMetadataSection, SettingValueType, SyncStartupOperation } from '@joplin/lib/models/Setting';
+import Setting, { AppType, SettingMetadataSection, SettingValueType } from '@joplin/lib/models/Setting';
 import { AppState } from '../../app.reducer';
 import EncryptionConfigScreen from '../EncryptionConfigScreen/EncryptionConfigScreen';
 import NoteLockSettings from './controls/NoteLockSettings';
 import isNoteLockEnabled from '@joplin/lib/services/noteLock/isNoteLockEnabled';
-import { reg } from '@joplin/lib/registry';
 import { connect } from 'react-redux';
 import { themeStyle } from '@joplin/lib/theme';
-import SyncTargetRegistry from '@joplin/lib/SyncTargetRegistry';
 import * as shared from '@joplin/lib/components/shared/config/config-shared.js';
-import ClipperConfigScreen from '../ClipperConfigScreen';
 import restart from '../../services/restart';
-import JoplinCloudConfigScreen from '../JoplinCloudConfigScreen';
 import ToggleAdvancedSettingsButton from './controls/ToggleAdvancedSettingsButton';
-import shouldShowMissingPasswordWarning from '@joplin/lib/components/shared/config/shouldShowMissingPasswordWarning';
 import { normalizeQuery } from '@joplin/lib/components/shared/config/config-search-text.js';
 import { searchResultGroups, matchedSearchSections } from './configSearch';
-import MacOSMissingPasswordHelpLink from './controls/MissingPasswordHelpLink';
 import AiIndexStatus from './controls/AiIndexStatus';
 import AiStatus from './controls/AiStatus';
 const { KeymapConfigScreen } = require('../KeymapConfig/KeymapConfigScreen');
@@ -45,13 +38,10 @@ declare global {
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Old class component without props/state interfaces; tightening requires structural refactor
 class ConfigScreenComponent extends React.Component<any, any> {
 
-	private rowStyle_: React.CSSProperties = null;
-
 	// eslint-disable-next-line @typescript-eslint/no-explicit-any -- Constructor signature must match the class's open `any` props type
 	public constructor(props: any) {
 		super(props);
 
-		shared.init(reg);
 
 		this.state = {
 			...shared.defaultScreenState,
@@ -64,12 +54,7 @@ class ConfigScreenComponent extends React.Component<any, any> {
 			searchSectionFilter: null,
 		};
 
-		this.rowStyle_ = {
-			marginBottom: 10,
-		};
-
 		this.sidebar_selectionChange = this.sidebar_selectionChange.bind(this);
-		this.checkSyncConfig_ = this.checkSyncConfig_.bind(this);
 		this.onCancelClick = this.onCancelClick.bind(this);
 		this.onSaveClick = this.onSaveClick.bind(this);
 		this.onApplyClick = this.onApplyClick.bind(this);
@@ -92,19 +77,6 @@ class ConfigScreenComponent extends React.Component<any, any> {
 		});
 	}
 
-	private async checkSyncConfig_() {
-		if (this.state.settings['sync.target'] === SyncTargetRegistry.nameToId('joplinCloud')) {
-			const isAuthenticated = await reg.syncTarget().isAuthenticated();
-			if (!isAuthenticated) {
-				return this.props.dispatch({
-					type: 'NAV_GO',
-					routeName: 'JoplinCloudLogin',
-				});
-			}
-		}
-		await shared.checkSyncConfig(this, this.state.settings);
-	}
-
 	public UNSAFE_componentWillMount() {
 		this.setState({ settings: this.props.settings });
 	}
@@ -122,32 +94,13 @@ class ConfigScreenComponent extends React.Component<any, any> {
 	}
 
 	private async handleSettingButton(key: string) {
-		if (key === 'sync.clearLocalSyncStateButton') {
-			if (!await shim.showConfirmationDialog('This cannot be undone. Do you want to continue?')) return;
-			Setting.setValue('sync.startupOperation', SyncStartupOperation.ClearLocalSyncState);
-			await Setting.saveAll();
-			await restart();
-		} else if (key === 'sync.clearLocalDataButton') {
-			if (!await shim.showConfirmationDialog('This cannot be undone. Do you want to continue?')) return;
-			Setting.setValue('sync.startupOperation', SyncStartupOperation.ClearLocalData);
-			await Setting.saveAll();
-			await restart();
-		} else if (key === 'ocr.clearLanguageDataCacheButton') {
-			if (!await shim.showConfirmationDialog(this.restartMessage())) return;
-			Setting.setValue('ocr.clearLanguageDataCache', true);
-			await restart();
-		} else if (key === 'ai.usage.resetButton') {
+		if (key === 'ai.usage.resetButton') {
 			if (!await shim.showConfirmationDialog(_('Reset AI token usage counters?'))) return;
 			Setting.setValue('ai.usage.inputTokens', 0);
 			Setting.setValue('ai.usage.outputTokens', 0);
 			await Setting.saveAll();
 		} else if (key === 'ai.chat.testButton') {
 			await shared.checkAiConfig(this);
-		} else if (key === 'sync.openSyncWizard') {
-			this.props.dispatch({
-				type: 'DIALOG_OPEN',
-				name: 'syncWizard',
-			});
 		} else {
 			throw new Error(`Unhandled key: ${key}`);
 		}
@@ -164,9 +117,7 @@ class ConfigScreenComponent extends React.Component<any, any> {
 
 	public screenFromName(screenName: string) {
 		if (screenName === 'encryption') return <EncryptionConfigScreen/>;
-		if (screenName === 'server') return <ClipperConfigScreen themeId={this.props.themeId}/>;
 		if (screenName === 'keymap') return <KeymapConfigScreen themeId={this.props.themeId}/>;
-		if (screenName === 'joplinCloud') return <JoplinCloudConfigScreen />;
 
 		throw new Error(`Invalid screen name: ${screenName}`);
 	}
@@ -276,93 +227,6 @@ class ConfigScreenComponent extends React.Component<any, any> {
 
 		if (section.name === 'noteLock' && isNoteLockEnabled()) {
 			settingComps.push(<NoteLockSettings key='note_lock_settings'/>);
-		}
-
-		if (section.name === 'sync') {
-			const syncTargetMd = SyncTargetRegistry.idToMetadata(settings['sync.target'] as number);
-			const statusStyle = { ...theme.textStyle, marginTop: 10 };
-			const warningStyle = { ...theme.textStyle, color: theme.colorWarn };
-
-			// Don't show the missing password warning if the user just changed the sync target (but hasn't
-			// saved yet).
-			const matchesSavedTarget = settings['sync.target'] === this.props.settings['sync.target'];
-			if (matchesSavedTarget && shouldShowMissingPasswordWarning(settings['sync.target'] as number, settings)) {
-				settingComps.push(
-					<p key='missing-password-warning' style={warningStyle}>
-						{_('%s: Missing password.', _('Warning'))}
-						{' '}
-						<MacOSMissingPasswordHelpLink
-							theme={theme}
-							text={_('Help')}
-						/>
-					</p>,
-				);
-			}
-
-			if (syncTargetMd.supportsConfigCheck) {
-				const messages = shared.checkSyncConfigMessages(this);
-				const statusComp = !messages.length ? null : (
-					<div style={statusStyle} aria-live='polite'>
-						{messages[0]}
-						{messages.length >= 1 ? <p>{messages[1]}</p> : null}
-					</div>
-				);
-
-				if (settings['sync.target'] === SyncTargetRegistry.nameToId('joplinCloud')) {
-					const goToJoplinCloudLogin = () => {
-						this.props.dispatch({
-							type: 'NAV_GO',
-							routeName: 'JoplinCloudLogin',
-						});
-					};
-					settingComps.push(
-						<div key="connect_to_joplin_cloud_button" style={this.rowStyle_}>
-							<Button
-								title={_('Connect to Joplin Cloud')}
-								level={ButtonLevel.Primary}
-								onClick={goToJoplinCloudLogin}
-							/>
-						</div>,
-					);
-				}
-
-				if (settings['sync.target'] === SyncTargetRegistry.nameToId('joplinServerSaml')) {
-					const server = settings['sync.11.path'] as string;
-
-					const goToSamlLogin = async () => {
-						// Save settings to allow SAML auth with the correct URL.
-						await shared.saveSettings(this);
-
-						this.props.dispatch({
-							type: 'NAV_GO',
-							routeName: 'JoplinServerSamlLogin',
-						});
-					};
-
-					settingComps.push(
-						<div key="connect_to_joplin_server_saml_button" style={this.rowStyle_}>
-							<Button
-								title={_('Connect using your organisation account')}
-								level={ButtonLevel.Primary}
-								onClick={goToSamlLogin}
-								disabled={!server || server?.trim().length === 0}
-							/>
-						</div>,
-					);
-				}
-
-				settingComps.push(
-					<div key="check_sync_config_button" style={this.rowStyle_}>
-						<Button
-							title={_('Check synchronisation configuration')}
-							level={ButtonLevel.Secondary}
-							disabled={this.state.checkSyncConfigResult === 'checking'}
-							onClick={this.checkSyncConfig_}
-						/>
-						{statusComp}
-					</div>,
-				);
-			}
 		}
 
 		let advancedSettingsButton = null;
@@ -638,4 +502,3 @@ const mapStateToProps = (state: AppState) => {
 };
 
 export default connect(mapStateToProps)(ConfigScreenComponent);
-

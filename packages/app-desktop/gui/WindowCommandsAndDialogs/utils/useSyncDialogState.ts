@@ -22,33 +22,6 @@ const useSyncDialogState = (dialogState: DialogState, dispatch: Dispatch) => {
 			});
 		}
 
-		if (state.shareNoteDialogOptions !== prevState.shareNoteDialogOptions) {
-			dispatch({
-				type: state.shareNoteDialogOptions && state.shareNoteDialogOptions.visible ? 'VISIBLE_DIALOGS_ADD' : 'VISIBLE_DIALOGS_REMOVE',
-				name: 'shareNote',
-			});
-		}
-
-		if (state.shareFolderDialogOptions !== prevState.shareFolderDialogOptions) {
-			dispatch({
-				type: state.shareFolderDialogOptions && state.shareFolderDialogOptions.visible ? 'VISIBLE_DIALOGS_ADD' : 'VISIBLE_DIALOGS_REMOVE',
-				name: 'shareFolder',
-			});
-		}
-
-		if (state.publishFolderDialogOptions !== prevState.publishFolderDialogOptions) {
-			dispatch({
-				type: state.publishFolderDialogOptions && state.publishFolderDialogOptions.visible ? 'VISIBLE_DIALOGS_ADD' : 'VISIBLE_DIALOGS_REMOVE',
-				name: 'publishFolder',
-			});
-		}
-
-		if (state.cloudDirectoryDialogOptions !== prevState.cloudDirectoryDialogOptions) {
-			dispatch({
-				type: state.cloudDirectoryDialogOptions && state.cloudDirectoryDialogOptions.visible ? 'VISIBLE_DIALOGS_ADD' : 'VISIBLE_DIALOGS_REMOVE',
-				name: 'cloudDirectory',
-			});
-		}
 		lastDialogStateRef.current = dialogState;
 	}, [dialogState, dispatch]);
 };

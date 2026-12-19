@@ -5,7 +5,6 @@ import { StyledListItemAnchor, StyledSpanFix } from '../styles';
 import { TagsWithNoteCountEntity } from '@joplin/lib/services/database/types';
 import BaseModel, { ModelType } from '@joplin/lib/BaseModel';
 import NoteCount from './NoteCount';
-import EmptyExpandLink from './EmptyExpandLink';
 import ListItemWrapper, { ItemSelectionState, ListItemRef } from './ListItemWrapper';
 import { ItemClickEvent } from '../hooks/useOnItemClick';
 
@@ -50,7 +49,6 @@ const TagItem = (props: Props) => {
 			itemIndex={props.index}
 			itemCount={props.itemCount}
 		>
-			<EmptyExpandLink/>
 			<StyledListItemAnchor
 				className="list-item"
 				selected={selectionState.selected}

@@ -67,6 +67,30 @@ allMetadata_['fr_FR'] = {
 	'folder_Welcome': { id: '5494e8c3dcfc84c1549ed22fb3a89265' },
 };
 
+allMetadata_['zh_CN'] = {
+	...itemMetadata_,
+	'0_web.md': {
+		id: '46924459046729c2fff0a3971c058439',
+		platform: WelcomeAssetPlatform.Web,
+	},
+	'1_welcome_to_joplin.md': {
+		id: '625da0da6f2b093c52ac6e311971d9ba',
+	},
+	'2_importing_and_exporting_notes.md': {
+		id: 'e81049d9f4f85a2c38b467a1b7679a33',
+	},
+	'3_synchronising_your_notes.md': {
+		id: '4e3e5b1bbc4a09bf590c61e588495b89',
+	},
+	'4_tips.md': {
+		id: '439cdd5c4c37a21f984972000c342093',
+	},
+	'5_privacy.md': {
+		id: 'efc224603ef23adeee2786fe8c34ee93',
+	},
+	'folder_Welcome': { id: '3d99626936d23a40de909c64326becfd' },
+};
+
 const getWelcomeDir = (locale: string) => {
 	if (locale === 'en_GB') return enWelcomeDir;
 	return `${rootDir}/readme/_i18n/${locale}/welcome`;
@@ -127,7 +151,7 @@ function parseNoteFile(metadata: ItemMetadata, locale: string, filePath: string)
 }
 
 async function main() {
-	const supportedLocales = ['en_GB', 'fr_FR'];
+	const supportedLocales = ['en_GB', 'zh_CN'];
 	const allContent: WelcomeAssets = {};
 
 	for (const locale of supportedLocales) {

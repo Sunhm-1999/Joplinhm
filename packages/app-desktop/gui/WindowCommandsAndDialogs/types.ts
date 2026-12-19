@@ -7,25 +7,10 @@ export interface DialogState {
 		text?: string;
 		markupLanguage?: MarkupLanguage;
 	};
-	shareNoteDialogOptions: {
-		visible: boolean;
-		noteIds?: string[];
-	};
 	notePropertiesDialogOptions: {
 		visible: boolean;
 		noteId?: string;
 		onRevisionLinkClick?: ()=> void;
-	};
-	shareFolderDialogOptions: {
-		visible: boolean;
-		folderId?: string;
-	};
-	publishFolderDialogOptions: {
-		visible: boolean;
-		folderId?: string;
-	};
-	cloudDirectoryDialogOptions: {
-		visible: boolean;
 	};
 	promptOptions: {
 		inputType?: string;

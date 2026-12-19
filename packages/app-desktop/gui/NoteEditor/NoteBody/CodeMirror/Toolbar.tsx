@@ -70,7 +70,6 @@ const mapStateToProps = (state: AppState, connectProps: ConnectProps) => {
 		'textHorizontalRule',
 		'editor.textTable',
 		'insertDateTime',
-		'toggleEditors',
 	].concat(pluginUtils.commandNamesFromViews(state.pluginService.plugins, 'editorToolbar'));
 
 	return {

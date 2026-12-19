@@ -14,27 +14,6 @@
 	opacity: 1;
 }
 
-.sidebar .sidebar-header-button:hover:not(:disabled) {
-	background-color: var(--joplin-background-color-hover2);
-	border-radius: 6px;
-}
-
-.sidebar .sidebar-sync-button {
-	background-color: var(--joplin-background-color);
-	border-color: var(--joplin-divider-color);
-	border-radius: 8px;
-}
-
-.sidebar .sidebar-sync-button:hover:not(:disabled) {
-	background-color: var(--joplin-background-color-hover3);
-	border-color: var(--joplin-border-color4);
-}
-
-.sidebar .sidebar-sync-button:hover:not(:disabled) .icon,
-.sidebar .sidebar-sync-button:hover:not(:disabled) .title {
-	color: var(--joplin-color2);
-}
-
 .note-list .note-list-item:before {
 	display: none;
 }
@@ -86,7 +65,7 @@
 }
 
 .editor-toolbar .toolbar-button {
-	border-radius: 6px;
+	border-radius: var(--joplins-radius-sm);
 }
 
 ::selection {

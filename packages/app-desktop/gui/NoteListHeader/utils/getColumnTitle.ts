@@ -3,7 +3,7 @@ import { ColumnName } from '@joplin/lib/services/plugins/api/noteListType';
 
 const titles: Record<ColumnName, ()=> string> = {
 	'note.checkboxes': () => _('Checkbox completion'),
-	'note.folder.title': () => _('Notebook: %s', _('Title')),
+	'note.folder.title': () => _('Directory: %s', _('Title')),
 	'note.is_todo': () => _('To-do'),
 	'note.latitude': () => _('Latitude'),
 	'note.longitude': () => _('Longitude'),
