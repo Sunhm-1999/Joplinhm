@@ -167,6 +167,15 @@ const useSidebarNotes = (props: Props) => {
 		}
 	}, [expandedVisibleFolderIds, selectedFolderId, folderById, sortKey, props.notesOrder, props.uncompletedTodosOnTop, props.showCompletedTodos, retryToken]);
 
+	const invalidateFolder = useCallback((folderId: string) => {
+		setCache(previous => {
+			if (!previous[folderId]) return previous;
+			const next = { ...previous };
+			delete next[folderId];
+			return next;
+		});
+	}, []);
+
 	const retryFolder = useCallback((folderId: string) => {
 		setFolderErrors(previous => {
 			if (!previous[folderId]) return previous;
@@ -174,8 +183,14 @@ const useSidebarNotes = (props: Props) => {
 			delete next[folderId];
 			return next;
 		});
+		invalidateFolder(folderId);
 		setRetryToken(token => token + 1);
-	}, []);
+	}, [invalidateFolder]);
+
+	const refreshFolder = useCallback((folderId: string) => {
+		invalidateFolder(folderId);
+		setRetryToken(token => token + 1);
+	}, [invalidateFolder]);
 
 	const notesByFolder = useMemo(() => {
 		const output: Record<string, NoteEntity[]> = {};
@@ -200,7 +215,7 @@ const useSidebarNotes = (props: Props) => {
 		return Array.from(notesById.values());
 	}, [notesByFolder]);
 
-	return { notesByFolder, allNotes, folderErrors, retryFolder };
+	return { notesByFolder, allNotes, folderErrors, retryFolder, refreshFolder };
 };
 
 export default useSidebarNotes;

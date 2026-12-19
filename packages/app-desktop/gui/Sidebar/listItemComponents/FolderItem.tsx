@@ -43,8 +43,6 @@ interface FolderItemProps {
 	folderIcon: FolderIcon;
 	noteCount: number;
 	onFolderDragStart_: ItemDragListener;
-	onFolderDragOver_: ItemDragListener;
-	onFolderDrop_: ItemDragListener;
 	itemContextMenu: ItemContextMenuListener;
 	folderItem_click: (event: ItemClickEvent)=> void;
 	onFolderToggleClick_: ItemClickListener;
@@ -56,10 +54,12 @@ interface FolderItemProps {
 
 	index: number;
 	itemCount: number;
+	isDragging: boolean;
+	isDropTarget: boolean;
 }
 
 function FolderItem(props: FolderItemProps) {
-	const { hasChildren, isRootFolder, isActiveFolder, isExpanded, parentId, depth, selectionState, folderId, folderTitle, folderIcon, noteCount, onFolderDragStart_, onFolderDragOver_, onFolderDrop_, itemContextMenu, folderItem_click, onFolderToggleClick_, shareId, isPublished, noteLoadError, onRetryNoteLoad } = props;
+	const { hasChildren, isRootFolder, isActiveFolder, isExpanded, parentId, depth, selectionState, folderId, folderTitle, folderIcon, noteCount, onFolderDragStart_, itemContextMenu, folderItem_click, onFolderToggleClick_, shareId, isPublished, noteLoadError, onRetryNoteLoad } = props;
 	const [isAddingNote, setIsAddingNote] = useState(false);
 
 	const shareTitle = _('Shared');
@@ -155,10 +155,10 @@ function FolderItem(props: FolderItemProps) {
 			className={`list-item-container list-item-depth-${depth} ${selectionState.selected ? 'selected' : ''}`}
 			highlightOnHover={true}
 			onDragStart={onFolderDragStart_}
-			onDragOver={onFolderDragOver_}
-			onDrop={onFolderDrop_}
 			onContextMenu={itemContextMenu}
 			draggable={draggable}
+			isDragging={props.isDragging}
+			isDropTarget={props.isDropTarget}
 			data-folder-id={folderId}
 			data-id={folderId}
 			data-type={ModelType.Folder}

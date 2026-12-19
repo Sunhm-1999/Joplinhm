@@ -5458,5 +5458,26 @@
 	],
 	"Plain Text": [
 		"纯文本"
+	],
+	"Hide Others": [
+		"隐藏其他"
+	],
+	"Show All": [
+		"全部显示"
+	],
+	"Toggle Full Screen": [
+		"切换全屏"
+	],
+	"Minimize": [
+		"最小化"
+	],
+	"%s (%s)": [
+		"%s（%s）"
+	],
+	"Typography, layout": [
+		"排版、布局"
+	],
+	"Drag to reorder, or press Option/Alt + Up/Down": [
+		"拖动调整顺序，或按 Option/Alt + ↑/↓"
 	]
 }

@@ -413,10 +413,13 @@ packages/app-desktop/gui/Sidebar/hooks/useOnRenderListWrapper.js
 packages/app-desktop/gui/Sidebar/hooks/useOnSidebarKeyDownHandler.js
 packages/app-desktop/gui/Sidebar/hooks/useSelectedSidebarIndexes.js
 packages/app-desktop/gui/Sidebar/hooks/useSidebarCommandHandler.js
+packages/app-desktop/gui/Sidebar/hooks/useSidebarDragAndDrop.js
 packages/app-desktop/gui/Sidebar/hooks/useSidebarListData.test.js
 packages/app-desktop/gui/Sidebar/hooks/useSidebarListData.js
 packages/app-desktop/gui/Sidebar/hooks/useSidebarNotes.test.js
 packages/app-desktop/gui/Sidebar/hooks/useSidebarNotes.js
+packages/app-desktop/gui/Sidebar/hooks/utils/sidebarNoteOrder.test.js
+packages/app-desktop/gui/Sidebar/hooks/utils/sidebarNoteOrder.js
 packages/app-desktop/gui/Sidebar/hooks/utils/toggleHeader.js
 packages/app-desktop/gui/Sidebar/listItemComponents/AllNotesItem.js
 packages/app-desktop/gui/Sidebar/listItemComponents/FolderItem.js

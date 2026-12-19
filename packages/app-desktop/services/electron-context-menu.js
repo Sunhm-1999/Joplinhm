@@ -11,6 +11,7 @@
 
 const electron = require('electron');
 const electronRemote = require('@electron/remote');
+const { _ } = require('@joplin/lib/locale');
 
 const webContents = win => win.webContents || (win.getWebContents && win.getWebContents());
 
@@ -66,7 +67,7 @@ const create = (win, options) => {
 			}),
 			cut: decorateMenuItem({
 				id: 'cut',
-				label: 'Cut',
+				label: _('Cut'),
 				enabled: can('Cut'),
 				visible: props.isEditable,
 				click(menuItem) {
@@ -77,7 +78,7 @@ const create = (win, options) => {
 			}),
 			copy: decorateMenuItem({
 				id: 'copy',
-				label: 'Copy',
+				label: _('Copy'),
 				enabled: can('Copy'),
 				visible: props.isEditable || hasText,
 				click(menuItem) {
@@ -87,7 +88,7 @@ const create = (win, options) => {
 			}),
 			paste: decorateMenuItem({
 				id: 'paste',
-				label: 'Paste',
+				label: _('Paste'),
 				enabled: editFlags.canPaste,
 				visible: props.isEditable,
 				click(menuItem) {

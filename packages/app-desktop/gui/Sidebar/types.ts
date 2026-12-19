@@ -56,6 +56,7 @@ export interface FolderListItem extends BaseListItem {
 export interface NoteListItem extends BaseListItem {
 	kind: ListItemType.Note;
 	note: NoteEntity;
+	folderId: string;
 }
 
 export interface SpacerListItem extends ToplevelListItem {

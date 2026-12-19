@@ -1,6 +1,6 @@
 import * as React from 'react';
 import { DragEventHandler, MouseEventHandler, useCallback, useMemo, useRef } from 'react';
-import { ItemClickListener, ItemDragListener, ListItem, ListItemType } from '../types';
+import { ItemClickListener, ListItem, ListItemType } from '../types';
 import TagItem from '../listItemComponents/TagItem';
 import { Dispatch } from 'redux';
 import { clipboard } from 'electron';
@@ -24,24 +24,20 @@ import { PluginStates, utils as pluginUtils } from '@joplin/lib/services/plugins
 import { MenuItemLocation } from '@joplin/lib/services/plugins/api/types';
 import FolderItem from '../listItemComponents/FolderItem';
 import NoteItem from '../listItemComponents/NoteItem';
-import Logger from '@joplin/utils/Logger';
-import onFolderDrop from '@joplin/lib/models/utils/onFolderDrop';
 import HeaderItem from '../listItemComponents/HeaderItem';
 import AllNotesItem from '../listItemComponents/AllNotesItem';
 import ListItemWrapper, { ItemSelectionState } from '../listItemComponents/ListItemWrapper';
 import { focus } from '@joplin/lib/utils/focusHandler';
-import shim from '@joplin/lib/shim';
 import useOnItemClick from './useOnItemClick';
 import { ShareType, StateShare } from '@joplin/lib/services/share/reducer';
 import NoteListUtils from '../../utils/NoteListUtils';
 import type { MainView } from '../../../app.reducer';
 import LocalVaultService from '@joplin/lib/services/localVault/LocalVaultService';
 import { toSystemSlashes } from '@joplin/lib/path-utils';
+import useSidebarDragAndDrop from './useSidebarDragAndDrop';
 
 const Menu = bridge().Menu;
 const MenuItem: typeof MenuItemType = bridge().MenuItem;
-
-const logger = Logger.create('useOnRenderItem');
 
 interface Props {
 	dispatch: Dispatch;
@@ -61,6 +57,10 @@ interface Props {
 	notesParentType: string;
 	mainView: MainView;
 	notes: NoteEntity[];
+	notesSortOrderField: string;
+	onNotesReordered: (folderId: string)=> void;
+	uncompletedTodosOnTop: boolean;
+	showCompletedTodos: boolean;
 	watchedNoteFiles: string[];
 	customCss: string;
 	onRetryFolderNoteLoad: (folderId: string)=> void;
@@ -172,6 +172,18 @@ const useOnRenderItem = (props: Props) => {
 		notesParentType: props.notesParentType,
 	});
 
+	const { dragState, onNoteDragStart_, onFolderDragStart_ } = useSidebarDragAndDrop({
+		listItems: props.listItems,
+		containerRef: props.containerRef,
+		selectedIndexes: props.selectedIndexes,
+		selectedNoteIds: props.selectedNoteIds,
+		rootFolderId: props.rootFolderId,
+		notesSortOrderField: props.notesSortOrderField,
+		uncompletedTodosOnTop: props.uncompletedTodosOnTop,
+		showCompletedTodos: props.showCompletedTodos,
+		onNotesReordered: props.onNotesReordered,
+	});
+
 	const onNoteContextMenu_: ItemContextMenuListener = useCallback(event => {
 		const noteId = event.currentTarget.getAttribute('data-id');
 		if (!noteId) return;
@@ -191,16 +203,6 @@ const useOnRenderItem = (props: Props) => {
 
 		menu.popup({ window: bridge().activeWindow() });
 	}, [props.notes, props.dispatch, props.watchedNoteFiles, props.plugins, props.customCss]);
-
-	const onNoteDragStart_: ItemDragListener = useCallback(event => {
-		const noteId = event.currentTarget.getAttribute('data-id');
-		if (!noteId) return;
-
-		const noteIds = selectedNoteIdsRef.current.includes(noteId) ? selectedNoteIdsRef.current : [noteId];
-		event.dataTransfer.setDragImage(new Image(), 1, 1);
-		event.dataTransfer.clearData();
-		event.dataTransfer.setData('text/x-jop-note-ids', JSON.stringify(noteIds));
-	}, []);
 
 	const onItemContextMenu: ItemContextMenuListener = useCallback(async event => {
 		const itemId = event.currentTarget.getAttribute('data-id');
@@ -385,52 +387,6 @@ const useOnRenderItem = (props: Props) => {
 
 
 
-	const onFolderDragStart_: ItemDragListener = useCallback(event => {
-		const folderId = event.currentTarget.getAttribute('data-folder-id');
-		if (!folderId) return;
-
-		let itemIds = [folderId];
-		const itemIndex = Number(event.currentTarget.getAttribute('data-index'));
-		if (selectedIndexesRef.current.includes(itemIndex)) {
-			itemIds = getSelectedIds();
-		}
-
-		event.dataTransfer.setDragImage(new Image(), 1, 1);
-		event.dataTransfer.clearData();
-		event.dataTransfer.setData('text/x-jop-folder-ids', JSON.stringify(itemIds));
-	}, [getSelectedIds]);
-
-	const onFolderDragOver_: ItemDragListener = useCallback(event => {
-		if (event.dataTransfer.types.indexOf('text/x-jop-note-ids') >= 0) event.preventDefault();
-		if (event.dataTransfer.types.indexOf('text/x-jop-folder-ids') >= 0) event.preventDefault();
-	}, []);
-
-	const onFolderDrop_: ItemDragListener = useCallback(async event => {
-		const folderId = event.currentTarget.getAttribute('data-folder-id');
-		const dt = event.dataTransfer;
-		if (!dt) return;
-
-		// folderId can be NULL when dropping on the sidebar Notebook header. In that case, it's used
-		// to put the dropped folder at the root. But for notes, folderId needs to always be defined
-		// since there's no such thing as a root note.
-
-		try {
-			if (dt.types.indexOf('text/x-jop-note-ids') >= 0) {
-				event.preventDefault();
-				if (!folderId) return;
-				const noteIds = JSON.parse(dt.getData('text/x-jop-note-ids'));
-				await onFolderDrop(noteIds, [], folderId);
-			} else if (dt.types.indexOf('text/x-jop-folder-ids') >= 0) {
-				event.preventDefault();
-				const folderIds = JSON.parse(dt.getData('text/x-jop-folder-ids'));
-				await onFolderDrop([], folderIds, folderId);
-			}
-		} catch (error) {
-			logger.error(error);
-			await shim.showErrorDialog(error.message);
-		}
-	}, []);
-
 	const onFolderToggleClick_: ItemClickListener = useCallback(event => {
 		const folderId = event.currentTarget.getAttribute('data-folder-id');
 
@@ -516,8 +472,6 @@ const useOnRenderItem = (props: Props) => {
 				hasChildren={item.hasChildren}
 				noteCount={noteCount}
 				onFolderDragStart_={onFolderDragStart_}
-				onFolderDragOver_={onFolderDragOver_}
-				onFolderDrop_={onFolderDrop_}
 				itemContextMenu={onItemContextMenu}
 				folderItem_click={onItemClick}
 				onFolderToggleClick_={onFolderToggleClick_}
@@ -528,10 +482,15 @@ const useOnRenderItem = (props: Props) => {
 				isActiveFolder={props.mainView === 'notes' && props.notesParentType === 'Folder' && props.selectedFolderId === folder.id}
 				noteLoadError={item.noteLoadError}
 				onRetryNoteLoad={() => props.onRetryFolderNoteLoad(folder.id)}
+				isDragging={dragState?.kind === 'folder' && dragState.itemIds.includes(folder.id)}
+				isDropTarget={dragState?.target?.kind === 'folder' && dragState.target.folderId === folder.id}
 				index={index}
 				itemCount={itemCount}
 			/>;
 		} else if (item.kind === ListItemType.Note) {
+			const dropIndicator = dragState?.target?.kind === 'note' && dragState.target.targetNoteId === item.note.id
+				? dragState.target.edge
+				: null;
 			return <NoteItem
 				key={item.key}
 				anchorRef={anchorRef}
@@ -541,6 +500,9 @@ const useOnRenderItem = (props: Props) => {
 				noteItem_click={onItemClick}
 				onNoteDragStart_={onNoteDragStart_}
 				onNoteContextMenu_={onNoteContextMenu_}
+				isDragging={dragState?.kind === 'note' && dragState.itemIds.includes(item.note.id)}
+				dropIndicator={dropIndicator}
+				dragSortable={props.notesSortOrderField === 'order'}
 				index={index}
 				itemCount={itemCount}
 			/>;
@@ -550,7 +512,7 @@ const useOnRenderItem = (props: Props) => {
 				anchorRef={anchorRef}
 				item={item}
 				selectionState={selectionState}
-				onDrop={item.supportsFolderDrop ? onFolderDrop_ : null}
+				onDrop={null}
 				index={index}
 				itemCount={itemCount}
 			/>;
@@ -584,14 +546,13 @@ const useOnRenderItem = (props: Props) => {
 		}
 	}, [
 		onItemClick,
-		onFolderDragOver_,
 		onFolderDragStart_,
-		onFolderDrop_,
 		onFolderToggleClick_,
 		onItemContextMenu,
 		onNoteContextMenu_,
 		onNoteDragStart_,
 		onTagDrop_,
+		dragState,
 		props.collapsedFolderIds,
 		props.folders,
 		publishedFolderIds,
@@ -602,6 +563,7 @@ const useOnRenderItem = (props: Props) => {
 		props.selectedFolderId,
 		props.containerRef,
 		props.rootFolderId,
+		props.notesSortOrderField,
 		props.onRetryFolderNoteLoad,
 		itemCount,
 	]);

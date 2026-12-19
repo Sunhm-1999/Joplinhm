@@ -78,6 +78,7 @@ const useSidebarListData = (props: Props): ListItem[] => {
 					kind: ListItemType.Note,
 					label: Note.displayTitle(note),
 					note,
+					folderId: folder.id,
 					hasChildren: false,
 					depth: depth + 2,
 					key: note.id,

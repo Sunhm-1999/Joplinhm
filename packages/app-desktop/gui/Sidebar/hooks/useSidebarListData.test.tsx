@@ -102,7 +102,7 @@ describe('useSidebarListData', () => {
 	test('starts the folder tree directly with the notes folder', () => {
 		const items = renderList([], notesByFolder);
 		expect(items[0]).toMatchObject({ kind: ListItemType.Folder, folder: { id: 'root' }, depth: 1 });
-		expect(items.find(item => item.kind === ListItemType.Note && item.note.id === 'note-root')).toMatchObject({ depth: 2 });
+		expect(items.find(item => item.kind === ListItemType.Note && item.note.id === 'note-root')).toMatchObject({ depth: 2, folderId: 'root' });
 		expect(items.some(item => item.kind === ListItemType.Header && item.id === HeaderId.FolderHeader)).toBe(false);
 		expect(items.some(item => item.kind === ListItemType.Header && item.id === HeaderId.TagHeader)).toBe(true);
 	});

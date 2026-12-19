@@ -9,6 +9,7 @@ import { ItemContextMenuListener, ItemDragListener } from '../types';
 import ListItemWrapper, { ItemSelectionState, ListItemRef } from './ListItemWrapper';
 import { ItemClickEvent } from '../hooks/useOnItemClick';
 import { JoplinsNoteIcon, JoplinsTodoIcon } from '../../joplinsIcons';
+import { _ } from '@joplin/lib/locale';
 
 interface NoteItemProps {
 	anchorRef: ListItemRef;
@@ -20,6 +21,9 @@ interface NoteItemProps {
 	onNoteContextMenu_: ItemContextMenuListener;
 	index: number;
 	itemCount: number;
+	isDragging: boolean;
+	dropIndicator: 'before'|'after'|null;
+	dragSortable: boolean;
 }
 
 function NoteItem(props: NoteItemProps) {
@@ -34,11 +38,14 @@ function NoteItem(props: NoteItemProps) {
 			selectionState={selectionState}
 			itemIndex={props.index}
 			itemCount={props.itemCount}
-			className={`list-item-container sidebar-note-item list-item-depth-${props.depth} ${selectionState.selected ? 'selected' : ''}`}
+			className={`list-item-container sidebar-note-item list-item-depth-${props.depth} ${selectionState.selected ? 'selected' : ''} ${props.dragSortable ? 'sidebar-note-item-draggable' : ''}`}
 			highlightOnHover={true}
 			onDragStart={props.onNoteDragStart_}
 			onContextMenu={props.onNoteContextMenu_}
 			draggable={true}
+			isDragging={props.isDragging}
+			dropIndicator={props.dropIndicator}
+			title={props.dragSortable ? _('Drag to reorder, or press Option/Alt + Up/Down') : undefined}
 			data-id={note.id}
 			data-type={ModelType.Note}
 			aria-labelledby={titleId}

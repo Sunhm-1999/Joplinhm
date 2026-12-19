@@ -30,11 +30,15 @@ interface Props {
 	onDragOver?: React.DragEventHandler;
 	onDrop?: React.DragEventHandler;
 	draggable?: boolean;
+	isDragging?: boolean;
+	isDropTarget?: boolean;
+	dropIndicator?: 'before'|'after'|null;
 	'data-folder-id'?: string;
 	'data-id'?: string;
 	'data-tag-id'?: string;
 	'data-type'?: ModelType;
 	'aria-labelledby'?: string;
+	title?: string;
 }
 
 const ListItemWrapper: React.FC<Props> = props => {
@@ -69,6 +73,9 @@ const ListItemWrapper: React.FC<Props> = props => {
 				props.highlightOnHover ? '-highlight-on-hover' : '',
 				selected ? '-selected' : '',
 				primarySelected && multipleItemsSelected ? '-selected-primary' : '',
+				props.isDragging ? '-dragging' : '',
+				props.isDropTarget ? '-drop-target' : '',
+				props.dropIndicator ? `-drop-${props.dropIndicator}` : '',
 				props.className ?? '',
 			].join(' ')}
 			style={style}
@@ -78,6 +85,7 @@ const ListItemWrapper: React.FC<Props> = props => {
 			data-tag-id={props['data-tag-id']}
 			data-type={props['data-type']}
 			aria-labelledby={props['aria-labelledby']}
+			title={props.title}
 		>
 			{props.children}
 		</div>

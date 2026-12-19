@@ -6,7 +6,7 @@ import BaseService from './services/BaseService';
 import reducer, { getNotesParent, serializeNotesParent, setStore, State } from './reducer';
 import KeychainServiceDriverNode from './services/keychain/KeychainServiceDriver.node';
 import KeychainServiceDriverElectron from './services/keychain/KeychainServiceDriver.electron';
-import { setLocale } from './locale';
+import { defaultLocale, setLocale } from './locale';
 import KvStore from './services/KvStore';
 import AiService from './services/ai/AiService';
 import { embeddingAvailability } from './services/ai/availability';
@@ -861,7 +861,8 @@ export default class BaseApplication {
 			await Setting.applyMigrations();
 		}
 
-		setLocale(Setting.value('locale'));
+		if (Setting.value('locale') !== defaultLocale()) Setting.setValue('locale', defaultLocale());
+		setLocale(defaultLocale());
 
 		if (Setting.value('env') === Env.Dev) {
 			// Setting.setValue('sync.10.path', 'https://api.joplincloud.com');

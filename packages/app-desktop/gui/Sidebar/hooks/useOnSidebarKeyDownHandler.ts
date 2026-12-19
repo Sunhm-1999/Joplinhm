@@ -2,7 +2,13 @@ import { Dispatch } from 'redux';
 import { ListItem, ListItemType, SetSelectedIndexCallback } from '../types';
 import { KeyboardEventHandler, useCallback } from 'react';
 import CommandService from '@joplin/lib/services/CommandService';
+import Note from '@joplin/lib/models/Note';
+import Logger from '@joplin/utils/Logger';
+import { getTrashFolderId } from '@joplin/lib/services/trash';
 import toggleHeader from './utils/toggleHeader';
+import { getNoteDropIndex, getNoteIdsInFolder, getOrderedDraggedNoteIds } from './utils/sidebarNoteOrder';
+
+const logger = Logger.create('useOnSidebarKeyDownHandler');
 
 interface Props {
 	dispatch: Dispatch;
@@ -11,6 +17,11 @@ interface Props {
 	selectedIndex: number;
 	selectedIndexes: number[];
 	updateSelectedIndex: SetSelectedIndexCallback;
+	selectedNoteIds: string[];
+	notesSortOrderField: string;
+	uncompletedTodosOnTop: boolean;
+	showCompletedTodos: boolean;
+	onNotesReordered: (folderId: string)=> void;
 }
 
 const isToggleShortcut = (keyCode: string, selectedItem: ListItem, collapsedFolderIds: string[]) => {
@@ -73,13 +84,43 @@ const findNextTypeAheadMatch = (selectedIndex: number, query: string, listItems:
 const useOnSidebarKeyDownHandler = (props: Props) => {
 	const { updateSelectedIndex, listItems, selectedIndex, selectedIndexes, collapsedFolderIds, dispatch } = props;
 
-	return useCallback<KeyboardEventHandler<HTMLElement>>((event) => {
+	return useCallback<KeyboardEventHandler<HTMLElement>>(async (event) => {
 		const selectedItem = listItems[selectedIndex];
 		let indexChange = 0;
 
 		const ctrlAltOrMeta = event.ctrlKey || event.altKey || event.metaKey;
 
-		if (selectedItem && isToggleShortcut(event.code, selectedItem, collapsedFolderIds)) {
+		if (event.altKey && (event.code === 'ArrowUp' || event.code === 'ArrowDown')
+			&& props.notesSortOrderField === 'order'
+			&& selectedItem?.kind === ListItemType.Note
+			&& selectedItem.folderId !== getTrashFolderId()) {
+			event.preventDefault();
+
+			const folderId = selectedItem.folderId;
+			const orderedNoteIds = getNoteIdsInFolder(listItems, folderId);
+			const selectedNoteIds = getOrderedDraggedNoteIds(listItems, props.selectedNoteIds)
+				.filter(noteId => orderedNoteIds.includes(noteId));
+			if (!selectedNoteIds.length) selectedNoteIds.push(selectedItem.note.id);
+
+			const selectedNoteSet = new Set(selectedNoteIds);
+			const selectedPositions = orderedNoteIds
+				.map((noteId, index) => selectedNoteSet.has(noteId) ? index : -1)
+				.filter(index => index >= 0);
+			const movingUp = event.code === 'ArrowUp';
+			const anchorIndex = movingUp ? selectedPositions[0] - 1 : selectedPositions[selectedPositions.length - 1] + 1;
+
+			if (anchorIndex >= 0 && anchorIndex < orderedNoteIds.length && !selectedNoteSet.has(orderedNoteIds[anchorIndex])) {
+				const index = getNoteDropIndex(orderedNoteIds, selectedNoteIds, orderedNoteIds[anchorIndex], movingUp ? 'before' : 'after');
+				if (index !== null) {
+					try {
+						await Note.insertNotesAt(folderId, selectedNoteIds, index, props.uncompletedTodosOnTop, props.showCompletedTodos);
+						props.onNotesReordered(folderId);
+					} catch (error) {
+						logger.error(error);
+					}
+				}
+			}
+		} else if (selectedItem && isToggleShortcut(event.code, selectedItem, collapsedFolderIds)) {
 			event.preventDefault();
 
 			if (selectedItem.kind === ListItemType.Folder) {
@@ -131,7 +172,7 @@ const useOnSidebarKeyDownHandler = (props: Props) => {
 			event.preventDefault();
 			updateSelectedIndex(selectedIndex + indexChange, { extend: event.shiftKey });
 		}
-	}, [selectedIndex, selectedIndexes, collapsedFolderIds, listItems, updateSelectedIndex, dispatch]);
+	}, [selectedIndex, selectedIndexes, collapsedFolderIds, listItems, updateSelectedIndex, dispatch, props.notesSortOrderField, props.selectedNoteIds, props.uncompletedTodosOnTop, props.showCompletedTodos, props.onNotesReordered]);
 };
 
 export default useOnSidebarKeyDownHandler;

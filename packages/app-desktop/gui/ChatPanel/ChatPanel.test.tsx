@@ -1,4 +1,5 @@
 import * as React from 'react';
+import { _ } from '@joplin/lib/locale';
 import { act, fireEvent, render, waitFor, within } from '@testing-library/react';
 import BaseModel from '@joplin/lib/BaseModel';
 import ChatConversation from '@joplin/lib/models/ChatConversation';
@@ -29,7 +30,7 @@ const renderPanel = (props: Partial<React.ComponentProps<typeof Panel>> = {}) =>
 );
 
 const openHistory = async (view: ReturnType<typeof render>) => {
-	await act(async () => { fireEvent.click(view.getByTitle('Chat history')); });
+	await act(async () => { fireEvent.click(view.getByTitle(_('Chat history'))); });
 };
 
 const saveConversation = async (id: string, title: string, updatedTime = 1) => {
@@ -64,7 +65,7 @@ describe('ChatPanel', () => {
 		const view = renderPanel();
 		await openHistory(view);
 		await view.findByText('Shopping list');
-		const search = view.getByRole('searchbox', { name: 'Search conversations' });
+		const search = view.getByRole('searchbox', { name: _('Search conversations') });
 		fireEvent.change(search, { target: { value: 'Shopping' } });
 		await waitFor(() => expect(view.getAllByRole('listitem')).toHaveLength(1));
 		expect(view.getByText('Shopping list')).toBeTruthy();
@@ -81,12 +82,12 @@ describe('ChatPanel', () => {
 		const view = renderPanel();
 		await openHistory(view);
 		const row = (await view.findByText('Old title')).closest('li');
-		fireEvent.click(within(row).getByRole('button', { name: 'Rename' }));
-		const input = within(row).getByRole('textbox', { name: 'Conversation title' });
+		fireEvent.click(within(row).getByRole('button', { name: _('Rename') }));
+		const input = within(row).getByRole('textbox', { name: _('Conversation title') });
 		fireEvent.change(input, { target: { value: 'New title' } });
 		await act(async () => { fireEvent.keyDown(input, { key: 'Enter' }); });
 		expect(await view.findByText('New title')).toBeTruthy();
-		expect(view.queryByRole('textbox', { name: 'Conversation title' })).toBeNull();
+		expect(view.queryByRole('textbox', { name: _('Conversation title') })).toBeNull();
 		expect(await ChatConversation.load('chat-1')).toMatchObject({ title: 'New title' });
 	});
 
@@ -95,9 +96,9 @@ describe('ChatPanel', () => {
 		const view = renderPanel();
 		await openHistory(view);
 		await view.findByText('Saved chat');
-		fireEvent.mouseDown(view.getByRole('searchbox', { name: 'Search conversations' }));
+		fireEvent.mouseDown(view.getByRole('searchbox', { name: _('Search conversations') }));
 		expect(view.getByText('Saved chat')).toBeTruthy();
-		fireEvent.mouseDown(view.getByRole('textbox', { name: 'Chat message' }));
+		fireEvent.mouseDown(view.getByRole('textbox', { name: _('Chat message') }));
 		await waitFor(() => expect(view.queryByText('Saved chat')).toBeNull());
 	});
 
@@ -110,7 +111,7 @@ describe('ChatPanel', () => {
 		const view = renderPanel({ conversationId: 'delete-chat', dispatch });
 		await openHistory(view);
 		const row = (await view.findByText('Delete this chat')).closest('li');
-		await act(async () => { fireEvent.click(within(row).getByRole('button', { name: 'Delete' })); });
+		await act(async () => { fireEvent.click(within(row).getByRole('button', { name: _('Delete') })); });
 		await waitFor(() => expect(view.queryByText('Delete this chat')).toBeNull());
 		expect(view.getByText('Keep this chat')).toBeTruthy();
 		expect((await ChatConversation.history()).map(conversation => conversation.id)).toEqual(['keep-chat']);
@@ -124,7 +125,7 @@ describe('ChatPanel', () => {
 		await saveConversation('chat-1', 'Current chat');
 		const dispatch = jest.fn();
 		const view = renderPanel({ conversationId: 'chat-1', messages: [message], dispatch });
-		await act(async () => { fireEvent.click(view.getByRole('button', { name: 'New chat' })); });
+		await act(async () => { fireEvent.click(view.getByRole('button', { name: _('New chat') })); });
 		await waitFor(() => expect(dispatch).toHaveBeenCalled());
 		expect(await ChatConversation.load('chat-1')).toMatchObject({ title: 'Current chat' });
 		const action = dispatch.mock.calls[0][0];
@@ -146,7 +147,7 @@ describe('ChatPanel', () => {
 		const before = await ChatConversation.history();
 		const dispatch = jest.fn();
 		const view = renderPanel({ conversationId: 'chat-1', messages: [message], dispatch });
-		await act(async () => { fireEvent.click(view.getByRole('button', { name: 'New chat' })); });
+		await act(async () => { fireEvent.click(view.getByRole('button', { name: _('New chat') })); });
 		await waitFor(() => expect(dispatch).toHaveBeenCalled());
 		const after = await ChatConversation.history();
 		expect(after).toHaveLength(before.length);
@@ -170,7 +171,7 @@ describe('ChatPanel', () => {
 		});
 		const view = renderPanel({ conversationId: 'chat-1', noteId: 'note-a', noteTitle: 'A' });
 		fireEvent.change(view.getByRole('textbox'), { target: { value: 'Question' } });
-		await act(async () => { fireEvent.click(view.getByRole('button', { name: 'Send' })); });
+		await act(async () => { fireEvent.click(view.getByRole('button', { name: _('Send') })); });
 		const expected = [
 			{ role: 'user', text: 'Question', noteId: 'note-a', noteTitle: 'A' },
 			{ role: 'assistant', text: 'Reply', noteId: 'note-a', noteTitle: 'A' },
@@ -186,7 +187,7 @@ describe('ChatPanel', () => {
 		jest.mocked(runNoteChat).mockRejectedValue(new Error('Network down'));
 		const view = renderPanel({ conversationId: 'chat-1', noteId: 'note-a', noteTitle: 'A', dispatch: jest.fn() });
 		fireEvent.change(view.getByRole('textbox'), { target: { value: 'Question' } });
-		await act(async () => { fireEvent.click(view.getByRole('button', { name: 'Send' })); });
+		await act(async () => { fireEvent.click(view.getByRole('button', { name: _('Send') })); });
 		await waitFor(async () => expect(await ChatConversation.messages('chat-1')).toMatchObject([{ role: 'error', text: 'Network down' }]));
 	});
 

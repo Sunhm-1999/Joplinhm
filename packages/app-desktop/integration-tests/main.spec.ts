@@ -8,7 +8,6 @@ import getMainWindow from './util/getMainWindow';
 import setFilePickerResponse from './util/setFilePickerResponse';
 import setMessageBoxResponse from './util/setMessageBoxResponse';
 import getImageSourceSize from './util/getImageSourceSize';
-import setSettingValue from './util/setSettingValue';
 
 
 test.describe('main', () => {
@@ -20,10 +19,8 @@ test.describe('main', () => {
 		await mainPage.waitFor();
 	});
 
-	test('app should support French localization', async ({ mainWindow, electronApp }) => {
-		await setSettingValue(electronApp, mainWindow, 'locale', 'fr_FR');
-		// The "Notebooks" header should be localized
-		const localizedText = mainWindow.getByText('Carnets').first();
+	test('app should use Simplified Chinese localization', async ({ mainWindow }) => {
+		const localizedText = mainWindow.getByText('目录').first();
 		await expect(localizedText).toBeAttached();
 	});
 
@@ -244,4 +241,3 @@ test.describe('main', () => {
 		await expect(importedNote).toBeVisible({ timeout: 60_000 });
 	});
 });
-

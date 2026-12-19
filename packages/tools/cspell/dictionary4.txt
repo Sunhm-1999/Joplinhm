@@ -376,3 +376,4 @@ Noto
 wordmark
 Feishu
 Hiragino
+Drawnix

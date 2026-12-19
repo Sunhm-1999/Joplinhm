@@ -114,4 +114,35 @@ describe('useSidebarNotes', () => {
 		expect(result.current.folderErrors.child).toBeUndefined();
 		expect(previews).toHaveBeenCalledTimes(2);
 	});
+
+	test('refreshes a cached folder after its notes have been reordered', async () => {
+		const rootFolder = makeFolder('root', '', 1);
+		const childFolder = makeFolder('child', 'root', 2);
+		const firstChildNote = makeNote('first-child-note', 'child');
+		const secondChildNote = makeNote('second-child-note', 'child');
+		const previews = jest.spyOn(Note, 'previews')
+			.mockResolvedValueOnce([firstChildNote, secondChildNote])
+			.mockResolvedValueOnce([secondChildNote, firstChildNote]);
+
+		const props = {
+			folders: [rootFolder, childFolder],
+			collapsedFolderIds: [] as string[],
+			rootFolderId: 'root',
+			notes: [] as NoteEntity[],
+			notesSource: JSON.stringify({ parentId: 'root' }),
+			selectedFolderId: 'root',
+			notesParentType: 'Folder',
+			notesOrder: [{ by: 'order', dir: 'DESC' }] as PreviewsOrder[],
+			uncompletedTodosOnTop: false,
+			showCompletedTodos: true,
+		};
+
+		const { result } = renderHook(currentProps => useSidebarNotes(currentProps), { initialProps: props });
+		await waitFor(() => expect(result.current.notesByFolder.child).toEqual([firstChildNote, secondChildNote]));
+
+		act(() => result.current.refreshFolder('child'));
+
+		await waitFor(() => expect(result.current.notesByFolder.child).toEqual([secondChildNote, firstChildNote]));
+		expect(previews).toHaveBeenCalledTimes(2);
+	});
 });

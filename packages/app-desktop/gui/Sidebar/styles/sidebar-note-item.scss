@@ -1,4 +1,12 @@
 .sidebar-note-item {
+	&.sidebar-note-item-draggable > .list-item {
+		cursor: grab;
+
+		&:active {
+			cursor: grabbing;
+		}
+	}
+
 	> .list-item {
 		> .sidebar-note-icon {
 			display: inline-flex;

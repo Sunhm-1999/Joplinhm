@@ -13,7 +13,7 @@ import { TargetType } from '@joplin/utils/Logger';
 import Setting from '@joplin/lib/models/Setting';
 import BaseApplication, { StartOptions } from '@joplin/lib/BaseApplication';
 import DebugService from '@joplin/lib/debug/DebugService';
-import { _, setLocale } from '@joplin/lib/locale';
+import { _, setLocale, defaultLocale } from '@joplin/lib/locale';
 import bridge from './services/bridge';
 import menuCommandNames from './gui/menuCommandNames';
 import ResourceService from '@joplin/lib/services/ResourceService';
@@ -104,15 +104,17 @@ class Application extends BaseApplication {
 	}
 
 	private updateLanguage() {
-		setLocale(Setting.value('locale'));
+		// The desktop app is Chinese-only, including profiles saved with another locale.
+		const locale = defaultLocale();
+		setLocale(locale);
 		// The bridge runs within the main process, with its own instance of locale.js
 		// so it needs to be set too here.
-		bridge().setLocale(Setting.value('locale'));
+		bridge().setLocale(locale);
 
 		const htmlContainer = document.querySelector('html');
 		// HTML expects the lang attribute to be in BCP47 format, with a dash rather than
 		// an underscore:
-		const htmlLang = Setting.value('locale').replace(/_/g, '-');
+		const htmlLang = locale.replace(/_/g, '-');
 		htmlContainer.setAttribute('lang', htmlLang);
 	}
 
@@ -532,7 +534,7 @@ class Application extends BaseApplication {
 				});
 			}
 
-			let collapsedFolderIds = Setting.value('collapsedFolderIds').slice();
+			const collapsedFolderIds = Setting.value('collapsedFolderIds').slice();
 			// Older profiles saved the previous empty default. Apply the new Trash
 			// default once without overriding folder choices made after this upgrade.
 			if (!Setting.value('sidebarCollapseDefaultsApplied')) {

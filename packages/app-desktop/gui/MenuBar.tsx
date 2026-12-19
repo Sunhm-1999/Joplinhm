@@ -567,10 +567,10 @@ function useMenu(props: Props) {
 					click: () => {
 						navigateTo('Config');
 					},
-					}, {
-						type: 'separator',
-						visible: !!shim.isMac(),
-					},
+				}, {
+					type: 'separator',
+					visible: !!shim.isMac(),
+				},
 				shim.isMac() ? noItem : newNoteItem,
 				shim.isMac() ? noItem : newTodoItem,
 				shim.isMac() ? noItem : newFolderItem,
@@ -624,10 +624,12 @@ function useMenu(props: Props) {
 
 				shim.isMac() ? {
 					role: 'hideothers',
+					label: _('Hide Others'),
 				} : noItem,
 
 				shim.isMac() ? {
 					role: 'unhide',
+					label: _('Show All'),
 				} : noItem,
 
 				{
@@ -796,6 +798,7 @@ function useMenu(props: Props) {
 							visible: shim.isMac(),
 						}, {
 							role: 'togglefullscreen',
+							label: _('Toggle Full Screen'),
 							visible: shim.isMac(),
 						}],
 				},
@@ -851,6 +854,7 @@ function useMenu(props: Props) {
 					submenu: [
 						{
 							role: 'minimize',
+							label: _('Minimize'),
 							accelerator: shim.isMac() && keymapService.getAccelerator('minimizeWindow'),
 						},
 					],
@@ -959,7 +963,6 @@ function useMenu(props: Props) {
 				rootMenus.edit,
 				rootMenus.view,
 				rootMenus.go,
-				rootMenus.folder,
 				rootMenus.note,
 				rootMenus.tools,
 				shim.isMac() ? rootMenus.window : null,

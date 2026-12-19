@@ -11,7 +11,6 @@ import { defaultListColumns } from '../../services/plugins/api/noteListType';
 import type { PluginSettings } from '../../services/plugins/PluginService';
 import type { PublicPrivateKeyPair } from '../../services/e2ee/ppk/ppk';
 import { EmptyObject } from '@joplin/utils/types';
-const ObjectUtils = require('../../ObjectUtils');
 import { toTitleCase } from '../../string-utils';
 import isJoplinServerVariant from '../utils/isJoplinServerVariant';
 import getTrashFolderId from '../../services/trash/getTrashFolderId';
@@ -580,7 +579,8 @@ const builtInMetadata = (Setting: typeof SettingType) => {
 			public: true,
 			label: () => _('Language'),
 			options: () => {
-				return ObjectUtils.sortByValue(supportedLocalesToLanguages({ includeStats: true }));
+				const options = supportedLocalesToLanguages({ includeStats: true });
+				return { [defaultLocale()]: options[defaultLocale()] };
 			},
 			storage: SettingStorage.File,
 			isGlobal: true,
@@ -1338,7 +1338,7 @@ const builtInMetadata = (Setting: typeof SettingType) => {
 			isGlobal: true,
 		},
 		imageResizing: {
-			value: 'alwaysAsk',
+			value: 'alwaysResize',
 			type: SettingItemType.String,
 			section: 'note',
 			isEnum: true,
@@ -1348,11 +1348,11 @@ const builtInMetadata = (Setting: typeof SettingType) => {
 			description: () => _('Shrink large images before adding them to notes.'),
 			options: () => {
 				return {
-					alwaysAsk: _('Always ask'),
 					alwaysResize: _('Always resize'),
 					neverResize: _('Never resize'),
 				};
 			},
+			filter: value => value === 'alwaysAsk' ? 'alwaysResize' : value,
 			storage: SettingStorage.File,
 			isGlobal: true,
 		},

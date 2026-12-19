@@ -43,6 +43,7 @@ interface Props {
 	notesSource: string;
 	selectedNoteIds: string[];
 	notesOrder: PreviewsOrder[];
+	notesSortOrderField: string;
 	uncompletedTodosOnTop: boolean;
 	showCompletedTodos: boolean;
 	watchedNoteFiles: string[];
@@ -51,7 +52,7 @@ interface Props {
 
 
 const FolderAndTagList: React.FC<Props> = props => {
-	const { notesByFolder, allNotes, folderErrors, retryFolder } = useSidebarNotes({
+	const { notesByFolder, allNotes, folderErrors, retryFolder, refreshFolder } = useSidebarNotes({
 		folders: props.folders,
 		collapsedFolderIds: props.collapsedFolderIds,
 		rootFolderId: props.rootFolderId,
@@ -80,6 +81,7 @@ const FolderAndTagList: React.FC<Props> = props => {
 		containerRef: listContainerRef,
 		notes: allNotes,
 		onRetryFolderNoteLoad: retryFolder,
+		onNotesReordered: refreshFolder,
 	});
 
 	const onKeyEventHandler = useOnSidebarKeyDownHandler({
@@ -89,6 +91,11 @@ const FolderAndTagList: React.FC<Props> = props => {
 		selectedIndexes,
 		updateSelectedIndex,
 		collapsedFolderIds: props.collapsedFolderIds,
+		selectedNoteIds: props.selectedNoteIds,
+		notesSortOrderField: props.notesSortOrderField,
+		uncompletedTodosOnTop: props.uncompletedTodosOnTop,
+		showCompletedTodos: props.showCompletedTodos,
+		onNotesReordered: refreshFolder,
 	});
 
 	const itemListRef = useRef<ItemList<ListItem>|null>(null);
@@ -154,6 +161,7 @@ const mapStateToProps = (state: AppState) => {
 		notesSource: mainWindowState.notesSource,
 		selectedNoteIds: mainWindowState.selectedNoteIds,
 		notesOrder: stateUtils.notesOrder(state.settings),
+		notesSortOrderField: state.settings['notes.sortOrder.field'],
 		uncompletedTodosOnTop: state.settings.uncompletedTodosOnTop,
 		showCompletedTodos: state.settings.showCompletedTodos,
 		watchedNoteFiles: state.watchedNoteFiles,
